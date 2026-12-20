@@ -109,12 +109,12 @@ function mapHome(){
  const money=(i,n,t)=>act(art(i)+fmt(n)+'<span class="plus">+</span>','shop '+t,'money')
  game.innerHTML=`<div class="mapScene">
  <header>${act(`<div class="avatar">${art(0)}<span class="level">${level()}</span></div><div class="name">${escapeName()}<span class="xp"><i style="width:${xp()%100}%"></i></span></div>`,'profile','player')}
- <div class="wallet">${money(1,p.gold,1)}${money(2,p.cash,2)}${money(3,p.gem,3)}<button aria-label="${t('Réglages')}" class="gear" data-do="settings">${gear}</button></div></header>
+ <div class="wallet">${money(1,p.gold,1)}${money(2,p.cash,2)}${money(3,p.gem,3)}<button aria-label="${t('Réglages')}" class="gear hudGear" data-do="settings"><img src="art/hud-options.webp" alt="Options"></button></div></header>
  ${act('<span>'+tr('OFFRE SPÉCIALE','SPECIAL OFFER','OFERTA ESPECIAL')+'</span><b>'+tr('OBTENIR','GET IT','OBTENER')+'</b>','shop','offerBanner')}
  <div class="mapTop">
-  ${act('<img src="art/pass.webp" alt=""><span>'+tr('Passe de combat','Combat Pass','Pase de combate')+'</span>'+badge(passClaimable()),'pass','mapCard passCard')}
-  ${act('<span class="podium">🏆</span><span>'+tr('Classements','Rankings','Clasificaciones')+'</span>','ranking','mapCard')}
-  ${act('<span class="podium">🎖️</span><span>'+tr('Médailles','Medals','Medallas')+' · '+(p.medals||0)+'</span>','rivals','mapCard')}
+  ${act('<img class="hudCard" src="art/hud-passe.webp" alt="Passe de combat">'+badge(passClaimable()),'pass','mapCard')}
+  ${act('<img class="hudCard" src="art/hud-classements.webp" alt="Classements">','ranking','mapCard')}
+  ${act('<img class="hudCard" src="art/hud-medailles.webp" alt="Médailles"><span class="medalCount">'+(p.medals||0)+'</span>','rivals','mapCard')}
  </div>
  <div class="worldMap">${mapRegions().map((name,i)=>`<button data-do="region ${i}" class="regionPin ${i===r?'now':i<r?'done':''}" style="left:${pins[i][0]}%;top:${pins[i][1]}%"><span class="compass">${i<r?'✓':'✦'}</span><small>${name}</small><b>${regionScore(i)}/4</b></button>`).join('')}</div>
  <div class="versus"><div>${p.team.icon}<b>${clean(p.team.name)}</b></div><strong>${score} - ${4-score}</strong><div>${teamList()[(myTeamIndex()+1)%5].icon}<b>${teamList()[(myTeamIndex()+1)%5].name}</b></div></div>

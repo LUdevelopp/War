@@ -828,3 +828,11 @@ dialog.siegeMenu,dialog.ordersPanel,dialog.rankings{width:min(94vw,39em);font-si
 .dept span{font-size:3.4rem}
 .dept.mine{background:#1d4d2b}
 .dockIcon{font-size:2.6rem}
+.cardBack{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 38%,#3568b8,#0a1c38 68%),repeating-linear-gradient(45deg,#ffffff08 0 .5em,transparent .5em 1em)}
+.cardBack .cardStar{font-size:3.2em}
+.cardBack .cardName{display:block;font-size:1.02em;letter-spacing:.14em;color:#fff;text-shadow:0 .08em .14em #000;white-space:nowrap}
+.cardBack .cardWar{display:block;font-size:1.7em;letter-spacing:.3em;text-indent:.3em;color:#ffd050;text-shadow:0 .08em .14em #000,0 0 .6em #ffb62888}
+.cardCorner{position:absolute;font-size:.85em;color:#ffd05099}
+.cardCorner.tl{top:.35em;left:.45em}.cardCorner.tr{top:.35em;right:.45em}
+.cardCorner.bl{bottom:.35em;left:.45em}.cardCorner.br{bottom:.35em;right:.45em}
+.reel .cardBack{font-size:min(3dvh,1.35rem)}

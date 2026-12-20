@@ -807,3 +807,6 @@ dialog.siegeMenu,dialog.ordersPanel,dialog.rankings{width:min(94vw,39em);font-si
 .reel.back:before,.reel.back:after{display:none}
 .reel .cardBack{font-size:min(3.4dvh,1.5rem)}
 .flipCard .cardBack{font-size:1.35rem}
+.curIcon{width:3.4rem;height:3.4rem;object-fit:contain;filter:drop-shadow(0 .3rem .4rem #0009)}
+.hudTileBtn{background:none;border:0;padding:0;position:relative}
+.hudTile{width:7.6rem;height:auto;display:block;filter:drop-shadow(0 .4rem .6rem #000a)}

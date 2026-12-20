@@ -1,6 +1,6 @@
 // Newest release first. Its version is also the one shown in settings and at startup.
 const releases=[
- {version:'4.6.2',icon:15,title:['Retour à la base','Back to base','Vuelta a la base'],
+ {version:'4.7.0',icon:15,title:['Retour à la base, nouvelles icônes','Back to base, new icons','Vuelta a la base, nuevos iconos'],
   note:['Annulation du menu carte : retour à la version d’avant, menu principal sur la base vivante, Entraînement, Fronts et Multijoueur.','Map menu cancelled: back to the previous version, main menu on the living base, Training, Fronts and Multiplayer.','Menú mapa cancelado: vuelta a la versión anterior con la base viva.']},
  {version:'4.6.1',icon:15,title:['Dos de cartes SHADOW WAR','SHADOW WAR card backs','Dorso SHADOW WAR'],
   note:['Le dos des cartes de combat et de ravitaillement porte maintenant le logo du jeu : étoile dorée et SHADOW WAR sur fond bleu nuit.','Combat and supply card backs now carry the game logo: golden star and SHADOW WAR on deep blue.','El dorso de las cartas lleva ahora el logo del juego: estrella dorada y SHADOW WAR sobre azul noche.']},

@@ -1,5 +1,7 @@
 // Newest release first. Its version is also the one shown in settings and at startup.
 const releases=[
+ {version:'5.7.0',icon:15,title:['Cohérence et corrections','Consistency and fixes','Coherencia y correcciones'],
+  note:['La BASE utilise maintenant le même HUD que la carte : boutons BASE/GROUPE/NOUVELLES/TCHAT illustrés, bouton Options doré, plus d’ancien dock ni de boutons qui se chevauchent. Le bouton 🗺️ Carte ramène au menu principal. La barre de score affiche le nom de la région.','The BASE now uses the same HUD as the map: illustrated dock buttons, golden Options, no old dock or overlapping buttons. The score bar shows the region name.','La BASE usa ahora el mismo HUD que el mapa, sin botones antiguos ni solapados.']},
  {version:'5.6.0',icon:15,title:['HUD complets du Commandant','New cards and icon','Nuevas cartas e icono'],
   note:['Ton nouveau dos de carte SHADOW WAR (bouclier doré, étoile, épées croisées) est utilisé partout : combat et cartes de ravitaillement. Ta nouvelle icône du Commandant remplace l’icône du jeu sur l’écran d’accueil.','Your new SHADOW WAR card back (golden shield, star, crossed swords) is used everywhere: combat and supply cards. Your new Commander icon replaces the home-screen game icon.','Tu nuevo dorso SHADOW WAR se usa en todas partes y tu nuevo icono del Comandante reemplaza el del juego.']},
  {version:'5.4.0',icon:15,title:['HUD du Commandant','Commander HUD','HUD del Comandante'],

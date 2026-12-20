@@ -911,3 +911,9 @@ dialog{border:.24rem solid #ffd05088;box-shadow:0 1.2rem 3.5rem #000d,inset 0 .1
 .hudGear{background:none;border:0;padding:0;width:6.4rem}
 .hudGear img{width:100%;height:auto;display:block;filter:drop-shadow(0 .4rem .6rem #000a)}
 .mapCard img.hudCard{width:100%;height:auto}
+.versus strong{display:grid;place-items:center;line-height:1.05}
+.versus strong small{font-size:1.25rem;color:#ffd94d;letter-spacing:.06em}
+.versus div b{max-width:11rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.backMap{bottom:calc(15rem + var(--safe))}
+.tile{background:linear-gradient(160deg,#274b7ad9,#101f36d9);border:.18rem solid #c9962e;border-radius:1rem}
+.marker{border:.16rem solid #c9962e}

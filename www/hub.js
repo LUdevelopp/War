@@ -11,15 +11,16 @@ function upgradeView(i){
    <div class="track"><i style="width:${100*after/max}%"></i><b style="width:${100*before/max}%"></b></div></div>`
  }
  const tabs=names.map((n,j)=>`<button data-do="upgrade ${j}" aria-pressed="${i===j}">${art(icons[j])}<span>${n}<small>${t('Niv.')} ${p.lv[j]} / 6</small></span></button>`).join('')
- const preview=i?meter('Points de vie',l=>stat(life[i-1],l),stat(life[i-1],6))+meter('Dégâts',l=>stat(power[i-1],l),stat(power[i-1],6)):meter('Points de vie',hq,hq(6))
+ const preview=i?meter('Points de vie',l=>stat(life[i-1],l+baseBonus()),stat(life[i-1],6+baseBonus()))+meter('Dégâts',l=>stat(power[i-1],l+baseBonus()),stat(power[i-1],6+baseBonus())):meter('Points de vie',hq,hq(6))
  const caption=i?t(['Fort contre les hélicoptères','Fort contre l’infanterie','Fort contre les blindés'][i-1])+' · ⚡ '+costs[i-1]:t('Résiste aux attaques ennemies')
  const upgrade=lv===6?'<strong>'+t('Niveau maximum atteint')+'</strong>':act((canPay?t('Améliorer'):t('Boutique'))+' '+art(currency)+' '+fmt(price(i)),canPay?'buy '+i:'shop '+currency)
- hub(t('Améliorations'),wallet()+`<div class="workshop">
+ hub(t('Améliorations'),wallet()+baseOverview()+`<div class="workshop">
  <div class="roster">${tabs}</div>
  <div class="blueprint"><div class="diagram">${art(icons[i])}<span>${t('Niv.')} ${lv}${lv<6?' → '+next:''}</span></div>
  <h2>${buildings[i]}</h2><small>${caption}</small>
  ${preview}
- <div class="upgradeFoot">${lv<6&&!canPay?'<small>'+t('Ressources insuffisantes')+'</small>':''}${upgrade}</div>
+ <div class="upgradeFoot">${lv<6&&!canPay&&p.merit<meritPrice(i)?'<small>'+t('Ressources insuffisantes')+'</small>':''}${upgrade}
+ ${lv<6?`<button class="action stars" data-do="merit ${i}" ${p.merit<meritPrice(i)?'disabled':''}>${t('Améliorer')} ★ ${meritPrice(i)}</button>`:''}</div>
  </div></div>`,'lab')
 }
 const sites=[[17,70],[49,73],[80,64],[54,42],[25,23],[78,19]]

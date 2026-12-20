@@ -1,7 +1,7 @@
 // The canvas and the backdrop share a 1672 × 941 coordinate system.
 function intro(replay=false){
  if(!replay&&(!p.intro||p.reduce))return journalOnLaunch()
- if(!replay&&!p.prologue)return cinema('launch')
+ if(!replay&&!p.film31)return cinema('launch')
  panel.close()
  const stage=document.createElement('div')
  stage.id='intro'

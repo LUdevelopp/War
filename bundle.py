@@ -7,7 +7,7 @@ html=(root/'index.html').read_text()
 worker=(root/'sw.js').read_text().split('\n',2)[2]
 html=re.sub(r'(<meta name="game-build" content=")[^"]+',r'\g<1>pending',html)
 files=sorted(path.relative_to(root).as_posix() for path in root.rglob('*')
-             if path.is_file() and path.suffix in {'.html','.css','.js','.webmanifest','.webp','.png','.woff2'}
+             if path.is_file() and path.suffix in {'.html','.css','.js','.webmanifest','.webp','.png','.woff2','.mp4'}
              and path.name!='sw.js')
 digest=hashlib.sha256(worker.encode())
 for file in files:
@@ -27,6 +27,8 @@ css=re.sub(r'url\((art/[^)]+)\)',embed,css)
 html=html.replace('<link rel="stylesheet" href="style.css">','<style>'+css+'</style>')
 def inline(m):
  script=(root/m.group(1)).read_text()
+ if m.group(1)=='cinema.js':
+  script=script.replace('art/valmont.mp4','data:video/mp4;base64,'+base64.b64encode((root/'art/valmont.mp4').read_bytes()).decode())
  if m.group(1)=='intro.js':
   script=script.replace("const files=['base','portrait','icons','front','world','map','dawn','dawn-mobile']", "const files=[];done=1").replace('done/files.length','1')
  return '<script>'+script+'</script>'

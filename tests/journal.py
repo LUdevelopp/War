@@ -39,7 +39,7 @@ with sync_playwright() as pw:
         page.reload()
         page.locator('.dispatch[data-do=city]').tap()
         assert page.locator('.loadout').is_visible()
-        for action,target in [('missions','.tasks')]:
+        for action,target in [('base','.workshop'),('map','.terrain')]:
             page.locator('.title button').tap()
             page.locator('.gear').tap()
             page.locator('[data-do=news]').tap()

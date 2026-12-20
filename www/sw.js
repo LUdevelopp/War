@@ -1,5 +1,5 @@
-const build='7a49074781c769526f56'
-const files=["app.webmanifest", "art/base.webp", "art/city.webp", "art/dawn-mobile.webp", "art/dawn.webp", "art/front.webp", "art/game.woff2", "art/heroes.webp", "art/icon.png", "art/icons.webp", "art/invasion.webp", "art/journal.webp", "art/map.webp", "art/packs.webp", "art/portrait.webp", "art/world.webp", "cinema.js", "game.js", "hub.js", "index.html", "intro.js", "journal.js", "languages.js", "online.js", "options.js", "orders.js", "shop.js", "siege.js", "style.css", "updates.js"]
+const build='b97274624dbc31d8029f'
+const files=["app.webmanifest", "art/base.webp", "art/city.webp", "art/dawn-mobile.webp", "art/dawn.webp", "art/front.webp", "art/game.woff2", "art/heroes.webp", "art/icon.png", "art/icons.webp", "art/invasion.webp", "art/journal.webp", "art/map.webp", "art/packs.webp", "art/portrait.webp", "art/valmont.mp4", "art/world.webp", "camp.js", "cinema.js", "game.js", "hub.js", "index.html", "intro.js", "journal.js", "languages.js", "online.js", "options.js", "orders.js", "shop.js", "siege.js", "style.css", "updates.js"]
 const version='acier-v2-'+build
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version)
@@ -29,5 +29,15 @@ self.addEventListener('fetch',event=>{
  const url=new URL(request.url)
  const path=url.pathname.slice(new URL(self.registration.scope).pathname.length)||'index.html'
  if(!files.includes(path))return
- event.respondWith(caches.open(version).then(cache=>cache.match(path)).then(hit=>hit||fetch(request)))
+ event.respondWith(caches.open(version).then(cache=>cache.match(path)).then(async hit=>{
+  if(!hit)return fetch(request)
+  const range=request.headers.get('Range')?.match(/^bytes=(\d+)-(\d*)$/)
+  if(!range||!path.endsWith('.mp4'))return hit
+  const blob=await hit.blob(),start=Number(range[1]),end=Math.min(blob.size-1,Number(range[2]||blob.size-1))
+  if(start>end)return new Response(null,{status:416})
+  return new Response(blob.slice(start,end+1),{status:206,headers:{
+   'Content-Type':'video/mp4','Content-Range':`bytes ${start}-${end}/${blob.size}`,
+   'Content-Length':String(end-start+1),'Accept-Ranges':'bytes'
+  }})
+ }))
 })

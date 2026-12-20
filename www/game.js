@@ -1,6 +1,6 @@
 const game=document.querySelector('#game'), panel=document.querySelector('#panel'), toast=document.querySelector('#toast')
 const key='front-dacier-v1'
-const initial={dailyAt:0,lang:'fr',name:'',gold:650,cash:500,gem:5,hero:0,fort:1,armor:0,cityWins:0,titans:0,heroesWon:0,valor:0,pass:[],prologue:false,lv:[1,1,1,1],wins:0,cleared:0,deploy:0,claimed:[],mail:true,crate:0,sound:true,volume:65,music:0,intro:true,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false,health:false}
+const initial={baseIndex:0,merit:0,dailyAt:0,lang:'fr',name:'',gold:650,cash:500,gem:5,hero:0,fort:1,armor:0,cityWins:0,titans:0,heroesWon:0,valor:0,pass:[],prologue:false,lv:[1,1,1,1],wins:0,cleared:0,deploy:0,claimed:[],mail:true,crate:0,sound:true,volume:65,music:0,intro:true,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false,health:false}
 let p={...initial},battle=null,ctx,timer,selected=0
 try{
  const saved=JSON.parse(localStorage.getItem(key))
@@ -23,7 +23,7 @@ function act(label,id,cls='action'){return `<button class="${cls}" data-do="${id
 const fmt=n=>n.toLocaleString(p.lang)
 const level=()=>1+Math.floor(xp()/100)
 const xp=()=>40+(p.wins+p.cityWins)*40+upgrades()*20
-const upgrades=()=>p.lv.reduce((a,b)=>a+b)-4
+const upgrades=()=>20*p.baseIndex+baseSteps()
 const missions=()=>[[t('Récupérez votre première caisse'),+!!p.crate,1],[t('Améliorez un bâtiment'),upgrades(),1],[t('Déployez 10 unités'),p.deploy,10],[t('Remportez 3 batailles'),p.wins,3],[t('Libérez les 6 secteurs'),p.cleared,6]]
 function save(){try{localStorage.setItem(key,JSON.stringify(p))}catch{say(t('Sauvegarde locale indisponible'))}}
 function say(s){clearTimeout(timer);(panel.open?panel:document.body).append(toast);toast.textContent=s;toast.classList.add('show');timer=setTimeout(()=>toast.classList.remove('show'),2100)}
@@ -50,6 +50,7 @@ function home(){
  <aside class="side right">${tile(6,ready?t('Gratuit'):t('Caisse'),'crate','','chest '+(ready?'free':''))}${tile(7,t('Trophées'),'trophies')}</aside>
  <div class="fronts">${act('<i></i>Valmont','city','worldBtn cityBtn')}${act('<i></i>'+t('Multijoueur'),'world','worldBtn')}</div>
  <nav class="dock">${[t('Base'),t('Armée'),t('Carte'),t('Boutique')].map((t,i)=>act(art(i+8)+'<span>'+t+'</span>'+(i===3&&p.dailyAt<=Date.now()?'<b class="dailyDot"></b>':''),['base','army','map','shop'][i],i?'':'active')).join('')}${act(art(15)+'<span>'+t('COMBATTRE')+'</span>','brief '+Math.min(5,p.cleared),'fight')}</nav>`
+ animateBase()
 }
 function escapeName(){return (p.name||t('Commandant')).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
 function show(title,html,close='close'){
@@ -62,8 +63,8 @@ function show(title,html,close='close'){
 function row(i,name,desc,btn=''){return `<div class="row">${art(i)}<div>${name}<small>${desc}</small></div>${btn}</div>`}
 const wallet=()=>`<div class="balance">${art(1)} ${fmt(p.gold)}　${art(2)} ${fmt(p.cash)}　${art(3)} ${fmt(p.gem)}</div>`
 const stat=(n,lv)=>Math.round(n*(1+.18*(lv-1)))
-const hq=lv=>350+70*(lv-1)
-const price=i=>p.lv[i]*(i?1800:3000)
+const hq=lv=>350+70*(lv-1+baseBonus())
+const price=i=>p.lv[i]*(i?1800:3000)*(1+p.baseIndex*.25)
 const prize=n=>n<p.cleared?90+n*25:520+n*160
 function languageMenu(){
  const names={fr:'Français',en:'English',es:'Español'}
@@ -82,6 +83,7 @@ function command(id){
  const [a,arg]=id.split(' '),i=Number(arg),lv=p.lv[i],currency=i?'cash':'gold'
  switch(a){
  case 'close':panel.close();return
+ case 'advance':case 'merit':campAction(a,i);return
  case 'base':upgradeView(0);return
  case 'site':focusSite(i);return
  case 'zoom':panel.querySelector('.viewport').zoom(i);return
@@ -100,7 +102,7 @@ function command(id){
  case 'journal':journal(i===1,panel.querySelector('.title button').dataset.do==='settings');return
  case 'toggle':{
   const area=panel.querySelector('section'),top=area.scrollTop
-  p[arg]=!p[arg];save();preferences();options();panel.querySelector('section').scrollTop=top;return
+  p[arg]=!p[arg];save();preferences();home();options();panel.querySelector('section').scrollTop=top;return
  }
  case 'replay':intro(true);return
  case 'help':show(t('Comment jouer'),'<p>'+t('Améliorez vos bâtiments avec l’or et les billets. Lancez une bataille depuis la carte.')+'</p><p>'+t('Choisissez une unité, puis touchez une des trois routes. L’énergie revient avec le temps. Les unités se battent sur leur route et attaquent le QG adverse au bout.')+'</p><p>'+t('Détruisez le QG rouge en 90 secondes. À la fin du temps, le meilleur pourcentage de vie gagne. Une égalité favorise le défenseur.')+'</p>'+act(t('Compris'),'close'));return
@@ -185,7 +187,7 @@ function deploy(lane){
  document.querySelector('#hint').hidden=true
 }
 function spawn(team,lane,type){
- const lv=team?battle.city?1.35:1+selected*.62:p.lv[type+1],hp=stat(life[type],lv)
+ const lv=team?battle.city?1.35:1+selected*.62:p.lv[type+1]+baseBonus(),hp=stat(life[type],lv)
  const el=document.createElement('div')
  el.className='unit '+(team?'red ':'')+'kind'+type
  el.style.top=(39+lane*16.5)+'%'

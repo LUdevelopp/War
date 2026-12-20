@@ -3,24 +3,26 @@ function cinema(destination){
  panel.close()
  const stage=document.createElement('div')
  stage.id='intro';stage.className='film'
- stage.innerHTML=`<canvas></canvas><button>${t('Passer')} »</button>
+ stage.innerHTML=`<video playsinline muted preload="auto" ></video><button>${t('Passer')} »</button>
  <button class="audioCue" aria-label="${t('Effets sonores')}" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path fill="currentColor" d="M3 9H7L12 4V20L7 15H3Z"/><path d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/><path class="muteLine" d="M2 2L22 22"/></svg></button>
  <div class="subtitles"><em></em><strong></strong><span></span></div><i></i>`
  document.body.append(stage);game.inert=true
- const canvas=stage.querySelector('canvas'),c=canvas.getContext('2d')
- const {glow,blast,runner}=battleEffects(c)
+ const video=stage.querySelector('video')
+ video.volume=p.volume/100
  const subtitle=stage.querySelector('.subtitles')
  const cues=[
   ['VALMONT　/　03:17',tr('Alerte rouge','Red alert','Alerta roja'),tr('Les blindés ont franchi le pont Est.','Armor has crossed the East Bridge.','Los blindados han cruzado el puente este.')],
   ['02　/　TITAN',tr('Ils sont en ville','They’re inside','Ya están aquí'),tr('Le char de tête se dirige vers la tour.','The lead tank is heading for the tower.','El primer tanque se dirige a la torre.')],
   ['03　/　VALMONT',tr('Tenez la ligne !','Hold the line!','¡Resistid!'),tr('Commandant, les trois accès sont à vous.','Commander, the three approaches are yours.','Comandante, defiende los tres accesos.')]
  ]
- let stopped=false,scene=-1,elapsed=0,last,muted=true,shot=-1
+ let stopped=false,scene=-1
  const end=()=>{
   if(stopped)return
-  stopped=true;stage.remove();game.inert=false
+  stopped=true;clearTimeout(timeout);video.pause()
+  document.removeEventListener('visibilitychange',visibility)
+  stage.remove();game.inert=false
   document.removeEventListener('keydown',keys,true)
-  if(destination==='launch'){p.prologue=true;save();journalOnLaunch()}
+  if(destination==='launch'){p.prologue=true;p.film31=true;save();journalOnLaunch()}
   else command(destination)
   document.dispatchEvent(new Event('introEnd'))
  }
@@ -33,69 +35,33 @@ function cinema(destination){
  stage.querySelector('button').onclick=end
  const audio=stage.querySelector('.audioCue')
  audio.hidden=!p.sound||!p.volume
- audio.onclick=()=>{muted=!muted;audio.setAttribute('aria-pressed',!muted);if(!muted)tone(90,.6,.1,37)}
- const images=['city','invasion'].map(name=>{
-  const img=new Image()
-  // The desktop bundle embeds data URLs in the same CSS variables.
-  img.src=getComputedStyle(stage).getPropertyValue('--'+name).trim().slice(4,-1).replace(/^["']|["']$/g,'')
-  return img
+ audio.onclick=()=>{video.muted=!video.muted;audio.setAttribute('aria-pressed',!video.muted);video.play().catch(()=>{})}
+ function visibility(){
+  if(document.hidden)video.pause()
+  else video.play().catch(()=>{})
+ }
+ document.addEventListener('visibilitychange',visibility)
+ const timeout=setTimeout(()=>{if(!video.currentTime)end()},12000)
+ video.onended=end
+ video.onerror=end
+ video.onplaying=()=>clearTimeout(timeout)
+ video.ontimeupdate=()=>{
+  const seconds=video.currentTime
+  const i=seconds<2.6?0:seconds<5.3?1:2
+  if(scene!==i){
+   scene=i
+   cues[i].forEach((label,j)=>subtitle.children[j].textContent=label)
+   if(!p.reduce)subtitle.animate([{opacity:0},{opacity:1}],{duration:280})
+  }
+  stage.lastElementChild.style.width=seconds*100/8.5+'%'
+ }
+ video.ontimeupdate()
+ video.src='art/valmont.mp4'
+ video.play().catch(()=>{
+  if(!stopped&&!document.hidden)stage.onclick=e=>{if(e.target===video)video.play().catch(end)}
  })
- // Use real DOM backgrounds for the bundled and hosted artwork alike.
- function background(index,zoom,baseline){
-  const img=images[index]
-  if(!img.naturalWidth)return
-  const w=canvas.width,h=canvas.height
-  const scale=Math.max(w/img.width,h/img.height)*zoom
-  c.drawImage(img,(w-img.width*scale)*.5,(h-img.height*scale)*baseline,img.width*scale,img.height*scale)
- }
- function animate(now){
-  if(stopped)return
-  if(last&&!document.hidden)elapsed+=Math.min(.25,(now-last)/1000)
-  last=now
-  if(elapsed>=10.8)return end()
-  const w=Math.min(1800,Math.round(innerWidth*Math.min(2,devicePixelRatio))),h=Math.round(w*innerHeight/innerWidth)
-  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
-  const index=elapsed<3.7?0:elapsed<6.45?1:2
-  const sec=elapsed-[0,3.7,6.45][index],age=sec-(index===0?2.45:1.55)
-  if(index!==scene){
-   scene=index
-   cues[index].forEach((line,i)=>subtitle.children[i].textContent=line)
-   if(!p.reduce)subtitle.animate([{opacity:0,translate:'0 8px'},{opacity:1,translate:'0'}],{duration:420})
-  }
-  if(age>=0&&shot!==index){
-   shot=index
-   if(!muted&&!p.reduce){tone(160,.22,.15,26);tone(64,1,.16,25)}
-  }
-  c.save()
-  if(!p.reduce&&age>=0&&age<.28)c.translate(0,h*.012*Math.sin(age*116)*(1-age/.28))
-  background(index===1?1:0,1.03,index===1?.44:.65)
-  const unit=Math.min(w/580,h/600)
-  if(index!==1&&!p.reduce){
-   const y=h*.71
-   c.save();c.translate(w/2,y);c.scale(unit,unit)
-   const x=index===0?360-sec*106:228-sec*45
-   drawTitan(c,x+228,-51,.69,age-.55,elapsed)
-   for(let j=0;j<5;j++)runner(x-290+64*j,-19+j%2*8,sec*12+j,.85,true)
-   drawTitan(c,x,0,1,age,elapsed)
-   for(let j=0;j<5;j++)runner(x-161+j*100-sec*50,49-(j%2)*14,sec*12+j*4,1.34,true)
-   if(index===2)for(let j=0;j<3;j++)runner(-402-j*109+sec*73,74-j*13,sec*13+j*4,1.56)
-   if(age>0&&age<.26)glow(x-234-age*564,-101+age*102,23,1)
-   blast(x-370,-66,age-.26,174);blast(x-252,-33,age-.85,92)
-   if(index===2)blast(52,-80,sec-3,130)
-   c.restore()
-  }
-  if(!p.reduce)for(let i=0;i<80;i++){
-   c.fillStyle=i%2?'#f37128ce':'#ffd593c4'
-   c.fillRect((i*421+elapsed*75)%w,h-((i*71+elapsed*(40+i%8*15))%h),2+i%4,2+i%2)
-  }
-  c.restore()
-  stage.lastElementChild.style.width=(100*elapsed/10.8)+'%'
-  requestAnimationFrame(animate)
- }
- Promise.race([Promise.allSettled(images.map(img=>img.decode())),new Promise(r=>setTimeout(r,2400))]).then(()=>requestAnimationFrame(animate))
 }
-
- function drawTitan(c,x,y,s,age,elapsed){
+function drawTitan(c,x,y,s,age,elapsed){
   const {glow}=battleEffects(c)
   c.save();c.translate(x,y);c.scale(s,s)
   const rect=(color,x,y,w,h)=>{c.fillStyle=color;c.fillRect(x,y,w,h)}

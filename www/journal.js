@@ -1,5 +1,8 @@
 // Newest release first. Its version is also the one shown in settings and at startup.
 const releases=[
+ {version:'3.1.0',icon:8,
+  title:['Camp en action','Base in motion','Base en acción'],
+  note:['Les patrouilles reprennent. Gagne des étoiles au combat pour ouvrir les bases Sierra et Boréal.','Patrols are back. Earn stars in combat to unlock Sierra and Boréal.','Vuelven las patrullas. Gana estrellas en combate para abrir Sierra y Boréal.']},
  {version:'3.0.0',icon:13,
   title:['Siège de Valmont','Siege of Valmont','Asedio de Valmont'],
   note:['Les blindés ont franchi le pont. Choisis ton héros et défends Valmont !','Tanks crossed the bridge. Pick your hero and defend Valmont!','¡Los tanques han cruzado el puente! Elige a tu héroe y defiende Valmont.']},
@@ -38,9 +41,9 @@ function journalOnLaunch(){
 function journal(history=false,fromSettings=false){
  const latest=releases[0]
  const highlights=[
+  [8,['Agrandir la base','Expand the base','Amplía la base'],['Monte les quatre bâtiments au niveau 6. Les bonus te suivent dans le prochain camp.','Reach level 6 in all four buildings and keep your bonuses in the next camp.','Sube los cuatro edificios al nivel 6 y conserva las mejoras en la próxima base.'],'base'],
   [13,['Défendre Valmont','Defend Valmont','Defiende Valmont'],['Trois héros, une tourelle et 75 s pour arrêter Titan.','Three heroes, one turret and 75s to stop Titan.','Tres héroes, una torreta y 75 s para detener a Titán.'],'city'],
-  [4,['Ordres de mission','Mission orders','Órdenes de misión'],['Défis du jour, médailles et pass gratuit. Les ressources se font rares.','Daily challenges, medals and a free pass. Supplies are scarce.','Retos diarios, medallas y pase gratis. Escasean los recursos.'],'missions'],
-  [7,['Classement en ligne','Online rankings','Clasificación online'],['Compare les victoires et les territoires des alliances.','Compare wins and alliance territories.','Compara victorias y territorios de las alianzas.'],'refresh 0']
+  [10,['Campagne · +1 ★','Campaign · +1 ★','Campaña · +1 ★'],['Chaque victoire solo donne une étoile à dépenser dans la base.','Earn one upgrade star per solo victory.','Gana una estrella de mejora por victoria individual.'],'map'],
  ]
  const back=fromSettings?'settings':'close'
  const tabs=[newsTitle(),localText(['Historique','History','Historial'])].map((label,i)=>

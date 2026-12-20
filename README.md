@@ -2,7 +2,13 @@
 
 **[Jouer à Front d’Acier](https://ludevelopp.github.io/War/)**
 
-## Front d’Acier 3.0.0 · Siège de Valmont
+## Front d’Acier 3.1.0 · Camp en action
+
+Au premier démarrage de cette version, la vidéo du convoi à Valmont dure 8,5 secondes. Touchez le haut-parleur pour le son. Réduire les animations désactive le démarrage automatique et immobilise le camp.
+
+Les victoires solo à partir de cette version rapportent chacune une étoile. Utilisez les étoiles ou les ressources habituelles pour améliorer les bâtiments. Après vingt améliorations, ouvrez Base puis choisissez le prochain camp. Alpina, Sierra et Boréal utilisent le même plan de camp avec des ambiances différentes. Chaque transfert conserve les gains de puissance et ouvre six niveaux locaux pour chaque bâtiment. Les duels restent à niveau égal.
+
+Les sources du film sont dans production. Avec Three.js 0.160.1 dans node_modules et les outils de test installés, exécutez python3 production/render.py puis python3 production/score.py. Assemblez /tmp/final.mp4 et /tmp/score.wav avec FFmpeg en H.264 et AAC dans www/art/valmont.mp4. Lancez python3 tests/camp.py pour contrôler le transfert de base.
 
 ### Opération Valmont
 

@@ -13,7 +13,7 @@ function recordMission(b,won){
  dayOrders()
  p.orders.units+=b.used
  if(won){
-  p.orders.wins++
+  p.merit++;p.orders.wins++
   if(b.city)p.orders.city++
   p.valor+=b.city?25:10
  }

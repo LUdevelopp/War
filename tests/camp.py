@@ -1,0 +1,35 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+from urllib.parse import urlparse
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path='/usr/bin/chromium')
+ page=b.new_page(viewport={'width':390,'height':844},has_touch=True,service_workers='block')
+ page.set_default_timeout(12000)
+ errors=[]
+ page.on('pageerror',lambda e: errors.append(str(e)))
+ page.route('**/*',lambda r:r.abort())
+ page.route('https://test.invalid/**',lambda r:r.fulfill(path=Path('www')/(urlparse(r.request.url).path.strip('/') or 'index.html')))
+ page.goto('https://test.invalid/')
+ page.wait_for_function('document.querySelector("video")?.currentTime>1')
+ page.screenshot(path='/tmp/film31.jpg')
+ page.wait_for_selector('.journal')
+ page.locator('.newsFoot button').tap()
+ page.wait_for_timeout(4900)
+ page.screenshot(path='/tmp/mobile31.jpg')
+ page.locator('.dock .active').tap()
+ page.screenshot(path='/tmp/base31.jpg')
+ page.evaluate("recordMission({city:false,used:1},true);recordMission({city:false,used:1},true);upgradeView(0)")
+ page.locator('[data-do="merit 0"]').tap()
+ assert page.evaluate('p.merit===0&&p.lv[0]===2')
+ page.evaluate("command('advance');p.lv=[6,6,6,6];upgradeView(0)")
+ assert page.evaluate('p.baseIndex===0')
+ page.locator('[data-do=advance]').tap()
+ assert page.evaluate('p.baseIndex===1&&hq(1)===700&&upgrades()===20')
+ page.evaluate('p.intro=false;save()')
+ page.reload()
+ assert page.evaluate('p.baseIndex===1&&p.lv[0]===1')
+ page.set_viewport_size(dict(width=960,height=540))
+ page.wait_for_timeout(4600)
+ page.screenshot(path='/tmp/land31.jpg')
+ assert not errors,errors
+ print('Camp OK')

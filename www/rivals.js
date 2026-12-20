@@ -82,7 +82,7 @@ function crateOpen(){
  if(p.crate>Date.now())return
  const gold=crateGold(),cash=150
  p.crate=Date.now()+crateDelay();p.gold+=gold;p.cash+=cash;save()
- panel.close();home();buzz([50,50,120])
+ if(panel.open)panel.close();home();buzz([50,50,120])
  const stage=document.createElement('div');stage.id='crateStage'
  const coins=Array.from({length:26},(_,i)=>'<i class="flyCoin" style="--x:'+(Math.random()*70-35)+'vw;--y:'+(-18-Math.random()*38)+'vh;--d:'+(Math.random()*.5)+'s">'+(i%3?'🪙':'💵')+'</i>').join('')
  stage.innerHTML='<div class="crateGlow"></div><div class="crateBox"><div class="crateLid"></div><div class="crateBody">★</div>'+coins+'</div><div class="crateLoot"><div>'+art(1)+' +'+gold+' '+tr('pièces','coins','monedas')+'</div><div>'+art(2)+' +'+cash+' '+tr('billets','cash','billetes')+'</div></div><button class="action" id="crateCollect">'+tr('Récupérer','Collect','Recoger')+'</button>'
@@ -142,7 +142,7 @@ function deptBattle(d){
 }
 function revengeBattle(){
  if(!p.map?.revenge)return
- panel.close();startStrike('revenge',p.map.revenge.dept)
+ if(panel.open)panel.close();startStrike('revenge',p.map.revenge.dept)
 }
 function settleDept(b,won){
  const r=p.map.region,d=b.level

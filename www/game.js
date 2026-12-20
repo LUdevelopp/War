@@ -103,7 +103,7 @@ document.addEventListener('fullscreenchange',()=>{
 function command(id){
  const [a,arg]=id.split(' '),i=Number(arg),lv=p.lv[i],currency='gold'
  switch(a){
- case 'close':panel.close();return
+ case 'close':if(panel.open)panel.close();return
  case 'advance':case 'merit':campAction(a,i);return
  case 'base':upgradeView(0);return
  case 'site':focusSite(i);return
@@ -136,8 +136,8 @@ function command(id){
  if(p.works){say(tr('Travaux déjà en cours sur ','Works already running on ','Ya hay obras en ')+buildings[p.works.i]);return}p[currency]-=price(i);startWorks(i);return
  case 'speed':speedWorks();return
  case 'rivals':rivalsHub();return
- case 'maphome':panel.close();home();return
- case 'basehome':panel.close();baseHome();return
+ case 'maphome':if(panel.open)panel.close();home();return
+ case 'basehome':if(panel.open)panel.close();baseHome();return
  case 'region':regionView(i);return
  case 'dept':deptBattle(i);return
  case 'team':teamView();return
@@ -145,9 +145,9 @@ function command(id){
  case 'createteam':createTeam();return
  case 'revenge':revengeBattle();return
  case 'news':command('journal');return
- case 'front':if(i!==(p.front||0)){say('🔒');return}panel.close();startStrike('front',i);return
- case 'raid':if((p.raidAt||0)>Date.now()){say('⏱ '+Math.ceil((p.raidAt-Date.now())/60000)+' min');return}panel.close();startStrike('raid',Math.floor(Math.random()*rivalNames.length));return
- case 'defend':panel.close();startStrike('defend',0);return
+ case 'front':if(i!==(p.front||0)){say('🔒');return}if(panel.open)panel.close();startStrike('front',i);return
+ case 'raid':if((p.raidAt||0)>Date.now()){say('⏱ '+Math.ceil((p.raidAt-Date.now())/60000)+' min');return}if(panel.open)panel.close();startStrike('raid',Math.floor(Math.random()*rivalNames.length));return
+ case 'defend':if(panel.open)panel.close();startStrike('defend',0);return
  case 'flip':flipView();return
  case 'flipcard':flipCard(i);return
  case 'chat':chatView();return
@@ -172,16 +172,16 @@ function command(id){
  case 'movieSettings':cinema('settings');return
  case 'trophies':show(t('Trophées'),row(7,p.onlineWins+' '+tr('victoires en ligne','online wins','victorias en línea'),p.trainingWins+' '+tr('victoires en entraînement','training wins','victorias en entrenamiento'))+row(12,p.deploy+' '+tr('assauts','strikes','asaltos'),upgrades()+' '+t('améliorations'))+'<div class="extras">'+act(orderTabs()[3],'missions 3')+act(t('Classement'),'refresh 0')+'</div>');return
  case 'training':trainingMenu();return
- case 'train':if(!trainingUnlocked(i)){say(tr('Construis la Caserne au niveau ','Build the Barracks to level ','Construye el Cuartel al nivel ')+(i===1?2:4));return}panel.close();startStrike('training',i);return
+ case 'train':if(!trainingUnlocked(i)){say(tr('Construis la Caserne au niveau ','Build the Barracks to level ','Construye el Cuartel al nivel ')+(i===1?2:4));return}if(panel.open)panel.close();startStrike('training',i);return
  case 'aim':selectAir(battle,i);return
  case 'boost':if(battle?.strike&&battle.phase==='ready'){battle.mult=({1:2,2:5,5:10,10:50,50:1})[battle.mult];paintStrike(battle)}return
  case 'burst':case 'scope':case 'claimStrike':droneAction(a,i);return
  case 'pause':if(battle.online)return netAction('matchMenu');battle.paused=true;battle.hold=0;show(t('Pause'),'<p>'+tr('Entraînement','Training','Entrenamiento')+'</p>'+act(t('Reprendre'),'resume')+act(t('Abandonner'),'quit','action dark'),'resume');return
- case 'resume':panel.close();battle.paused=false;battle.last=performance.now();return
+ case 'resume':if(panel.open)panel.close();battle.paused=false;battle.last=performance.now();return
  case 'quit':battle=null;break
  default:return netAction(a,arg)
  }
- save();panel.close();home()
+ save();if(panel.open)panel.close();home()
 }
 document.addEventListener('click',e=>{
  const button=e.target.closest('[data-do]')
@@ -195,7 +195,7 @@ setInterval(()=>{
   if(!baseVideo.isConnected||document.hidden||panel.open||p.reduce)baseVideo.pause()
   else if(baseVideo.paused)baseVideo.play().catch(()=>{})
  }
- if(!battle&&p.crate<=Date.now()&&game.querySelector('.chest:not(.free)'))home()
+ if(!battle&&p.crate<=Date.now()&&game.querySelector('.chest:not(.free)'))baseHome()
 },1000)
 
 preferences();home();intro()

@@ -917,3 +917,26 @@ dialog{border:.24rem solid #ffd05088;box-shadow:0 1.2rem 3.5rem #000d,inset 0 .1
 .backMap{bottom:calc(15rem + var(--safe))}
 .tile{background:linear-gradient(160deg,#274b7ad9,#101f36d9);border:.18rem solid #c9962e;border-radius:1rem}
 .marker{border:.16rem solid #c9962e}
+.regionScene{position:absolute;inset:0;overflow-y:auto;background:linear-gradient(#2a3444cc,transparent 30%,#101820e6 88%),url(art/worldmap.webp) center 62%/cover;padding:calc(var(--top) + 1rem) var(--edge) 16rem}
+.regionHead{display:flex;align-items:center;gap:1rem}
+.backBtn{background:linear-gradient(#2f9fe0,#0a5aa8);color:#fff;font-size:2.4rem;border-radius:.8rem;padding:.8rem 1.4rem;box-shadow:0 .4rem .8rem #000a}
+.regionTitle{flex:1;text-align:center;background:#16263fe8;border:.18rem solid #c9962e;border-radius:1rem;padding:.8rem;color:#fff}
+.regionTitle span{color:#2f9fe0;font-size:2.6rem;display:block;line-height:.8}
+.regionTitle b{font-size:2.2rem;display:block}
+.regionTitle small{font-size:1.5rem;color:#cfe4ff}
+.regionVersus{position:static;margin:1.2rem 0}
+.sectorMap{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.sector{padding:2rem 1rem;border-radius:1.2rem;border:.24rem solid var(--team);background:linear-gradient(160deg,#ffffffd9,#b9c9dcd9);color:#16263f;display:grid;place-items:center;gap:.4rem;font-size:1.6rem;box-shadow:0 .6rem 1.4rem #0009}
+.sector.mine{background:linear-gradient(160deg,#3f9be0e6,#155a9ee6);color:#fff}
+.sector.enemy{background:linear-gradient(160deg,#e8eef4e6,#9fb2c8e6)}
+.sector .flag{font-size:3.4rem}
+.revengeBtn{display:block;margin:1.2rem auto;padding:1.2rem 2.4rem;border-radius:1rem;background:linear-gradient(#e05252,#8a1212);color:#fff;font-size:1.9rem;font-weight:900}
+.victoryBar{margin:1.6rem 0;text-align:center;color:#fff;font-size:1.6rem}
+.medalsRow{display:flex;justify-content:space-around;font-size:2.6rem}
+.victoryBar .bar{height:1.1rem;background:#0a1830;border:.14rem solid #7fb6e8;border-radius:1rem;overflow:hidden;margin:.6rem 0}
+.victoryBar .bar i{display:block;height:100%;background:linear-gradient(90deg,#2f9fe0,#52bd12)}
+.warFeed{background:#101c2ce8;border:.18rem solid #c9962e;border-radius:1.2rem;padding:1.2rem;color:#fff}
+.warFeed h3{margin:.2rem 0 1rem;font-size:1.55rem;text-align:center}
+.feedRow{display:flex;gap:1.2rem;align-items:center;padding:1rem;border-radius:.8rem;background:#1c3355;margin-bottom:.8rem;font-size:1.6rem}
+.feedRow.won{background:linear-gradient(90deg,#155a9e,#1c3355)}
+.feedRow span{font-size:2.6rem}.feedRow small{display:block;color:#cfe4ff}

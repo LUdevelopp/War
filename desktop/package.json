@@ -1,7 +1,7 @@
 {
   "name": "front-dacier",
   "productName": "Shadow War",
-  "version": "5.7.1",
+  "version": "5.8.0",
   "private": true,
   "main": "main.cjs"
 }

@@ -123,16 +123,22 @@ function mapHome(){
  baseVideo?.pause()
 }
 function regionView(r){
- mapInit();p.map.pendingRegion=r;save()
- const today=localDay(),canAttack=p.map.attackDay!==today
- show('🗺️ '+mapRegions()[r],
- '<p>'+tr('Chaque département appartient à une équipe. Tu peux attaquer un département par jour. Conquiers les 4 pour passer à la région suivante !','Each department belongs to a team. You can attack one department per day. Conquer all 4 to move to the next region!','Cada departamento pertenece a un equipo. Puedes atacar uno por día. ¡Conquista los 4 para pasar a la siguiente región!')+'</p>'+
- (p.map.revenge?act('⚔️ '+tr('Revanche !','Revenge!','¡Revancha!')+' '+teamList()[p.map.revenge.team].name,'revenge'):'')+
- '<div class="deptGrid">'+p.map.owners[r].map((owner,d)=>{
+ mapInit();p.map.pendingRegion=r;save();if(panel.open)panel.close()
+ const today=localDay(),canAttack=p.map.attackDay!==today,score=regionScore(r)
+ const feed=[['Laurent',8260,108,4,1],['Anton',8,56,3,0],['Game',19400,56,7,1],['Adrian',23,56,6,0],['David',10200,56,5,0]]
+ game.innerHTML=`<div class="regionScene">
+ <div class="regionHead">${act('⬅','maphome','backBtn')}<div class="regionTitle"><span>✦</span><b>${mapRegions()[r]}</b><small>${tr('Front défensif','Defensive front','Frente defensivo')} ${mapRegions()[r]}</small></div>${act('ℹ️','rivals','backBtn')}</div>
+ <div class="versus regionVersus"><div>${p.team.icon}<b>${clean(p.team.name)}</b></div><strong>${score} - ${4-score}<small>${tr('JOUR','DAY','DÍA')} ${1+(localDay()%7)}/7</small></strong><div>${teamList()[(myTeamIndex()+1)%5].icon}<b>${teamList()[(myTeamIndex()+1)%5].name}</b></div></div>
+ <div class="sectorMap">${p.map.owners[r].map((owner,d)=>{
   const mine=owner===myTeamIndex(),team=teamList()[owner]
-  return `<div class="dept ${mine?'mine':''}" style="border-color:${team.color}"><span>${team.icon}</span><b>${deptNames[d]}</b><small>${team.name}</small>${mine?'<strong>✓ '+tr('À toi','Yours','Tuyo')+'</strong>':act('⚔️ '+tr('Attaquer','Attack','Atacar')+(canAttack?'':' · '+tr('demain','tomorrow','mañana')),'dept '+d,canAttack?'action':'action dark')}</div>`
- }).join('')+'</div>'+
- act(tr('Retour à la carte','Back to map','Volver al mapa'),'maphome','action dark'))
+  return `<button data-do="${mine?'maphome':'dept '+d}" class="sector s${d} ${mine?'mine':'enemy'}" style="--team:${team.color}"><span class="flag">${mine?'🚩':'🏴'}</span><b>${deptNames[d]}</b><small>${team.icon} ${team.name}</small>${mine?'<strong>✓</strong>':'<strong>⚔️ '+(canAttack?tr('Attaquer','Attack','Atacar'):tr('Demain','Tomorrow','Mañana'))+'</strong>'}</button>`
+ }).join('')}</div>
+ ${p.map.revenge?act('⚔️ '+tr('Revanche !','Revenge!','¡Revancha!')+' '+teamList()[p.map.revenge.team].name,'revenge','revengeBtn'):''}
+ <div class="victoryBar"><div class="medalsRow"><span>✦</span><span>🥉</span><span>🥈</span><span>🥇</span></div><div class="bar"><i style="width:${score*25}%"></i></div><small>${tr('Victoires','Victories','Victorias')} ${score}/4</small></div>
+ <div class="warFeed"><h3>✦ ${tr('FRONT DÉFENSIF','DEFENSIVE FRONT','FRENTE DEFENSIVO')} ${mapRegions()[r].toUpperCase()} - ${tr('GUERRE','WAR','GUERRA')} ${1+(localDay()%7)}/7</h3>
+ ${feed.map(([n,a,b,sec,won])=>`<div class="feedRow ${won?'won':''}"><span>${won?'🚩':'🏴'}</span><div><b>${fmt(a)} ≫≪ ${b}</b><small>${n} ${won?tr('attaque et capture le','attacks and captures','ataca y captura el'):tr('attaque et échoue à capturer le','attacks and fails to capture','ataca y no captura el')} SECTEUR ${sec}</small></div></div>`).join('')}</div>
+ <nav class="dock hudDock">${act('<img src="art/hud-base.webp" alt="BASE">','basehome')}${act('<img src="art/hud-groupe.webp" alt="GROUPE">','team')}${act('<img src="art/hud-nouvelles.webp" alt="NOUVELLES">','missions')}${act('<img src="art/hud-tchat.webp" alt="TCHAT">','chat')}</nav></div>`
+ baseVideo?.pause()
 }
 function deptBattle(d){
  mapInit()

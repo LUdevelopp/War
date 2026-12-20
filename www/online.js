@@ -38,12 +38,20 @@ function enlist(){
 }
 function mapView(){
  const counts=alliances.map((_,i)=>world.zones.filter(f=>f===i).length)
- show(t('Guerre mondiale'),`<div class="commander">${banner(world.faction)}　${clean(world.name)}　·　${world.wins} ${t('Victoires')}</div>
- <div class="atlas">${pins.map(([x,y],i)=>`<button aria-label="${t(regions[i])}" data-do="zone ${i}" class="zone team${world.zones[i]}" style="left:${x}%;top:${y}%">${i+1}</button>`).join('')}</div>
+ const spots=pins.map(([x,y],i)=>`<button aria-label="${t(regions[i])}" data-do="zone ${i}" class="zone team${world.zones[i]}" style="left:${x}%;top:${y}%">${i+1}<small>${t(regions[i])}</small></button>`).join('')
+ hub(t('Guerre mondiale'),`<div class="theater">
+ <div class="board"><div class="viewport"><div class="terrain atlas">${spots}</div></div>
+ <div class="zoom"><button aria-label="Zoom +" data-do="zoom 1">+</button><button aria-label="Zoom −" data-do="zoom -1">−</button></div></div>
+ <div class="sector warOrders">
+ <div class="commander">${banner(world.faction)}　${clean(world.name)}<small>${world.wins} ${t('Victoires')}</small></div>
  <div class="scores">${counts.map((n,i)=>'<div>'+banner(i)+' '+n+'</div>').join('')}</div>
  <small>${t('Touchez un territoire pour le disputer.')}</small>
  <div class="extras">${act(t('Duel rapide'),'quick')}${act(t('Jouer avec un ami'),'friends')}</div>
- <div class="links">${act(t('Classement'),'ranking','link')}${act(t('Rejoindre'),'code','link')}${act('↻','world','link')}</div>`)
+ <div class="links">${act(t('Classement'),'ranking','link')}${act(t('Rejoindre'),'code','link')}${act('↻','world','link')}</div>
+ </div></div>`,'mapPanel worldPanel')
+ attachMap()
+ const viewport=panel.querySelector('.viewport')
+ viewport.scrollLeft=(viewport.scrollWidth-viewport.clientWidth)/2
 }
 function ranking(){
  show(t('Classement'),row(7,banner(world.faction)+' · '+world.members+' '+t('Membres'),clean(world.name)+' · '+world.wins+' '+t('Victoires')+' · '+world.losses+' '+t('Défaites'))+

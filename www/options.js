@@ -6,7 +6,7 @@ function options(){
  toggle('intro','Cinématique au démarrage')+toggle('reduce','Réduire les animations')+
  toggle('contrast','Contraste élevé')+toggle('health','Points de vie des unités')+
  '</div><div class="extras">'+act(t('Revoir l’intro'),'replay')+act(t('Règles'),'help')+'</div>'+
- desktopMenu()+'<small>Front d’Acier · v2.0.1</small>')
+ desktopMenu()+'<small>Front d’Acier · v2.1.0</small>')
 }
 function preferences(){
  document.body.classList.toggle('still',p.reduce)

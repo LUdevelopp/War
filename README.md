@@ -2,7 +2,21 @@
 
 **[Jouer à Front d’Acier](https://ludevelopp.github.io/War/)**
 
-## Front d’Acier 2.0.1
+## Front d’Acier 2.1
+
+### Quartier général et cartes
+
+Sélectionnez un bâtiment ou ouvrez **Base** ou **Armée** pour comparer les gains de vie et de dégâts de chaque niveau. Le QG coûte de l’or. Les bâtiments d’unité coûtent des billets. Ces améliorations concernent la campagne solo.
+
+Glissez la carte, utilisez les boutons + et − ou la molette, puis sélectionnez un secteur. La fiche de campagne indique la défense du QG, les récompenses et la condition d’accès. La carte mondiale indique l’alliance de chaque territoire.
+
+### Boutique
+
+Dans **Boutique**, récupérez 20 gemmes gratuites toutes les 24 heures à partir du dernier retrait. Le compteur utilise l’horloge et la sauvegarde de l’appareil. Les onglets **Or** et **Billets** permettent de choisir 2 000, 5 500 ou 12 000 unités contre 20, 50 ou 100 gemmes. Vérifiez le solde restant avant de confirmer.
+
+Les prix en euros sont des propositions. Aucun paiement réel n’est activé dans cette version. Le prototype de paiement web se trouve dans `server/checkout`. Les sauvegardes solo restent locales et modifiables. Ne pas les utiliser comme preuve d’achat.
+
+### Publication
 
 Avant chaque publication sur GitHub Pages, lancez `python3 bundle.py`. Ce script calcule la version du cache et prépare le ZIP hors ligne. Publiez ensemble les fichiers du dossier www et Front-Acier-PC.zip.
 
@@ -67,4 +81,6 @@ Illustrations générées pour ce projet. Police Lilita One sous licence SIL OFL
 
 Le serveur Supabase de la version publique est à Paris. La migration initiale est dans `server/front.sql`. Les tables privées ne sont pas directement accessibles aux clients. La fonction front_v2 tient les comptes de points et applique les règles. Les fichiers web ne contiennent que la clé publiable. Pour une instance indépendante, utilisez une base Supabase vide et remplacez l’adresse et la clé publiable dans `www/online.js`.
 
-Avec Node, Python, Chromium et Playwright Python, lancez `npm ci`, `python3 tests/smoke.py` puis `python3 tests/duel.py`. Ce dernier teste deux navigateurs sur une base PGlite temporaire sans accès au serveur public.
+Avec Node, Python, Chromium et Playwright Python, lancez `npm ci`, `python3 tests/smoke.py` puis `python3 tests/duel.py`. Le dernier teste deux navigateurs sur une base PGlite temporaire sans accès au serveur public.
+
+Les tests de menus et de la collecte sont dans `python3 tests/hub.py`. Lancez `node tests/receipts.mjs` pour contrôler les reçus fictifs, les permissions et la déduplication sur une base en mémoire.

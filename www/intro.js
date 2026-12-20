@@ -5,7 +5,7 @@ function intro(replay=false){
  const stage=document.createElement('div')
  stage.id='intro'
  stage.innerHTML=`<div class="vista"><canvas width="1672" height="941"></canvas></div>
- <div class="crest">★ ★ ★<h1>FRONT <span>D’ACIER</span></h1><div>★　2.0　★</div></div>
+ <div class="crest">★ ★ ★<h1>FRONT <span>D’ACIER</span></h1><div>★　2.1　★</div></div>
  <footer><div class="load"><i></i></div><div class="percent"></div></footer>
  <button>${t('Passer')} »</button>`
  document.body.append(stage)

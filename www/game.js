@@ -1,6 +1,6 @@
 const game=document.querySelector('#game'), panel=document.querySelector('#panel'), toast=document.querySelector('#toast')
 const key='front-dacier-v1'
-const initial={lang:'fr',name:'',gold:12500,cash:8400,gem:150,lv:[1,1,1,1],wins:0,cleared:0,deploy:0,claimed:[],mail:true,crate:0,sound:true,volume:65,music:0,intro:true,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false,health:false}
+const initial={dailyAt:0,lang:'fr',name:'',gold:12500,cash:8400,gem:150,lv:[1,1,1,1],wins:0,cleared:0,deploy:0,claimed:[],mail:true,crate:0,sound:true,volume:65,music:0,intro:true,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false,health:false}
 let p={...initial},battle=null,ctx,timer,selected=0
 try{
  const saved=JSON.parse(localStorage.getItem(key))
@@ -49,11 +49,12 @@ function home(){
  <aside class="side">${tile(4,t('Missions'),'missions',count)}${tile(5,t('Courrier'),'mail',p.mail?1:0)}</aside>
  <aside class="side right">${tile(6,ready?t('Gratuit'):t('Caisse'),'crate','','chest '+(ready?'free':''))}${tile(7,t('Trophées'),'trophies')}</aside>
  ${act('<i></i>'+t('Multijoueur'),'world','worldBtn')}
- <nav class="dock">${[t('Base'),t('Armée'),t('Carte'),t('Boutique')].map((t,i)=>act(art(i+8)+'<span>'+t+'</span>',['base','army','map','shop'][i],i?'':'active')).join('')}${act(art(15)+'<span>'+t('COMBATTRE')+'</span>','brief '+Math.min(5,p.cleared),'fight')}</nav>`
+ <nav class="dock">${[t('Base'),t('Armée'),t('Carte'),t('Boutique')].map((t,i)=>act(art(i+8)+'<span>'+t+'</span>'+(i===3&&p.dailyAt<=Date.now()?'<b class="dailyDot"></b>':''),['base','army','map','shop'][i],i?'':'active')).join('')}${act(art(15)+'<span>'+t('COMBATTRE')+'</span>','brief '+Math.min(5,p.cleared),'fight')}</nav>`
 }
 function escapeName(){return (p.name||t('Commandant')).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
 function show(title,html,close='close'){
  document.body.append(toast);toast.classList.remove('show')
+ panel.className=''
  panel.innerHTML=`<div class="title">${title}<button aria-label="${t('Fermer')}" data-do="${close}">×</button></div><section>${html}</section>`
  if(!panel.open)panel.showModal()
  panel.querySelector('section').scrollTop=0
@@ -63,7 +64,6 @@ const wallet=()=>`<div class="balance">${art(1)} ${fmt(p.gold)}　${art(2)} ${fm
 const stat=(n,lv)=>Math.round(n*(1+.18*(lv-1)))
 const hq=lv=>350+70*(lv-1)
 const price=i=>p.lv[i]*(i?1800:3000)
-function stats(i,lv){return i?units[i-1]+' · '+stat(life[i-1],lv)+' '+t('PV')+' · '+stat(power[i-1],lv)+' '+t('dégâts'):hq(lv)+' '+t('PV pour votre base')}
 const prize=n=>2000+n*600
 function languageMenu(){
  const names={fr:'Français',en:'English',es:'Español'}
@@ -82,7 +82,9 @@ function command(id){
  const [a,arg]=id.split(' '),i=Number(arg),lv=p.lv[i],currency=i?'cash':'gold'
  switch(a){
  case 'close':panel.close();return
- case 'base':show(t('Base alpine'),buildings.map((b,j)=>row([8,12,13,14][j],b+' · '+t('Niv.')+' '+p.lv[j],stats(j,p.lv[j]),act(t('Détails'),'upgrade '+j))).join(''));return
+ case 'base':upgradeView(0);return
+ case 'site':focusSite(i);return
+ case 'zoom':panel.querySelector('.viewport').zoom(i);return
  case 'profile':show(t('Profil'),row(0,escapeName(),t('Niveau')+' '+level()+' · '+xp()%100+' / 100 XP')+
  '<p>'+t('+40 XP par victoire et +20 XP par amélioration.')+'</p><label>'+t('Indicatif')+' <input id="name" maxlength="12" placeholder="'+t('Commandant')+'" value="'+(p.name?escapeName():'').replaceAll('"','&quot;')+'"></label>'+act(t('Enregistrer'),'rename'));return
  case 'rename':p.name=panel.querySelector('input').value.trim();break
@@ -100,25 +102,27 @@ function command(id){
  }
  case 'replay':intro(true);return
  case 'help':show(t('Comment jouer'),'<p>'+t('Améliorez vos bâtiments avec l’or et les billets. Lancez une bataille depuis la carte.')+'</p><p>'+t('Choisissez une unité, puis touchez une des trois routes. L’énergie revient avec le temps. Les unités se battent sur leur route et attaquent le QG adverse au bout.')+'</p><p>'+t('Détruisez le QG rouge en 90 secondes. À la fin du temps, le meilleur pourcentage de vie gagne. Une égalité favorise le défenseur.')+'</p>'+act(t('Compris'),'close'));return
- case 'army':show(t('Armée'),units.map((u,j)=>row(12+j,u+' · '+t('Niv.')+' '+p.lv[j+1],[t('Fort contre les hélicoptères'),t('Fort contre l’infanterie'),t('Fort contre les blindés')][j]+' · ⚡ '+costs[j],act(t('Améliorer'),'upgrade '+(j+1)))).join(''));return
- case 'upgrade':show(buildings[i],wallet()+row([8,12,13,14][i],t('Niveau')+' '+lv,stats(i,lv))+(lv<6?'<p>'+t('Niveau')+' '+(lv+1)+' → '+stats(i,lv+1)+'</p>'+act(t('Améliorer')+'　'+art(i?2:1)+' '+fmt(price(i)),'buy '+i):'<p>'+t('Niveau maximum atteint')+'</p>'));return
+ case 'army':upgradeView(1);return
+ case 'upgrade':upgradeView(i);return
  case 'buy':
  if(lv>=6)return
  if(p[currency]<price(i)){command('shop '+(i?2:1));return say(t('Ressources insuffisantes'))}
- p[currency]-=price(i);p.lv[i]++;say(buildings[i]+' · '+t('Niveau')+' '+(lv+1));break
- case 'shop':show(t('Boutique'),wallet()+row(1,t('5 000 pièces d’or'),t('Pour le quartier général'),act(art(3)+' 50','exchange 1'))+row(2,t('5 000 billets'),t('Pour les unités'),act(art(3)+' 50','exchange 2'))+row(3,t('Diamants'),t('Gagnez des diamants en mission.'),act(t('Missions'),'missions')));return
- case 'exchange':
- if(p.gem<50)return say(t('Diamants insuffisants'))
- p.gem-=50;p[i===1?'gold':'cash']+=5000;save();home();command('shop');return say(t('Échange effectué'))
- case 'mail':show(t('Courrier'),p.mail?row(5,t('Bienvenue au front !'),t('Votre prime de départ · 50 diamants'),act(t('Recevoir'),'read')):'<p>'+t('Aucun nouveau message.')+'</p>');return
- case 'read':if(!p.mail)return;p.gem+=50;p.mail=false;say(t('+50 diamants'));break
+ p[currency]-=price(i);p.lv[i]++;save();home();upgradeView(i);say(buildings[i]+' · '+t('Niveau')+' '+(lv+1));return
+ case 'shop':shop(i);return
+ case 'daily':claimDaily();return
+ case 'trade':trade(i);return
+ case 'exchange':exchange(i);return
+ case 'pack':checkout(i);return
+ case 'pay':pay(i);return
+ case 'mail':show(t('Courrier'),p.mail?row(5,t('Bienvenue au front !'),t('Votre prime de départ · 50 gemmes'),act(t('Recevoir'),'read')):'<p>'+t('Aucun nouveau message.')+'</p>');return
+ case 'read':if(!p.mail)return;p.gem+=50;p.mail=false;say(t('+50 gemmes'));break
  case 'crate':show(t('Ravitaillement'),row(6,t('Caisse gratuite'),t('2 000 pièces d’or et 2 000 billets'))+(p.crate<=Date.now()?act(t('Ouvrir'),'take'):'<p>'+t('Prochaine caisse dans')+' '+Math.ceil((p.crate-Date.now())/60000)+' min</p>'));return
  case 'take':if(p.crate>Date.now())return;p.crate=Date.now()+3600000;p.gold+=2000;p.cash+=2000;say(t('+2 000 or　+2 000 billets'));break
- case 'missions':show(t('Missions'),missions().map(([title,n,k],j)=>row(4,title,Math.min(n,k)+' / '+k+' · 30 '+t('diamants'),p.claimed.includes(j)?'✓':n>=k?act(t('Recevoir'),'claim '+j):'')).join(''));return
- case 'claim':if(p.claimed.includes(i)||missions()[i][1]<missions()[i][2])return;p.claimed.push(i);p.gem+=30;save();home();command('missions');return say(t('+30 diamants'))
+ case 'missions':show(t('Missions'),missions().map(([title,n,k],j)=>row(4,title,Math.min(n,k)+' / '+k+' · 30 '+t('gemmes'),p.claimed.includes(j)?'✓':n>=k?act(t('Recevoir'),'claim '+j):'')).join(''));return
+ case 'claim':if(p.claimed.includes(i)||missions()[i][1]<missions()[i][2])return;p.claimed.push(i);p.gem+=30;save();home();command('missions');return say(t('+30 gemmes'))
  case 'trophies':show(t('Trophées'),row(7,p.wins+' '+t(p.wins===1?'victoire':'victoires'),p.cleared+' / 6 ' +t('secteurs sous contrôle'))+row(12,p.deploy+' ' +t('unités déployées'),upgrades()+' ' +t('améliorations'))+act(t('Voir la carte'),'map'));return
  case 'map':campaign();return
- case 'brief':selected=i;show(sectors[i],row(10,t('Secteur')+' '+(i+1)+' / 6',t('Détruisez le QG rouge en 90 s.'))+'<p>'+t('Choisissez une unité puis touchez une route pour la déployer. Avantage de 50 % sur la cible indiquée.')+'</p><p>'+units.map((u,j)=>u+' → '+units[(j+2)%3]).join('<br>')+'</p><p class="balance">'+t('Victoire')+'　'+art(1)+' '+fmt(prize(i))+'　'+art(2)+' '+fmt(prize(i))+'</p>'+act(t('Au combat !'),'start'));return
+ case 'brief':if(i>p.cleared)return;selected=i;show(sectors[i],row(10,t('Secteur')+' '+(i+1)+' / 6',t('Détruisez le QG rouge en 90 s.'))+'<p>'+t('Choisissez une unité puis touchez une route pour la déployer. Avantage de 50 % sur la cible indiquée.')+'</p><p>'+units.map((u,j)=>u+' → '+units[(j+2)%3]).join('<br>')+'</p><p class="balance">'+t('Victoire')+'　'+art(1)+' '+fmt(prize(i))+'　'+art(2)+' '+fmt(prize(i))+'</p>'+act(t('Au combat !'),'start'));return
  case 'start':panel.close();start(false);return
  case 'pick':battle.pick=i;cards();return
  case 'lane':deploy(i);return
@@ -267,16 +271,6 @@ function frame(now){
  b.last=now;requestAnimationFrame(frame)
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&battle&&!battle.online&&!battle.paused)command('pause')})
-
-function campaign(){
- const points=[[29,80],[67,69],[21,52],[50,45],[44,17],[79,16]]
- const route=points.map(pair=>pair.join(',')).join(' ')
- const flags=points.map(([x,y],j)=>{
-  const status=j<p.cleared?'won':j===p.cleared?'open':'locked'
-  return `<button style="left:${x}%;top:${y}%" class="pin ${status}" data-do="brief ${j}" ${j>p.cleared?'disabled':''}>${j+1}<small>${sectors[j]}</small></button>`
- }).join('')
- show(t('Campagne')+' · '+p.cleared+' / 6',`<div class="island"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${route}" fill="none" stroke="#fff4b6" stroke-width="1.25" stroke-dasharray="2 1"/></svg>${flags}</div>`)
-}
 
 document.addEventListener('keydown',e=>{
  if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,textarea,select'))return

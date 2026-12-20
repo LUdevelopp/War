@@ -1,5 +1,5 @@
-const build='e4d1d840260e4c7d089c'
-const files=["app.webmanifest", "art/base.webp", "art/city.webp", "art/dawn-mobile.webp", "art/dawn.webp", "art/front.webp", "art/game.woff2", "art/heroes.webp", "art/icon.png", "art/icons.webp", "art/invasion.webp", "art/journal.webp", "art/map.webp", "art/packs.webp", "art/portrait.webp", "art/valmont.mp4", "art/world.webp", "camp.js", "cinema.js", "formation.js", "game.js", "hub.js", "index.html", "intro.js", "journal.js", "languages.js", "online.js", "options.js", "orders.js", "shop.js", "siege.js", "style.css", "updates.js"]
+const build='3c8e2d442381fc93d1a2'
+const files=["app.webmanifest", "art/base.webp", "art/city.webp", "art/dawn-mobile.webp", "art/dawn.webp", "art/drone.webp", "art/front.webp", "art/game.woff2", "art/heroes.webp", "art/icon.png", "art/icons.webp", "art/invasion.webp", "art/journal.webp", "art/map.webp", "art/packs.webp", "art/portrait.webp", "art/snow.webp", "art/valmont.mp4", "art/world.webp", "camp.js", "cinema.js", "game.js", "hub.js", "index.html", "intro.js", "journal.js", "languages.js", "online.js", "options.js", "orders.js", "shop.js", "siege.js", "strike.js", "style.css", "updates.js"]
 const version='acier-v2-'+build
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version)

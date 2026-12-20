@@ -2,7 +2,7 @@
 
 **[Jouer à Shadow War](https://ludevelopp.github.io/War/)**
 
-## Shadow War 3.2.0 · Escouades
+## Shadow War 3.3.0 · Front polaire
 
 Au premier démarrage de cette version, la vidéo du convoi à Valmont dure 8,5 secondes. Touchez le haut-parleur pour le son. Réduire les animations désactive le démarrage automatique.
 
@@ -76,7 +76,9 @@ La roue dentée donne accès au choix de la langue (Français, English, Español
 
 ### Règles
 
-Campagne solo. Composez une formation de cinq unités. Les troupes se déplacent et tirent automatiquement. Touchez une cible pour la désigner, ou choisissez un renfort puis une zone d’arrivée. La jauge compare les points de vie restants. À 60 secondes, le camp avec le plus de points de vie gagne. Une égalité favorise le défenseur.
+Campagne solo. Détruisez la force rouge en 90 secondes. Visez le bonus +25 % et touchez Attaquer pour révéler trois cartes. Maintenez pour activer le mode automatique, touchez à nouveau pour l’arrêter. Les viseurs augmentent les dégâts, les boucliers encaissent les ripostes et les billets ajoutent du butin. Passez de ×1 à ×50 pour dépenser davantage d’énergie par attaque. La réserve gratuite de 50 se recharge en combat.
+
+Trois viseurs ou six trèfles déclenchent une interception, au plus tard au sixième tir sans bonus si le combat continue. Touchez les trois cibles puis tirez sur le drone pendant six secondes, jusqu’à 15 impacts. Collectez pour appliquer les dégâts et ajouter le butin. Les billets supplémentaires sont versés en cas de victoire, dans la limite de 120 par bataille. Sur ordinateur, les touches 1 à 3 visent et Échap met en pause.
 
 ### Lancement
 

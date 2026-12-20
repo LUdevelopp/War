@@ -60,6 +60,6 @@ with sync_playwright() as pw:
  tap('map')
  tap('brief 0')
  tap('start')
- assert page.evaluate('battle.formation && hq(p.lv[0])===420 && battle.army.length===10')
+ assert page.evaluate('battle.strike && hq(p.lv[0])===420 && battle.blue===1770')
  assert not errors,errors
  print('OK')

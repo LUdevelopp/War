@@ -105,7 +105,7 @@ function command(id){
   p[arg]=!p[arg];save();preferences();home();options();panel.querySelector('section').scrollTop=top;return
  }
  case 'replay':intro(true);return
- case 'help':show(t('Comment jouer'),'<p>'+formationHelp()+'</p><p>'+tr('À Valmont et en duel, choisis une unité puis une route.','In Valmont and duels, choose a unit and a lane.','En Valmont y en duelos, elige una unidad y una ruta.')+'</p>'+act(t('Compris'),'close'));return
+ case 'help':show(t('Comment jouer'),'<p>'+strikeHelp()+'</p><p>'+tr('À Valmont et en duel, choisis une unité puis une route.','In Valmont and duels, choose a unit and a lane.','En Valmont y en duelos, elige una unidad y una ruta.')+'</p>'+act(t('Compris'),'close'));return
  case 'army':upgradeView(1);return
  case 'upgrade':upgradeView(i);return
  case 'buy':
@@ -139,12 +139,13 @@ function command(id){
  case 'movieSettings':cinema('settings');return
  case 'trophies':show(t('Trophées'),row(7,(p.wins+p.cityWins)+' '+t('victoires'),p.cleared+' / 6 '+t('secteurs sous contrôle'))+row(12,p.deploy+' '+t('unités déployées'),upgrades()+' '+t('améliorations'))+'<div class="extras">'+act(orderTabs()[3],'missions 3')+act(t('Classement'),'refresh 0')+'</div>');return
  case 'map':campaign();return
- case 'brief':if(i>p.cleared)return;selected=i;briefSquad();return
- case 'cycle':squad[i]=(squad[i]+1)%3;p.squad=[...squad];save();briefSquad();return
- case 'focus':if(battle?.formation)markTarget(i);return
- case 'start':panel.close();formationBattle();return
- case 'pick':battle.pick=i;if(battle.formation)reserveCards();else cards();return
- case 'lane':if(battle.formation)reinforce(i);else deploy(i);return
+ case 'brief':if(i>p.cleared)return;selected=i;strikeBrief();return
+ case 'start':panel.close();startStrike();return
+ case 'aim':if(battle?.strike){battle.target=i;paintStrike(battle)}return
+ case 'boost':if(battle?.strike&&battle.phase==='ready'){battle.mult=({1:2,2:5,5:10,10:50,50:1})[battle.mult];paintStrike(battle)}return
+ case 'burst':case 'scope':case 'claimStrike':droneAction(a,i);return
+ case 'pick':battle.pick=i;cards();return
+ case 'lane':deploy(i);return
  case 'pause':if(battle.online)return netAction('matchMenu');battle.paused=true;show(t('Pause'),'<p>'+(battle.city?cityName():sectors[selected])+'</p>'+act(t('Reprendre'),'resume')+act(t('Abandonner'),'quit','action dark'),'resume');return
  case 'resume':panel.close();battle.paused=false;battle.last=performance.now();return
  case 'quit':battle=null;break
@@ -160,7 +161,7 @@ document.addEventListener('click',e=>{
 panel.oncancel=e=>{e.preventDefault();command(panel.querySelector('.title button').dataset.do)}
 panel.onclick=e=>{if(e.target===panel)command(panel.querySelector('.title button').dataset.do)}
 setInterval(()=>{if(!battle&&p.crate<=Date.now()&&game.querySelector('.chest:not(.free)'))home()},1000)
-const squad=p.squad||[0,1,2,1,0]
+
 preferences();home();intro()
 
 function start(online=false,city=false){
@@ -293,8 +294,19 @@ document.addEventListener('keydown',e=>{
  }else if(!battle){
   if(e.code==='Enter'&&!e.target.matches('button'))action='brief '+Math.min(5,p.cleared)
  }else{
+  if(battle.strike){
+   if(['Space','Escape'].includes(e.code))action='pause'
+   else if(e.code==='Enter'&&!e.target.matches('button')){
+    e.preventDefault()
+    if(battle.phase==='receipt')droneAction('claimStrike')
+    else if(battle.phase==='bonus')droneAction('burst')
+    else strikeTap(battle)
+    return
+   }else if(/^Digit[123]$/.test(e.code))action=(battle.phase==='bonus'?'scope ':'aim ')+(Number(e.code.at(-1))-1)
+  }else{
   const keys={KeyQ:'power',Digit1:'pick 0',Digit2:'pick 1',Digit3:'pick 2',Numpad1:'pick 0',Numpad2:'pick 1',Numpad3:'pick 2',ArrowUp:'lane 0',ArrowRight:'lane 1',ArrowDown:'lane 2',Space:'pause',Escape:'pause'}
   action=keys[e.code]
+  }
  }
  if(action){e.preventDefault();tone();command(action)}
 })
@@ -307,6 +319,6 @@ function settleCampaign(b,won){
    battle=null;save();home()
    tone(won?450:260,.6,.1,won?1050:65)
    show(won?(selected===5?t('Campagne remportée !'):t('Victoire !')):t('Défaite'),row(won?7:9,sectors[selected],won?t('Secteur libéré · +40 XP'):t('Renforcez votre armée et réessayez.'))+
-   (won?'<p class="balance">+'+fmt(reward)+' '+art(1)+'　+'+fmt(reward)+' '+art(2)+'</p>':'<p></p>')+
+   (won?'<p class="balance">+'+fmt(reward)+' '+art(1)+'　+'+fmt(reward+b.loot)+' '+art(2)+'</p>':'<p></p>')+
    (won&&selected<5?act(t('Secteur suivant'),'brief '+(selected+1)):act(t('Rejouer'),'start'))+act(t('Base'),'close','action dark'))
 }

@@ -47,10 +47,10 @@ with sync_playwright() as pw:
         page.keyboard.press('Enter')
         page.wait_for_selector('[data-do=start]')
         page.keyboard.press('Enter')
-        page.wait_for_selector('.field')
-        for k in ['2','ArrowUp','1','ArrowRight','ArrowDown','3','Space']:
+        page.wait_for_selector('.operation')
+        for k in ['2','1','3','Space']:
             page.keyboard.press(k)
-        assert page.evaluate('battle.paused && battle.used===3 && battle.pick===2')
+        assert page.evaluate('battle.paused && battle.used===3 && battle.target===2')
         page.keyboard.press('Space')
         assert page.evaluate('!battle.paused')
         page.keyboard.press('Space')

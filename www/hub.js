@@ -89,7 +89,7 @@ function focusSite(i){
  <div class="sectorArt" style="background-position:${sites[i][0]}% ${sites[i][1]}%"></div>
  <div class="sectorInfo"><small>${t('Secteur')} ${i+1} · ${t(locked?'Verrouillé':i<p.cleared?'Libéré':'À conquérir')}</small>
  <h2>${sectors[i]}</h2>
- <div class="defense">${t('Armée')} · ${enemySquad(i).map(n=>art(12+n)).join('')}</div>
+ <div class="defense">${t('Armée')} · ${fmt(strikeLimit(i))} ${t('PV')}</div>
  <div class="loot">${art(1)} ${fmt(prize(i))}　${art(2)} ${fmt(prize(i))}</div></div>
  <div class="orders">${locked?'<small>'+t('Libère d’abord')+' '+sectors[i-1]+'</small>':act(t(i<p.cleared?'Rejouer':'COMBATTRE'),'brief '+i)}
  ${act(t('Guerre mondiale'),'world','link')}</div>`

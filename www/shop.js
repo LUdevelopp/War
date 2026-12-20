@@ -43,9 +43,9 @@ function euros(j){
 }
 function shop(tab){
  if(checkoutEnabled()&&!merchantReady&&!checkingStore)syncPurchases()
- shopTab=[1,2,3].includes(tab)?tab:3
+ shopTab=[1,2,3,4,5,7].includes(tab)?tab:4
  const names=['','Or','Billets','Gemmes']
- const tabs=[3,1,2].map(n=>`<button data-do="shop ${n}" aria-pressed="${n===shopTab}">${art(n)}${t(names[n])}</button>`).join('')
+ const tabs=[4,5,7,3,1,2].map(n=>`<button data-do="shop ${n}" aria-pressed="${n===shopTab}">${n<=3?art(n)+t(names[n]):n===4?fashion():n===5?tr('Lots','Bundles','Lotes'):locker()}</button>`).join('')
  const gems=shopTab===3
  const offers=trades.map(([cost,amount],j)=>{
   const price=gems?euros(j):art(3)+' '+cost
@@ -55,8 +55,10 @@ function shop(tab){
  }).join('')
  hub(t('Boutique'),wallet()+`<div class="daily">${dailyContent()}</div>
  <div class="shopTabs">${tabs}</div>
- <div class="offers">${offers}</div>
- <small>${gems?payLabel():t(shopTab===1?'Pour le quartier général':'Pour les unités')}</small>`,'store')
+ ${shopTab>3?shelf(shopTab):'<div class="offers">'+offers+'</div>'}
+ ${shopTab>3?'':'<small>'+(gems?payLabel():t(shopTab===1?'Pour le quartier général':'Pour les unités'))+'</small>'}
+ <div class="extras">${act(eventTitle(),'events','action dark')}${act(orderTabs()[2],'pass','action dark')}</div>
+`,'store')
 }
 function trade(id){
  const tab=Math.floor(id/10),j=id%10

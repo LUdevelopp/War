@@ -60,7 +60,7 @@ function startStrike(mode='training',data){
  trigger.oncontextmenu=e=>e.preventDefault()
  trigger.onclick=()=>{if(!held)strikeTap(b);held=false}
  b.beginAuto=()=>{held=true;b.auto=true;strikeTap(b,true)}
- readyLog(b)
+ wearSkins();readyLog(b)
  paintStrike(b)
  requestAnimationFrame(now=>strikeFrame(b,now))
 }
@@ -80,9 +80,9 @@ function selectAir(b,i){
 function paintStrike(b){
  const time=Math.max(0,Math.ceil(b.maxTime-b.elapsed))
  game.querySelector('#opTime').textContent=Math.floor(time/60)+':'+String(time%60).padStart(2,'0')
- game.querySelector('.battery').textContent='⚡ '+Math.floor(b.energy)+'/'+energyMax()
+ game.querySelector('.battery').textContent='⚡ '+Math.floor(b.energy)+'/'+(b.online?50:energyMax())
  game.querySelectorAll('.tug strong').forEach((el,i)=>el.textContent=fmt(i?b.red:b.blue))
- game.querySelector('.tug span').textContent=b.online?tr('Défense','Defense','Defensa')+' ×'+b.enemyGuard:tr('Instructeur','Instructor','Instructor')+' · '+trainingLevels()[b.level]
+ game.querySelector('.tug span').textContent=b.online?tr('Défense','Defense','Defensa')+' ×'+b.enemyGuard:b.mode!=='training'?tr('Vague','Wave','Oleada')+' '+b.wave+'/'+b.waves:tr('Instructeur','Instructor','Instructor')+' · '+trainingLevels()[b.level]
  game.querySelector('.tug i').style.width=100*b.blue/(b.blue+b.red||1)+'%'
  const turn=b.turn-(['spin','arming','impact'].includes(b.phase)?1:0)
  game.querySelectorAll('.columnUnit').forEach((el,j)=>{
@@ -95,7 +95,7 @@ function paintStrike(b){
  })
  const stats=game.querySelectorAll('.combatReadout span')
  stats[0].innerHTML=shieldIcon+' '+b.shields+'/3'
- stats[1].textContent=(b.waves>1?tr('Vague','Wave','Oleada')+' '+b.wave+'/'+b.waves+' · ':'')+tr('Assaut','Strike','Asalto')+' '+b.turn
+ stats[1].textContent=tr('Assaut','Strike','Asalto')+' '+b.turn
  stats[2].innerHTML=art(2)+' +'+b.loot
  game.querySelector('.luck small').textContent=b.luck+'/6'
  game.querySelector('.boost').textContent='×'+b.mult+' ⚡'
@@ -152,6 +152,7 @@ function resolveStrike(b){
   bonus=count(0)===3||b.luck>=6
   if(b.luck>=6)b.luck-=6
  }
+ countCards(b,damage)
  const src=game.querySelectorAll('.blueTeam')[b.turn%3]
  tracers(src,game.querySelector('.locked'),damage?'−'+damage:shieldText(),!damage)
  tone(160,.35,.08,35);buzz(damage?45:20)
@@ -207,14 +208,14 @@ function droneAction(a,i){
  }else if(a!=='burst'||rig.firstChild.disabled)return
  b.shots.push([ms,a==='scope'?i:3]);b.hits++
  guardWindow(b)
- game.querySelector('.intercept strong').textContent='+'+fmt(55*b.hits)
+ game.querySelector('.intercept strong').textContent='+'+fmt(Math.round(55*b.hits*(b.online?1:raidMul())))
  if(!p.reduce)rig.animate([{scale:1.04,filter:'brightness(1.7)'},{scale:1}],{duration:130})
  tracers(rig,rig,'')
  tone(210,.12,.06,40)
  if(b.hits===15)droneReceipt(b)
 }
 function droneReceipt(b){
- b.phase='receipt';b.bonusDamage=Math.round(b.hits*55*raidMul());b.bonusCash=Math.min(120-b.loot,b.hits*4)
+ b.phase='receipt';b.bonusDamage=Math.round(b.hits*55*(b.online?1:raidMul()));b.bonusCash=Math.min(120-b.loot,b.hits*4)
  const scene=game.querySelector('.intercept')
  scene.querySelector('.raidStatus').textContent=tr('Butin sous réserve de victoire','Win to keep the loot','Gana para conservar el botín')
  scene.querySelector('.droneRig').classList.remove('protectedUnit')
@@ -223,6 +224,7 @@ function droneReceipt(b){
  scene.querySelector('.receipt').innerHTML=act(tr('Collecter','Collect','Recoger')+'　+'+b.bonusCash+art(2),'claimStrike')
 }
 function finishRaid(b){
+ b.raidHits=(b.raidHits||0)+b.hits
  game.querySelector('.intercept')?.remove()
  b.phase='ready';b.delay=.4;b.retaliate=4
  b.target=(b.turn+1)%3

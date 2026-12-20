@@ -1,4 +1,4 @@
-// Daily orders use a UTC day; only finished solo battles advance them.
+// Daily orders use a UTC day; finished battles in every mode advance them.
 function dayOrders(){
  const day=localDay()
  if(p.orders?.day!==day)p.orders={day,units:0,wins:0,online:0,claimed:[]}
@@ -24,7 +24,7 @@ const honors=()=>[
  [tr('Chasseur de duels','Duel hunter','Cazador de duelos'),tr('Duels en ligne gagnés','Online duels won','Duelos en línea ganados'),p.onlineWins,10],
  [tr('État-major','High command','Alto mando'),tr('Duels en ligne gagnés','Online duels won','Duelos en línea ganados'),p.onlineWins,25],
  [tr('Instructeur','Instructor','Instructor'),tr('Victoires en entraînement','Training wins','Victorias en entrenamiento'),p.trainingWins,10],
- [tr('Vétéran','Veteran','Veterano'),t('Victoires'),p.onlineWins+p.trainingWins,25],
+ [tr('Vétéran','Veteran','Veterano'),t('Victoires'),p.onlineWins+p.trainingWins+p.frontWins,25],
  [tr('Architecte','Architect','Arquitecto'),t('améliorations'),upgrades(),12]
 ]
 const orderTabs=()=>[tr('Du jour','Daily','Diarias'),tr('Objectifs','Objectives','Objetivos'),tr('Passe de combat','Combat pass','Pase de combate'),tr('Médailles','Medals','Medallas')]

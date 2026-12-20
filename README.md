@@ -2,6 +2,36 @@
 
 **[Jouer à Shadow War](https://ludevelopp.github.io/War/)**
 
+## Shadow War 4.8.0 · Clans et saisons
+
+Depuis la base, choisis Entraînement pour apprendre à viser, Fronts pour les batailles solo à trois vagues ou Multijoueur pour les duels. Les deux premiers modes peuvent fonctionner hors ligne après le premier chargement complet.
+
+- **Clans**. Crée ton insigne, choisis un tag de 3 à 5 lettres ou chiffres et partage-le avec tes amis. Un clan accueille 30 joueurs. Son classement additionne les victoires en duel de ses membres actuels depuis leur arrivée. Si le chef part, le membre le plus ancien lui succède. Un clan vide disparaît.
+- **Événements**. Le calendrier indique les douze objectifs de l’année. Joue dans le mode indiqué, termine tes combats et récupère les trois primes avant le changement de mois à minuit UTC. Un skin du mois déjà obtenu rapporte 10 gemmes à la place.
+- **Passe**. Les deux pistes ont dix paliers sur 28 jours. La piste gratuite inclut un dos de carte. Le Premium coûte 30 gemmes pour la saison en cours, débloque deux apparences supplémentaires et ajoute 25 % de points sur les nouveaux combats, arrondis à l’unité supérieure. Les primes des paliers déjà atteints restent accessibles pendant la saison.
+- **Boutique**. Découvre 18 apparences et six lots, puis équipe un blindé, un dos de carte et un cadre dans Collection. Les apparences ne modifient pas les dégâts. Trois gemmes sont disponibles toutes les 24 heures. Les achats en euros restent désactivés.
+- **Construction**. Utilise des pièces ou des étoiles. Les fiches affichent les vrais bonus de pièces, de dégâts, d’énergie ou de raid. Chaque nouvelle base apporte cinq points de pourcentage de dégâts en solo. Les duels en ligne restent à niveau égal.
+
+Les clans et les résultats des duels sont gérés sur le serveur. Le pseudo, le tag, le nom du clan et les scores sont visibles dans le jeu. Le profil invité dépend de la clé de cet appareil. La base, les ressources, les skins, les événements et le passe utilisent la sauvegarde et l’horloge locales. Effacer les données du navigateur peut faire perdre cette progression et l’accès au profil.
+
+### Développement
+
+Sur une nouvelle instance Supabase, appliquer dans cet ordre `server/front.sql`, `server/air.sql` et `server/clans.sql`. Les scripts de test multijoueur utilisent PGlite en local. Ils ne créent aucun joueur sur le serveur public.
+
+```sh
+npm ci
+python3 bundle.py
+python3 tests/clans.py
+python3 tests/season.py
+python3 tests/duel.py
+python3 tests/update.py
+python3 tests/smoke.py
+```
+
+Le navigateur de test requiert Playwright pour Python et Chromium. Le fichier `Front-Acier-PC.zip` contient la version HTML autonome. La version web vérifie les mises à jour à l’ouverture et à la reprise. La version portable doit être téléchargée à nouveau.
+
+## Historique des versions
+
 ## Shadow War 4.0.0 · 100 % en ligne
 
 SHADOW WAR est désormais un jeu 100 % en ligne : les modes Valmont et Campagne ont été retirés. Le cœur du jeu est le duel en ligne (guerre mondiale, territoires d'alliances, duel rapide, duel avec un ami par code, classement), complété par un mode Entraînement contre l'instructeur en trois difficultés (Recrue, Vétéran, Élite), sans classement, pour apprendre les cartes, les boucliers et le raid. Base, armée, boutique, missions, médailles et passe de combat sont conservés ; les points du passe se gagnent surtout en ligne (+25 par victoire).

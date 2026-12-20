@@ -1,6 +1,6 @@
 const game=document.querySelector('#game'), panel=document.querySelector('#panel'), toast=document.querySelector('#toast')
 const key='front-dacier-v1'
-const initial={baseIndex:0,merit:0,dailyAt:0,lang:'fr',name:'',gold:150,cash:100,gem:5,hero:0,fort:1,armor:0,cityWins:0,titans:0,heroesWon:0,valor:0,pass:[],seasonPass:null,prologue:false,lv:[0,0,0,0],works:null,front:0,medals:0,raidAt:0,defendAt:0,flipDay:0,flips:3,flipped:[],chat:null,giftDay:0,domination:0,wins:0,onlineWins:0,onlineLosses:0,trainingWins:0,cleared:0,deploy:0,claimed:[],mail:true,crate:0,sound:true,volume:65,music:0,vibrate:true,ambience:true,notify:false,intro:true,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false,health:false}
+const initial={skins:[],worn:[-1,-1,-1],frontWins:0,baseIndex:0,merit:0,dailyAt:0,lang:'fr',name:'',gold:150,cash:100,gem:5,hero:0,fort:1,armor:0,cityWins:0,titans:0,heroesWon:0,valor:0,pass:[],seasonPass:null,prologue:false,lv:[0,0,0,0],works:null,front:0,medals:0,raidAt:0,defendAt:0,flipDay:0,flips:3,flipped:[],chat:null,giftDay:0,domination:0,wins:0,onlineWins:0,onlineLosses:0,trainingWins:0,cleared:0,deploy:0,claimed:[],mail:true,crate:0,sound:true,volume:65,music:0,vibrate:true,ambience:true,notify:false,intro:true,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false,health:false}
 let p={...initial},battle=null,ctx,timer,selected=0,baseVideo
 try{
  const saved=JSON.parse(localStorage.getItem(key))
@@ -17,14 +17,15 @@ function localize(){
 }
 localize()
 const costs=[2,4,5],power=[14,38,25],life=[70,210,105]
-const gear='<svg viewBox="0 0 24 24" fill="#ecf7ff"><path fill-rule="evenodd" d="M9.6 1h4.8l.6 3 2 .9 2.7-1.6 3 4-2.2 2.1.5 2.3 2.7 1.5-1.6 4.7-3-.4-1.6 1.6.1 3-4.9 1.2-1.2-2.7-2.3-.5-2.3 1.8-3.8-3.3 1.7-2.5-.9-2.2-3-.8.3-5 3-.4 1.5-2-.9-2.1L8 2.8ZM12 8a4.2 4.2 0 1 0 .01 0"/></svg>'
-function art(i){return `<i class="art" style="--x:${i%4*100/3}%;--y:${Math.floor(i/4)*100/3}%"></i>`}
+function art(i){
+ if([1,2,3].includes(i))return '<i class="art tender currency'+i+'"></i>'
+ return `<i class="art" style="--x:${i%4*100/3}%;--y:${Math.floor(i/4)*100/3}%"></i>`}
 function act(label,id,cls='action'){return `<button class="${cls}" data-do="${id}">${label}</button>`}
 const fmt=n=>n.toLocaleString(p.lang)
 const level=()=>1+Math.floor(xp()/100)
-const xp=()=>40+(p.onlineWins+p.trainingWins)*40+upgrades()*20
+const xp=()=>40+(p.onlineWins+p.trainingWins+p.frontWins)*40+upgrades()*20
 const upgrades=()=>24*p.baseIndex+baseSteps()
-const missions=()=>[[t('Récupérez votre première caisse'),+!!p.crate,1],[t('Améliorez un bâtiment'),upgrades(),1],[tr('Lance 10 assauts','Launch 10 strikes','Lanza 10 asaltos'),p.deploy,10],[tr('Remporte 3 batailles','Win 3 battles','Gana 3 batallas'),p.onlineWins+p.trainingWins,3],[tr('Gagne 5 duels en ligne','Win 5 online duels','Gana 5 duelos en línea'),p.onlineWins,5]]
+const missions=()=>[[t('Récupérez votre première caisse'),+!!p.crate,1],[t('Améliorez un bâtiment'),upgrades(),1],[tr('Lance 10 assauts','Launch 10 strikes','Lanza 10 asaltos'),p.deploy,10],[tr('Remporte 3 batailles','Win 3 battles','Gana 3 batallas'),p.onlineWins+p.trainingWins+p.frontWins,3],[tr('Gagne 5 duels en ligne','Win 5 online duels','Gana 5 duelos en línea'),p.onlineWins,5]]
 function save(){try{localStorage.setItem(key,JSON.stringify(p))}catch{say(t('Sauvegarde locale indisponible'))}}
 function say(s){clearTimeout(timer);(panel.open?panel:document.body).append(toast);toast.textContent=s;toast.classList.add('show');timer=setTimeout(()=>toast.classList.remove('show'),2100)}
 function tone(hz=420,d=.09,v=.045,end=hz*1.35){
@@ -40,19 +41,18 @@ const badge=n=>n?`<b class="badge">${n}</b>`:''
 function home(){
  document.body.append(toast)
  let ready=p.crate<=Date.now(),count=pendingOrders()
- const tile=(i,t,id,b='',cls='')=>act(art(i)+'<span>'+t+'</span>'+badge(b),id,'tile '+cls)
- const money=(i,n,t)=>act('<img class="curIcon" src="art/'+['','coin','cash','gem'][i]+'.webp" alt="">'+fmt(n)+'<span class="plus">+</span>','shop '+t,'money')
- const marker=(i,x,y)=>p.works?.i===i?`<button data-do="upgrade ${i}" class="marker works" style="--left:${x}%;--ypos:${y}%"><span class="worker">👷</span> ${buildings[i]} ${levelIcon(p.lv[i])}→${levelIcon(p.lv[i]+1)} · <b>${fmtTime(workLeft())}</b></button>`:`<button data-do="upgrade ${i}" class="marker ${p.lv[i]>=6?'max':p.lv[i]?'':'unbuilt'}" style="--left:${x}%;--ypos:${y}%">${levelIcon(p.lv[i])} ${buildings[i]}${p.lv[i]?' · '+p.lv[i]:''}${p.lv[i]<6?'<i class="up"></i>':' ✓'}</button>`
+ const hud=(kind,name,id,n=0)=>'<button aria-label="'+name+'" data-do="'+id+'" class="tile hudButton '+kind+'"><i></i><span>'+name+'</span>'+badge(n)+'</button>'
+ const money=(i,n,t)=>act(art(i)+(n>=100000?n.toLocaleString(p.lang,{notation:'compact',maximumFractionDigits:1}):fmt(n))+'<span class="plus">+</span>','shop '+t,'money')
+ const marker=(i,x,y)=>p.works?.i===i?`<button data-do="upgrade ${i}" class="marker works" style="--left:${x}%;--ypos:${y}%"><span class="worker">👷</span> ${buildings[i]} · <b>${fmtTime(workLeft())}</b></button>`:`<button data-do="upgrade ${i}" class="marker ${p.lv[i]>=6?'max':p.lv[i]?'':'unbuilt'}" style="--left:${x}%;--ypos:${y}%">${levelIcon(p.lv[i])} ${buildings[i]}${p.lv[i]?' · '+p.lv[i]:''}${p.lv[i]<6?'<i class="up"></i>':' ✓'}</button>`
  game.innerHTML=`<div class="scene" style="background-image:linear-gradient(#1241764f,transparent 19%,transparent 78%,#04142588),url(${basePoster()})">${marker(1,19,35)}${marker(0,50,26)}${marker(2,82,31)}</div>
  <header>${act(`<div class="avatar">${art(0)}<span class="level">${level()}</span></div><div class="name">${escapeName()}<span class="xp"><i style="width:${xp()%100}%"></i></span></div>`,'profile','player')}
- <div class="wallet">${money(1,p.gold,1)}${money(2,p.cash,2)}${money(3,p.gem,3)}<button aria-label="${t('Réglages')}" class="gear" data-do="settings">${gear}</button></div></header>
- <aside class="side">${act('<img class="hudTile" src="art/hud-missions.webp" alt="Missions">'+badge(count),'missions','tile hudTileBtn')}${tile(5,t('Courrier'),'mail',p.mail?1:0)}</aside>
- <aside class="side right">${tile(6,ready?t('Gratuit'):t('Caisse'),'crate','','chest '+(ready?'free':''))}${tile(7,t('Trophées'),'trophies')}</aside>
- ${act('<img src="art/pass.webp" alt=""><span>'+tr('Passe','Pass','Pase')+'</span>'+badge(passClaimable()),'pass','passBtn')}
+ <div class="wallet">${money(1,p.gold,1)}${money(2,p.cash,2)}${money(3,p.gem,3)}<button aria-label="${t('Réglages')}" class="gear hudButton settingsIcon" data-do="settings"><i></i><span>${tr("Options","Options","Opciones")}</span></button></div></header>
+ <aside class="side">${hud('missionsIcon',t('Missions'),'missions',count)}${hud('eventsIcon customIcon',eventTitle(),'events',eventReady())}${hud('passIcon',tr('Passe','Pass','Pase'),'pass',passClaimable())}${hud('mailIcon customIcon',t('Courrier'),'mail',p.mail?1:0)}</aside>
+ <aside class="side right">${hud('chestIcon customIcon chest '+(ready?'free':''),ready?t('Gratuit'):t('Caisse'),'crate')}${hud('clansIcon customIcon',clanLabel(),'clans')}${hud('medalsIcon',orderTabs()[3],'missions 3')}${hud('rankingIcon',t('Classement'),'trophies')}</aside>
  <div class="fronts">${act('<i></i>'+tr('Entraînement','Training','Entrenamiento'),'training','worldBtn cityBtn')}${act('<i></i>'+tr('Fronts','Fronts','Frentes')+(p.defendAt&&p.defendAt<=Date.now()?' 🚨':''),'rivals','worldBtn frontsBtn')}${act('<i></i>'+t('Multijoueur'),'world','worldBtn')}</div>
- <nav class="dock">${[t('Base'),t('Armée'),t('Carte'),t('Boutique')].map((t,i)=>act(art(i+8)+'<span>'+t+'</span>'+(i===3&&p.dailyAt<=Date.now()?'<b class="dailyDot"></b>':''),['base','army','world','shop'][i],i?'':'active')).join('')}${act(art(15)+'<span>'+t('COMBATTRE')+'</span>','world','fight')}</nav>`
+ <nav class="dock">${[t('Base'),t('Armée'),t('Carte'),t('Boutique')].map((t,i)=>act((i?art(i+8):'<i class="baseIcon" role="img" aria-label="'+t+'"></i>')+'<span>'+t+'</span>'+(i===3&&p.dailyAt<=Date.now()?'<b class="dailyDot"></b>':''),['base','army','world','shop'][i],i?'':'active')).join('')}${act(art(15)+'<span>'+t('COMBATTRE')+'</span>','world','fight')}</nav>`
  game.querySelector('.scene').dataset.camp=p.baseIndex
- livingBase()
+ wearSkins();livingBase()
 }
 // The base menu background is a silent looping film of the same artwork:
 // turret scanning, soldiers on patrol, flag waving. One persistent element
@@ -105,6 +105,15 @@ function command(id){
  const [a,arg]=id.split(' '),i=Number(arg),lv=p.lv[i],currency='gold'
  switch(a){
  case 'close':panel.close();return
+ case 'clans':case 'clanForm':case 'crest':case 'findClan':case 'found':case 'joinClan':case 'copyClan':case 'leaveClan':case 'depart':return clanAction(a,arg)
+ case 'events':return events()
+ case 'eventClaim':return eventClaim(i)
+ case 'inspect':return purchase(i)
+ case 'purchase':return purchase(i,true)
+ case 'equip':if(p.skins.includes(i)){p.worn[i%3]=i;save();home();shop(7)}return
+ case 'plain':p.worn=[-1,-1,-1];save();home();shop(7);return
+ case 'premium':return passBuy(true)
+
  case 'advance':case 'merit':campAction(a,i);return
  case 'base':upgradeView(0);return
  case 'site':focusSite(i);return
@@ -137,9 +146,9 @@ function command(id){
  if(p.works){say(tr('Travaux déjà en cours sur ','Works already running on ','Ya hay obras en ')+buildings[p.works.i]);return}p[currency]-=price(i);startWorks(i);return
  case 'speed':speedWorks();return
  case 'rivals':rivalsHub();return
- case 'front':if(i!==(p.front||0)){say('🔒');return}panel.close();startStrike('front',i);return
+ case 'front':if(i>9||i!==(p.front||0)){say('🔒');return}panel.close();startStrike('front',i);return
  case 'raid':if((p.raidAt||0)>Date.now()){say('⏱ '+Math.ceil((p.raidAt-Date.now())/60000)+' min');return}panel.close();startStrike('raid',Math.floor(Math.random()*rivalNames.length));return
- case 'defend':panel.close();startStrike('defend',0);return
+ case 'defend':if(!p.defendAt||p.defendAt>Date.now())return;panel.close();startStrike('defend',0);return
  case 'flip':flipView();return
  case 'flipcard':flipCard(i);return
  case 'chat':chatView();return
@@ -162,13 +171,13 @@ function command(id){
  case 'passPremium':passClaim(1,i);return
  case 'passBuy':passBuy();return
  case 'movieSettings':cinema('settings');return
- case 'trophies':show(t('Trophées'),row(7,p.onlineWins+' '+tr('victoires en ligne','online wins','victorias en línea'),p.trainingWins+' '+tr('victoires en entraînement','training wins','victorias en entrenamiento'))+row(12,p.deploy+' '+tr('assauts','strikes','asaltos'),upgrades()+' '+t('améliorations'))+'<div class="extras">'+act(orderTabs()[3],'missions 3')+act(t('Classement'),'refresh 0')+'</div>');return
+ case 'trophies':show(t('Classement'),row(7,p.onlineWins+' '+tr('victoires en ligne','online wins','victorias en línea'),p.trainingWins+' '+tr('victoires en entraînement','training wins','victorias en entrenamiento'))+row(12,p.deploy+' '+tr('assauts','strikes','asaltos'),upgrades()+' '+t('améliorations'))+'<div class="extras">'+act(tr('Joueurs','Players','Jugadores'),'refresh 0')+act(tr('Alliances','Alliances','Alianzas'),'refresh 1')+act(clanLabel(),'clans')+'</div>');return
  case 'training':trainingMenu();return
  case 'train':if(!trainingUnlocked(i)){say(tr('Construis la Caserne au niveau ','Build the Barracks to level ','Construye el Cuartel al nivel ')+(i===1?2:4));return}panel.close();startStrike('training',i);return
  case 'aim':selectAir(battle,i);return
  case 'boost':if(battle?.strike&&battle.phase==='ready'){battle.mult=({1:2,2:5,5:10,10:50,50:1})[battle.mult];paintStrike(battle)}return
  case 'burst':case 'scope':case 'claimStrike':droneAction(a,i);return
- case 'pause':if(battle.online)return netAction('matchMenu');battle.paused=true;battle.hold=0;show(t('Pause'),'<p>'+tr('Entraînement','Training','Entrenamiento')+'</p>'+act(t('Reprendre'),'resume')+act(t('Abandonner'),'quit','action dark'),'resume');return
+ case 'pause':if(battle.online)return netAction('matchMenu');battle.paused=true;battle.hold=0;show(t('Pause'),'<p>'+battle.heading+'</p>'+act(t('Reprendre'),'resume')+act(t('Abandonner'),'quit','action dark'),'resume');return
  case 'resume':panel.close();battle.paused=false;battle.last=performance.now();return
  case 'quit':battle=null;break
  default:return netAction(a,arg)
@@ -199,7 +208,7 @@ document.addEventListener('keydown',e=>{
  let action
  if(panel.open){
   if(e.code==='Space'&&battle?.paused)action='resume'
-  else if(e.code==='Enter'&&panel.querySelector('[data-do="train 1"]')&&!e.target.matches('section button'))action='train 1'
+  else if(e.code==='Enter'&&panel.querySelector('[data-do="train 0"]')&&!e.target.matches('section button'))action='train 0'
  }else if(!battle){
   if(e.code==='Enter'&&!e.target.matches('button'))action='world'
  }else{
@@ -219,7 +228,7 @@ document.addEventListener('keydown',e=>{
 
 function settleTraining(b,won){
    const reward=Math.round([60,120,220][b.level]*coinMul())
-   recordMission(b,won)
+   eventProgress(b,won);recordMission(b,won)
    p.deploy+=b.used
    if(won){p.trainingWins++;p.cash+=reward;p.gold+=reward}
    battle=null;save();home()

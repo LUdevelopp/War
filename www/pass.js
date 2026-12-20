@@ -13,7 +13,26 @@ function passSeason(){
  const day=Math.floor((Date.now()-start-id*span)/86400000)+1
  return {id,day,left:start+(id+1)*span-Date.now()}
 }
-function passPoints(n){passSeason();p.seasonPass.points+=n}
+function passPoints(n){passSeason();p.seasonPass.points+=p.seasonPass.owned?Math.ceil(n*1.25):n}
+function passSkin(track,i){
+ const k=((p.seasonPass.id%4)+4)%4
+ if(!track&&i===3)return 18+3*k+1
+ if(track&&i===2)return 18+3*k
+ if(track&&i===7)return 18+3*k+2
+ return -1
+}
+function grantPassSkins(){
+ const sp=p.seasonPass
+ const count=p.skins.length
+ for(const track of [0,1]){
+  if(track&&!sp.owned)continue
+  for(const i of track?sp.premium:sp.free){
+   const id=passSkin(track,i)
+   if(id>=0)ownSkin(id)
+  }
+ }
+ return p.skins.length!==count
+}
 const passClaimable=()=>{
  const s=passSeason(),sp=p.seasonPass
  return passTiers.filter((goal,i)=>sp.points>=goal&&!sp.free.includes(i)).length+
@@ -25,19 +44,21 @@ function passCard(track,i){
  const claimed=(track?sp.premium:sp.free).includes(i)
  const ready=sp.points>=goal&&(!track||sp.owned)
  const lock=claimed?'✓':ready?'':'🔒'
- const inner=`<i class="passLock">${lock}</i>${art(currency)}<b>+${value}</b>`
+ const skin=passSkin(track,i)
+ const inner=`<i class="passLock">${lock}</i><div>${art(currency)}<b>+${value}</b></div>${skin<0?'':preview(skin)+'<small>'+skinName(skin)+'</small>'}`
  const cls='passCard '+(track?'gold ':'')+(claimed?'claimed':ready?'ready':'waiting')
  if(ready&&!claimed)return act(inner,(track?'passPremium ':'passFree ')+i,cls)
  return `<div class="${cls}">${inner}</div>`
 }
 function passView(){
  const {day,left}=passSeason(),sp=p.seasonPass
+ if(grantPassSkins())save()
  const rows=passTiers.map((goal,i)=>`
   <div class="passRow ${sp.points>=goal?'reached':''}">
    ${passCard(0,i)}
    <div class="passGoal"><span>${goal} ★</span></div>
    ${passCard(1,i)}
-  </div>`).reverse().join('')
+  </div>`).join('')
  const next=passTiers.find(goal=>sp.points<goal)
  hub(tr('Passe de combat','Combat pass','Pase de combate'),`
  <div class="passHead">
@@ -46,27 +67,36 @@ function passView(){
   <span>${tr('Jour','Day','Día')} ${day} / ${PASS_DAYS} · ${tr('plus que','ends in','termina en')} ${Math.ceil(left/86400000)} ${tr('jours','days','días')}</span>
   <span class="passPoints">★ ${sp.points} ${tr('points','points','puntos')}${next?' · '+tr('prochain palier à','next tier at','siguiente nivel a')+' '+next:''}</span></div>
  </div>
- <div class="passTabs"><span class="on">${tr('RÉCOMPENSES','REWARDS','RECOMPENSAS')}</span><span>${tr('GRATUIT','FREE','GRATIS')} · ${tr('PREMIUM','PREMIUM','PREMIUM')}</span></div>
- <p class="passHow">${tr('Gagne des points en bataille : victoire en ligne +25, défaite en ligne +5, victoire en entraînement +5.','Earn points in battle: online win +25, online defeat +5, training win +5.','Gana puntos en batalla: victoria en línea +25, derrota en línea +5, victoria en entrenamiento +5.')}</p>
- <div class="passTrack">${rows}</div>
+ <div class="passTabs"><span class="on">${tr('GRATUIT','FREE','GRATIS')}</span><span>PREMIUM</span></div>
+ <p class="passHow">${tr('Victoire en duel +25 ★ · Front +10 ★ · Entraînement +5 ★. Premium ajoute 25 % de points et deux skins.','Duel win +25 ★ · Front +10 ★ · Training +5 ★. Premium adds 25% points and two skins.','Victoria en duelo +25 ★ · Frente +10 ★ · Entrenamiento +5 ★. Premium añade un 25 % de puntos y dos aspectos.')}</p>
+
  ${sp.owned?`<div class="passBanner owned">★ ${tr('Passe Premium actif — bonne chasse, Commandant !','Premium pass active — good hunting, Commander!','Pase Premium activo. ¡Buena caza, Comandante!')}</div>`
  :`<div class="passBanner"><div>${tr('Débloque l’accès à des','Unlock access to','Desbloquea el acceso a')}<strong>${tr('RÉCOMPENSES EXCLUSIVES','EXCLUSIVE REWARDS','RECOMPENSAS EXCLUSIVAS')}</strong></div>
-   ${act(tr('OBTENIR','GET IT','OBTENER')+' · '+PASS_PRICE+' '+art(3),'passBuy','passBuy')}</div>`}`,'passPanel')
+   ${act(tr('OBTENIR','GET IT','OBTENER')+' · '+PASS_PRICE+' '+art(3),'passBuy','passBuy')}</div>`}
+ <div class="passTrack">${rows}</div>${act(locker(),'shop 7','link')}`,'passPanel')
+ panel.dataset.season=sp.id
 }
 function passClaim(track,i){
  passSeason()
  const sp=p.seasonPass,list=track?sp.premium:sp.free
- if(sp.points<passTiers[i]||list.includes(i)||(track&&!sp.owned))return
- list.push(i)
+ if(+panel.dataset.season!==sp.id)return passView()
+ if(!Number.isInteger(i)||i<0||i>=passTiers.length||sp.points<passTiers[i]||list.includes(i)||(track&&!sp.owned))return
+ list.push(i);grantPassSkins()
  const [currency,value]=(track?passPremium:passFree)[i]
  p[['','gold','cash','gem'][currency]]+=value
  const scroll=panel.querySelector('section').scrollTop
  save();home();passView();panel.querySelector('section').scrollTop=scroll
  tone(660,.32,.08,1320);buzz([40,40,90])
 }
-function passBuy(){
+function passBuy(confirm=false){
  passSeason()
- if(p.seasonPass.owned)return
+ if(p.seasonPass.owned||+panel.dataset.season!==p.seasonPass.id)return passView()
+ if(!confirm){
+  show('Premium',wallet()+'<p>'+tr('Pour la saison en cours uniquement. Récupère aussi les primes des paliers déjà atteints. Aucun renouvellement automatique.','Current season only. Claim rewards from earlier tiers too. No automatic renewal.','Solo esta temporada. Recoge también premios de niveles anteriores. Sin renovación automática.')+'</p>'+
+   '<p>'+Math.ceil(passSeason().left/86400000)+' '+tr('jours restants','days left','días restantes')+'</p>'+
+   (p.gem>=PASS_PRICE?act(tr('Confirmer','Confirm','Confirmar')+' · '+PASS_PRICE+' '+art(3),'premium'):act(t('Gemmes insuffisantes')+' · '+t('Boutique'),'shop 3'))+act(t('Retour'),'pass','link'),'pass')
+  return
+ }
  if(p.gem<PASS_PRICE){say(tr('Pas assez de gemmes — gagne-en en bataille, avec la récompense quotidienne et les missions.','Not enough gems — earn them in battle, from the daily reward and missions.','No hay gemas suficientes: gánalas en batalla, con la recompensa diaria y las misiones.'));return}
  p.gem-=PASS_PRICE;p.seasonPass.owned=true
  save();home();passView()

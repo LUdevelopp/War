@@ -43,7 +43,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     page.locator('.newsFoot button').click()
     page.evaluate("p.name='Test';p.intro=false; p.gold=14567;save()")
     page.locator('.worldBtn.cityBtn').tap()
-    page.locator('[data-do="train 1"]').tap()
+    page.locator('[data-do="train 0"]').tap()
     publish(2)
     resume()
     page.wait_for_function("async()=> (await caches.keys()).length===1 && (await caches.keys())[0]!=='acier-v2-'+document.querySelector('[name=game-build]').content")

@@ -14,11 +14,11 @@ function deviceKey(){
  }
  return token
 }
-async function rpc(op,args={}){
+async function rpc(op,args={},route='front_v2'){
  const controller=new AbortController()
  const timer=setTimeout(()=>controller.abort(),7500)
  try{
-  const response=await fetch(endpoint,{method:'POST',headers:{apikey:publishable,'Content-Type':'application/json'},
+  const response=await fetch(endpoint.replace('front_v2',route),{method:'POST',headers:{apikey:publishable,'Content-Type':'application/json'},
    body:JSON.stringify({secret:deviceKey(),op,args}),signal:controller.signal,credentials:'omit',cache:'no-store'})
   if(!response.ok)throw Error('server')
   return await response.json()
@@ -28,12 +28,12 @@ function banner(f){
  return f===null?t('Neutre'):`<span class="flag team${f}">★ ${alliances[f]}</span>`
 }
 function clean(s){return String(s).replace(/[&<>"']/g,'').slice(0,12)}
-function enlist(){
+function enlist(clan=false){
  show(t('Multijoueur'),`<label>${t('Pseudo public')} <input id="alias" maxlength="12" autocomplete="off" placeholder="${t('Indicatif')}"></label>
  <fieldset class="factions"><legend>${t('Choisis ton alliance')}</legend>
  ${alliances.map((a,i)=>`<button data-do="faction ${i}" aria-pressed="${i===0}">${banner(i)}</button>`).join('')}</fieldset>
  <p>${t('Ton pseudo, ton alliance et tes victoires seront visibles. Ce profil invité est lié à cet appareil.')}</p>
- ${act(t('Entrer en guerre'),'enlist')}`)
+ ${act(clan?clanLabel():t('Entrer en guerre'),clan?'clanEnlist':'enlist')}`)
  panel.querySelector('#alias').value=p.name
 }
 function mapView(){
@@ -75,17 +75,18 @@ async function lobby(op,args={},table=null){
  try{data=await rpc(op,{...args,rules:'air'})}catch{if(id===viewId)networkError();return}
  if(id!==viewId)return
  if(data.error){
-  if(data.error==='name')enlist()
+  if(data.error==='name')enlist(table==='clans')
   else mapView()
   say(t(data.error==='name'?'Choisis un pseudo.':'Salon introuvable ou complet.'));return
  }
- if(data.new)return enlist()
+ if(data.new)return enlist(table==='clans')
  const code=data.code||data.room
  if(!data.code)world=data
  if(code){
   room={code,failures:0,pending:[],tick:-1}
   await sync(room)
- }else if(table!==null)ranking(table)
+ }else if(table==='clans')clans()
+ else if(table!==null)ranking(table)
  else mapView()
 }
 function waitRoom(state){
@@ -99,11 +100,11 @@ function netAction(a,arg){
  case 'atlas':mapView();break
  case 'cancelNet':disconnect();break
  case 'faction':panel.querySelectorAll('.factions button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===+arg)));break
- case 'enlist':{
+ case 'clanEnlist':case 'enlist':{
   const name=panel.querySelector('#alias').value.trim()
   if(!name)return say(t('Choisis un pseudo.'))
   const faction=Number(panel.querySelector('.factions [aria-pressed=true]').dataset.do.split(' ')[1])
-  lobby('enlist',{name,faction});break
+  lobby('enlist',{name,faction},a==='clanEnlist'?'clans':null);break
  }
  case 'ranking':ranking(arg==='1');break
  case 'refresh':lobby('world',{},arg==='1');break
@@ -157,14 +158,16 @@ async function sync(r){
   else if(data.result!==null){
    const outcome=data.result===0?'Égalité':data.result===data.side?'Victoire !':'Défaite'
    const cash=data.result===data.side&&data.pilot?data.pilot.loot:0
-   dayOrders();p.orders.online=(p.orders.online||0)+1
+   dayOrders()
+   if(battle?.online){p.orders.units+=battle.used;p.deploy+=battle.used;eventProgress(battle,data.result===data.side)}
+   p.orders.online=(p.orders.online||0)+1
    if(data.result===data.side){p.onlineWins++;p.orders.wins++;p.merit++;p.valor+=25;p.gold+=Math.round(150*coinMul());passPoints(25)}
    else if(data.result===0)passPoints(8)
    else{p.onlineLosses++;passPoints(5)}
    if(cash)p.cash+=cash
    save()
    disconnect()
-   show(t(outcome),(cash?'<p class="balance">+'+cash+art(2)+'</p>':'')+row(10,t(regions[data.zone]),t('Adversaire')+' · '+clean(data.opponent))+'<div class="extras">'+act(t('Guerre mondiale'),'world')+act(t('Base'),'close','action dark')+'</div>')
+   show(t(outcome),(data.result===data.side?'<p class="balance">+'+Math.round(150*coinMul())+art(1)+'　+'+cash+art(2)+'</p>':'')+row(10,t(regions[data.zone]),t('Adversaire')+' · '+clean(data.opponent))+'<div class="extras">'+act(t('Guerre mondiale'),'world')+act(t('Base'),'close','action dark')+'</div>')
    return
   }else renderDuel(data,move)
  }catch(e){

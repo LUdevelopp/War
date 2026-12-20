@@ -810,3 +810,170 @@ dialog.siegeMenu,dialog.ordersPanel,dialog.rankings{width:min(94vw,39em);font-si
 .curIcon{width:3.4rem;height:3.4rem;object-fit:contain;filter:drop-shadow(0 .3rem .4rem #0009)}
 .hudTileBtn{background:none;border:0;padding:0;position:relative}
 .hudTile{width:7.6rem;height:auto;display:block;filter:drop-shadow(0 .4rem .6rem #000a)}
+
+/* 4.8 • base and command tiles */
+.art.tender{background-position:center;background-size:contain;background-repeat:no-repeat}
+.currency1{background-image:url(art/coin.webp)}
+.currency2{background-image:url(art/cash.webp)}
+.currency3{background-image:url(art/gem.webp)}
+.passCard .art.tender{background-size:contain}
+.hudButton{display:grid;place-items:center;position:relative;min-width:0;gap:0;filter:drop-shadow(0 3px 4px #0712217a);font-size:clamp(10px,1.3rem,20px)}
+.hudButton i,.baseIcon{display:block;width:100%;height:100%;background:center/contain no-repeat;pointer-events:none}
+.gear.hudButton{background:none;border:0;box-shadow:none;width:6rem;height:5.4rem;grid-template-rows:1fr}
+.missionsIcon i{background-image:url(art/hud-missions.webp)}
+.settingsIcon i{background-image:url(art/hud-options.webp)}
+.passIcon i{background-image:url(art/hud-passe.webp)}
+.medalsIcon i{background-image:url(art/hud-medailles.webp)}
+.rankingIcon i{background-image:url(art/hud-classements.webp)}
+.dock .baseIcon{background-image:url(art/hud-base.webp);height:100%;width:7rem}
+:lang(fr) .dock .baseIcon+span,:lang(en) .dock .baseIcon+span,:lang(fr) .hudButton:not(.customIcon) span{display:none}
+.side{top:max(15%,calc(var(--top) + 7.6rem));display:grid;grid-template-rows:repeat(4,1fr);height:59%;width:clamp(48px,6.6rem,110px);gap:.65rem}
+.side .hudButton{width:100%;height:100%;grid-template-rows:1fr auto;min-height:0}
+.side .hudButton span{margin-top:-.1em;font-size:.95em}
+.side .badge{top:0;right:-.26em;font-size:max(11px,1.17rem);width:1.55em;height:1.55em}
+.eventsIcon i,.clansIcon i,.chestIcon i,.mailIcon i{background-image:url(art/atlas.webp);background-size:419.4% 419.4%;aspect-ratio:1;width:auto;height:100%;max-width:100%;max-height:100%;border-radius:11%;object-fit:contain}
+.eventsIcon i{background-position:97.35% 63.88%}
+.clansIcon i{background-position:65.9% 63.88%}
+.chestIcon i{background-position:2.55% 95.95%}
+.mailIcon i{background-position:34.25% 95.95%}
+.hudButton.customIcon{grid-template-rows:1fr auto}
+.side .customIcon i{height:auto;width:min(5.3rem,10dvh);place-self:end center}
+.hudButton.customIcon span{margin:0;white-space:nowrap;letter-spacing:-.02em}
+.side.right{right:var(--edge)}
+:lang(en) .hudButton:not(.customIcon) i,:lang(es) .hudButton:not(.customIcon) i{background-image:url(art/atlas.webp);background-size:419.4% 419.4%;height:auto;aspect-ratio:1;width:min(5.3rem,10dvh);place-self:end center}
+:lang(en) .hudButton.missionsIcon i,:lang(es) .hudButton.missionsIcon i{background-position:2.55% 31.7%}
+:lang(en) .hudButton.medalsIcon i,:lang(es) .hudButton.medalsIcon i{background-position:65.9% 31.7%}
+:lang(en) .hudButton.rankingIcon i,:lang(es) .hudButton.rankingIcon i{background-position:97.35% 31.7%}
+:lang(en) .hudButton.passIcon i,:lang(es) .hudButton.passIcon i{background-position:2.55% 63.88%}
+:lang(en) .hudButton.settingsIcon i,:lang(es) .hudButton.settingsIcon i{background-position:34.25% 31.7%;width:4rem}
+:lang(es) .dock .baseIcon{background:url(art/atlas.webp) 34.25% 63.88%/419.4% 419.4%;aspect-ratio:1;width:auto}
+.fronts{gap:.9rem}
+.fronts .worldBtn{padding-left:4.7rem;padding-right:.8rem;white-space:nowrap;font-size:1.45rem}
+@media(max-aspect-ratio:4/5){
+ .gear.hudButton{top:0;width:7rem;height:6.1rem}
+ .wallet{margin-top:1.65rem;gap:2.6rem}
+ .money{font-size:1.52rem}
+ .side{top:max(18dvh,calc(var(--top) + 13.4rem));width:15vw;grid-template-rows:repeat(2,8.5dvh) 11dvh repeat(2,8.5dvh);gap:.8dvh;height:auto}
+ .side .hudButton:nth-child(3){grid-row:4}
+ .side .hudButton:nth-child(4){grid-row:5}
+ .side .hudButton.customIcon i,:lang(en) .side .hudButton:not(.customIcon) i,:lang(es) .side .hudButton:not(.customIcon) i{width:min(13vw,6.6dvh)}
+ .side .hudButton span{font-size:clamp(9px,2.77vw,15px)}
+ .fronts{width:95%;gap:1.6%;justify-content:center;bottom:calc(19.8rem + var(--safe))}
+ .fronts .worldBtn{width:34%;padding:0 .2rem 0 2.8rem;font-size:clamp(10px,3.05vw,19px);height:5.1rem;min-height:36px}
+ .fronts .frontsBtn{width:25%}
+ .fronts .worldBtn i{width:3.85rem;height:3.85rem;left:-.53rem}
+ .marker,.marker.works{font-size:1.28rem}
+ .marker:first-child{top:42%;left:21%}
+ .marker:last-child{top:41%;left:79%}
+ .marker:nth-child(2){top:30%}
+ .dock>button:first-child{padding:.32rem}
+ .dock .baseIcon{width:7.8rem}
+}
+@media(min-aspect-ratio:4/5) and (max-height:540px){
+ .side{height:59dvh;width:11dvh;top:17dvh;gap:.45dvh}
+ .side .customIcon i,:lang(en) .side .hudButton:not(.customIcon) i,:lang(es) .side .hudButton:not(.customIcon) i{width:9dvh}
+ .side .hudButton span{font-size:9px}
+ .fronts .worldBtn{font-size:max(10px,1.45rem)}
+}
+@media(min-aspect-ratio:4/5) and (max-aspect-ratio:6/5){
+ .side{top:14%;height:60%}
+ .marker:first-child{left:23%}
+ .marker:last-child{left:77%}
+}
+.still #crateStage .action,.still .crateLoot,.still .flyCoin{opacity:1}
+.still .flyCoin{display:none}
+.cardBack b{position:static;background:none;padding:0}
+.cardBack{grid-template-rows:auto auto auto}
+.reel.back .cardBack{font-size:min(2.4dvh,1.23rem,3.4vw)}
+/* Seasonal store */
+dialog.seasonPanel,dialog.clanHub,dialog.purchasePanel{width:min(94vw,38em)}
+dialog.store{width:min(96vw,48em)}
+.store .shopTabs{gap:.45em}
+.shopTabs button{overflow-wrap:anywhere}
+.store .daily{border-color:#5cd5b3}
+.boutiqueGrid,.yearGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.64em;margin:.6em 0}
+.lot,.yearGrid>div{display:grid;align-content:space-between;gap:.5em;justify-items:center;min-width:0;border:1px solid #5581ac;border-radius:.72em;background:linear-gradient(145deg,#244869,#0c1e39);padding:.6em .38em;box-shadow:0 3px #051226}
+.lot .action,.lot .collect{font-size:1em;padding:.35em .6em;min-height:40px;width:95%;--s:1.65em;margin:0}
+.lot .action .art{margin-right:.4em}
+.skinSample,.packGift{display:grid;place-items:center;width:100%;height:5.6em;position:relative;overflow:hidden;border-radius:.48em;background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--dye,#ffcb4b) 52%,transparent),transparent 75%),repeating-linear-gradient(130deg,#081a2e 0 9px,#0b2037 9px 11px);--s:5.2em}
+.skinSample:after{content:'';position:absolute;inset:auto 0 0;height:3px;background:var(--dye);box-shadow:0 0 12px var(--dye)}
+.skin0 .art,.wearTank .art{filter:hue-rotate(var(--hue)) saturate(1.9) drop-shadow(0 0 .19em var(--dye))}
+.skin1 b,.wearBack .cardBack{display:grid;place-items:center;background:linear-gradient(var(--angle),var(--dye),transparent 44%),repeating-linear-gradient(35deg,#0d1932 0 6px,#152947 6px 12px);border:2px solid var(--dye);color:var(--dye);box-shadow:0 0 10px var(--dye)}
+.skin1 b{height:2em;width:1.4em;font-size:2.25em;border-radius:.19em;transform:rotate(8deg)}
+.wearBack .cardStar{font-size:0}
+.wearBack .cardStar:after{content:var(--motif);font-size:clamp(22px,6dvh,62px);color:var(--dye)}
+.skin2 .art,.wearFrame{--s:4em;background-color:#172c47;border-radius:22%;outline:.17em solid var(--dye);box-shadow:0 0 1.2em var(--dye)}
+.packGift{display:flex;justify-content:center;gap:.5em;--s:3em;color:#ffdd93}
+.tradeLot{max-width:12em;margin:0 auto .85em;font-size:1.4em}
+.seasonHero,.clanHeader{display:flex;text-align:left;align-items:center;justify-content:space-between;gap:1em;padding:1em;background:linear-gradient(90deg,#001638cf,#03132864),url(art/invasion.webp) center/cover;border-radius:.72em;border:1px solid #d6aa59}
+.seasonHero .skinSample{width:32%;flex:none}
+.seasonHero small,.yearGrid small{text-transform:capitalize;color:#ffdf94;margin:0}
+.seasonHero h2{color:#fff;font-size:1.95em}
+.progress.eventBar{display:flex;align-items:center;gap:1em;margin:1em 0}
+.eventBar>div{flex:1;background:#041329;border:1px solid #4e7291;border-radius:1em;overflow:hidden}
+.eventBar i{display:block;height:.75em;background:linear-gradient(#ffe37e,#ee9122)}
+.yearGrid>div{align-content:start;line-height:1.12}
+.yearGrid small:last-child{color:#aecdea;text-transform:none}
+.yearGrid .current{outline:2px solid #ffd264}
+.squadRow,.tagSearch{display:flex;align-items:center;gap:.7em;text-align:left;margin:.5em 0;background:#081c36;border:1px solid #315685;padding:.65em;border-radius:.6em;--s:1.8em}
+.squadRow b{color:#ffdc88}
+.squadRow span{flex:1;overflow-wrap:anywhere}
+.squadRow small{margin:0;color:#9ebddb}
+.squadRow.me{border-color:#ffc542}
+.squadRow .collect,.tagSearch .collect{padding:.5em .8em;min-height:40px}
+.clanHeader{justify-content:flex-start;background-image:linear-gradient(90deg,#03162bce,#081f3c8a),url(art/world.webp);font-size:1.36em}
+.clanHeader small{margin:0;font-size:.74em}
+.clanHub input{min-width:0;max-width:100%}
+.clanHub label{display:flex;align-items:center;text-align:left;gap:1em;margin:.8em 0}
+.clanHub label input{width:60%;margin-left:auto}
+#clanTag{text-transform:uppercase}
+.crestList{display:grid;grid-template-columns:repeat(6,1fr);gap:.25em;margin:1em auto}
+.crestList button{padding:.25em;border-radius:.45em;background:#092343}
+.crestList [aria-pressed=true]{outline:2px solid #ffd65e}
+.clanCrest{display:grid;place-items:center;width:1.9em;height:2.2em;background:linear-gradient(120deg,#66cbff,#094597 50%,#053674 50%);color:#ffdf75;font-size:1.48em;font-style:normal;clip-path:polygon(50% 0,98% 17%,90% 78%,50% 100%,10% 78%,2% 17%);margin:auto}
+.clanHeader .clanCrest,.squadRow .clanCrest{margin:0}
+.clanCrest.c1{filter:hue-rotate(95deg)}.clanCrest.c2{filter:hue-rotate(155deg)}.clanCrest.c3{filter:hue-rotate(226deg)}.clanCrest.c4{filter:hue-rotate(300deg)}.clanCrest.c5{filter:grayscale(1)}
+.passCard{flex-wrap:wrap;padding:.55em .2em;align-content:center}
+.passCard div{display:flex;align-items:center}
+.passCard .skinSample{font-size:.77em;height:5em;width:80%}
+.passCard small{width:100%;margin:0}
+.passTrack{margin-top:.7em}
+.passBanner{margin-top:.6em}
+.passCard .art.tender{width:1.7em;height:1.7em}
+@media(max-width:600px){
+ .boutiqueGrid,.yearGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .crestList{font-size:.9em}
+ .passHead img{width:4.6em;height:4.6em}
+ .passBuy{padding:.5em;font-size:.9em}
+ .passRow{grid-template-columns:1fr 4em 1fr}
+ .passGoal{font-size:.82em}
+ .clanHeader{font-size:1.14em}
+}
+.hudButton{grid-template-columns:100%}
+.gear.hudButton{position:relative}
+.passCard .skinSample{justify-content:center}
+.passCard .skinSample .art{width:3.8em;height:3.8em}
+.passCard .skinSample.skin1 b{display:grid;font-size:1.75em}
+@media(max-aspect-ratio:4/5){
+ .gear.hudButton{position:absolute;right:0}
+ .fronts .worldBtn i{width:3.4rem;height:3.4rem;left:-.18rem}
+}
+/* A readable caption over the tiny lettering on the original French tiles. */
+:lang(fr) .hudButton:not(.customIcon){grid-template-rows:100%}
+:lang(fr) .hudButton:not(.customIcon) i{position:relative;display:grid;place-items:center}
+:lang(fr) .hudButton:not(.customIcon) span{
+ display:block;position:absolute;min-width:85%;top:calc(50% + min(1.55rem,2.4dvh));left:50%;transform:translate(-50%,-34%);
+ line-height:1.16;padding:.08em .32em .16em;border-radius:.32em;background:linear-gradient(#193957,#0c213c);
+ border:1px solid #cc9b49;box-shadow:0 2px 3px #0111248c;color:#ffe797;white-space:nowrap;
+ font-size:clamp(9px,1.22rem,17px);letter-spacing:-.02em;text-shadow:0 1px 2px #020e1c
+}
+@media(max-aspect-ratio:4/5){
+ :lang(fr) .side .hudButton:not(.customIcon) span{top:calc(50% + min(4.5vw,2.6dvh));font-size:clamp(9px,2.7vw,16px)}
+}
+
+.flipGrid.wearBack .cardStar:after{font-size:min(3.2rem,4dvh)}
+.marker.works{padding-right:.9rem;gap:.22em}
+@media(max-aspect-ratio:4/5){
+ .marker.works{display:grid;grid-template-columns:auto auto;max-width:37vw;line-height:1.04}
+ .marker.works b{grid-column:1/-1;color:#ffe488}
+}

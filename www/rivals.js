@@ -17,11 +17,14 @@ function rivalsHub(){
  act('🏴‍☠️ '+tr('Raid sur un rival','Raid a rival','Incursión a un rival')+(raidReady?'':' · '+Math.ceil((p.raidAt-Date.now())/60000)+' min'),'raid',raidReady?'action':'action dark')+
  (defendReady?act('🚨 '+tr('Défendre la base !','Defend the base!','¡Defiende la base!'),'defend'):'')+
  act('🃏 '+tr('Cartes de ravitaillement','Supply flip cards','Cartas de suministros'),'flip','link')+
- act('💬 '+tr('Chat d’alliance','Alliance chat','Chat de alianza'),'chat','link'))
+ act('💬 '+tr('Radio simulée','Simulated radio','Radio simulada'),'chat','link'))
 }
 function settleRival(b,won){
  const kind=b.mode
  p.deploy+=b.used
+ dayOrders();p.orders.units+=b.used;eventProgress(b,won)
+ if(won){p.orders.wins++;p.frontWins++}
+ if(!p.defendAt)p.defendAt=Date.now()+3600000
  let reward=0
  if(won){
   p.medals=(p.medals||0)+1;p.domination=(p.domination||0)+25;p.merit++;passPoints(10)
@@ -39,29 +42,41 @@ function settleRival(b,won){
  (won?'<p class="balance">+'+fmt(reward)+' '+art(1)+'　+'+fmt(Math.round(reward/2)+b.loot)+' '+art(2)+'　🎖️ +1</p>':'<p></p>')+
  act(tr('Fronts de guerre','War Fronts','Frentes de guerra'),'rivals')+act(t('Multijoueur'),'world')+act(t('Base'),'close','action dark'))
 }
+const supplies=[['gold',80],['cash',80],['gem',2],['gold',150],['merit',1],['cash',150],['gold',60],['gem',1],['gem',3]]
 function flipView(){
  const today=localDay()
- if(p.flipDay!==today){p.flipDay=today;p.flips=3;p.flipped=[];save()}
- const rewards=[['🪙',80],['💵',80],['💎',2],['🪙',150],['⭐',1],['💵',150],['🪙',60],['💎',1],['🎁',1]]
+ if(p.flipDay!==today||!p.deck){
+  if(p.flipDay!==today){p.flipDay=today;p.flips=3;p.flipped=[]}
+  p.deck=Array.from({length:9},(_,i)=>i)
+  const open=p.deck.filter(i=>!p.flipped.includes(i))
+  for(let i=open.length-1;i>0;i--){
+   const a=open[i],b=open[Math.floor(Math.random()*(i+1))]
+   ;[p.deck[a],p.deck[b]]=[p.deck[b],p.deck[a]]
+  }
+  save()
+ }
+ const rewards=supplies.map(([kind,value])=>[kind==='merit'?'★':art(['','gold','cash','gem'].indexOf(kind)),value])
  show(tr('Cartes de ravitaillement','Supply flip cards','Cartas de suministros'),
  '<p>'+tr('Retourne 3 cartes par jour pour gagner des fournitures de guerre.','Flip 3 cards a day to win war supplies.','Voltea 3 cartas al día para ganar suministros de guerra.')+' · '+p.flips+' '+tr('restantes','left','restantes')+'</p>'+
- '<div class="flipGrid">'+rewards.map((r,i)=>p.flipped.includes(i)?'<div class="flipCard on">'+r[0]+'<small>+'+r[1]+'</small></div>':act(cardBack,'flipcard '+i,'flipCard')).join('')+'</div>'+
+ '<div class="flipGrid">'+p.deck.map(j=>rewards[j]).map((r,i)=>p.flipped.includes(i)?'<div class="flipCard on">'+r[0]+'<small>+'+r[1]+'</small></div>':act(cardBack,'flipcard '+i,'flipCard')).join('')+'</div>'+
  act(tr('Retour','Back','Volver'),'rivals','action dark'))
+ const cards=panel.querySelector('.flipGrid')
+ applyBack(cards)
 }
 function flipCard(i){
- const rewards=[['gold',80],['cash',80],['gem',2],['gold',150],['merit',1],['cash',150],['gold',60],['gem',1],['gem',3]]
- if(p.flips<=0||p.flipped.includes(i))return
+ if(p.flipDay!==localDay())return flipView()
+ if(!Number.isInteger(i)||i<0||i>8||p.flips<=0||p.flipped.includes(i))return
  p.flips--;p.flipped.push(i)
- const [kind,amount]=rewards[i];p[kind]+=amount;save();tone(520,.4,.08,900);buzz(40)
- flipView();say('+'+amount+' '+kind)
+ const [kind,amount]=supplies[p.deck[i]];p[kind]+=amount;save();tone(520,.4,.08,900);buzz(40)
+ flipView();say('+'+amount+' '+({gold:t('Or'),cash:t('Billets'),gem:t('Gemmes'),merit:'★'})[kind])
 }
 const allyLines=()=>[tr('On tient le front Est, tiens bon !','Holding the East front, hang on!','¡Aguantamos el frente Este!'),tr('Quelqu’un pour un raid coordonné ?','Anyone up for a coordinated raid?','¿Alguien para una incursión coordinada?'),tr('Ma base vient de passer un niveau 🏗️','My base just leveled up 🏗️','Mi base acaba de subir de nivel 🏗️'),tr('Belle victoire hier, Commandant !','Great win yesterday, Commander!','¡Gran victoria ayer, Comandante!'),tr('Je t’envoie un cadeau 🎁','Sending you a gift 🎁','Te envío un regalo 🎁')]
 function chatView(){
  if(!p.chat)p.chat=allyLines().slice(0,3).map((text,i)=>({from:rivalNames[i],text}))
- show(tr('Chat d’alliance','Alliance chat','Chat de alianza'),
+ show(tr('Radio simulée','Simulated radio','Radio simulada'),
  '<div class="chatBox">'+p.chat.slice(-12).map(m=>'<div class="'+(m.from===p.name||m.me?'me':'')+'"><b>'+clean(m.from)+'</b> '+String(m.text).replace(/[<>]/g,'')+'</div>').join('')+'</div>'+
  '<label><input id="chatText" maxlength="80" placeholder="'+tr('Message à l’alliance…','Message your alliance…','Mensaje a la alianza…')+'"></label>'+
- act(tr('Envoyer','Send','Enviar'),'chatsend')+act('🎁 '+tr('Envoyer un cadeau à un allié','Send a gift to an ally','Enviar un regalo a un aliado'),'gift','link')+
+ act(tr('Envoyer','Send','Enviar'),'chatsend')+act('🎁 '+tr('Prime radio du jour','Daily radio bonus','Bono de radio diario'),'gift','link')+
  act(tr('Retour','Back','Volver'),'rivals','action dark'))
  const box=panel.querySelector('.chatBox');box.scrollTop=box.scrollHeight
 }

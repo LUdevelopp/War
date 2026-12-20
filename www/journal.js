@@ -1,5 +1,7 @@
 // Newest release first. Its version is also the one shown in settings and at startup.
 const releases=[
+ {version:'4.8.0',icon:7,title:['Clans et saisons','Clans and seasons','Clanes y temporadas'],
+  note:['Forme un clan de 30 joueurs. Chaque mois, un nouveau défi te permet de gagner un skin permanent.','Form a clan of 30 players. Earn a permanent skin in a new challenge every month.','Crea un clan de 30 jugadores. Cada mes podrás ganar un aspecto permanente en un desafío nuevo.']},
  {version:'4.7.0',icon:15,title:['Retour à la base, nouvelles icônes','Back to base, new icons','Vuelta a la base, nuevos iconos'],
   note:['Annulation du menu carte : retour à la version d’avant, menu principal sur la base vivante, Entraînement, Fronts et Multijoueur.','Map menu cancelled: back to the previous version, main menu on the living base, Training, Fronts and Multiplayer.','Menú mapa cancelado: vuelta a la versión anterior con la base viva.']},
  {version:'4.6.1',icon:15,title:['Dos de cartes SHADOW WAR','SHADOW WAR card backs','Dorso SHADOW WAR'],
@@ -75,10 +77,10 @@ function journalOnLaunch(){
 function journal(history=false,fromSettings=false){
  const latest=releases[0]
  const highlights=[
-  [15,['Attaque bonus','Bonus attack','Ataque extra'],['Drone, hélico ou vaisseau. Attends que le bouclier tombe avant de tirer.','Wait for the shield to drop before firing at any aircraft.','Espera a que caiga el escudo antes de disparar.'],'training'],
-  [8,['Agrandir la base','Expand the base','Amplía la base'],['Monte les quatre bâtiments au niveau 6. Les bonus te suivent dans le prochain camp.','Reach level 6 in all four buildings and keep your bonuses in the next camp.','Sube los cuatro edificios al nivel 6 y conserva las mejoras en la próxima base.'],'base'],
-  [13,['Guerre mondiale','World war','Guerra mundial'],['Défie de vrais joueurs, prends leurs territoires pour ton alliance.','Challenge real players and take their territories for your alliance.','Desafía a jugadores reales y conquista territorios para tu alianza.'],'world'],
-  [10,['Entraînement','Training','Entrenamiento'],['Affronte l’instructeur en Recrue, Vétéran ou Élite, sans classement.','Face the instructor on Rookie, Veteran or Elite, unranked.','Enfréntate al instructor en Recluta, Veterano o Élite, sin clasificación.'],'training'],
+  [7,['Clans','Clans','Clanes'],['Choisis ton insigne et partage ton tag.','Choose a crest and share your tag.','Elige insignia y comparte tu etiqueta.'],'clans'],
+  [4,['Calendrier annuel','Yearly events','Eventos del año'],['Découvre les trois primes du mois.','Discover this month’s three rewards.','Descubre los tres premios del mes.'],'events'],
+  [11,['Boutique','Shop','Tienda'],['Personnalise tes cartes, ton blindé et ton profil.','Customize your cards, tank and profile.','Personaliza cartas, tanque y perfil.'],'shop'],
+  [15,['Passe de combat','Battle pass','Pase de batalla'],['Un dos de carte gratuit et deux skins Premium.','A free card back and two Premium skins.','Un dorso gratis y dos aspectos Premium.'],'pass'],
  ]
  const back=fromSettings?'settings':'close'
  const tabs=[newsTitle(),localText(['Historique','History','Historial'])].map((label,i)=>

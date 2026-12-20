@@ -2,7 +2,7 @@ const camps=['Alpina','Sierra','Boréal']
 const baseBonus=()=>p.baseIndex*5
 const complete=()=>p.lv.every(n=>n===6)
 const baseSteps=()=>p.lv.reduce((n,v)=>n+v,0)
-const baseStage=()=>baseSteps()<4?0:baseSteps()<14?1:2
+const baseStage=()=>p.works?1:baseSteps()<4?0:baseSteps()<14?1:2
 const baseFilm=()=>{const wide=!matchMedia('(max-aspect-ratio:4/5)').matches;return ['art/base-empty','art/base-building','art/base-live'][baseStage()]+(wide?'-wide':'')+'.mp4'}
 const basePoster=()=>{const wide=!matchMedia('(max-aspect-ratio:4/5)').matches;const stage=baseStage();return stage===2?(wide?'art/base.webp':'art/portrait.webp'):['art/base-empty','art/base-building'][stage]+(wide?'-wide':'')+'.webp'}
 const meritPrice=i=>p.lv[i]+1+p.baseIndex
@@ -18,10 +18,10 @@ function campAction(action,i){
   if(!complete()||!camps[p.baseIndex+1])return
   p.baseIndex++;p.lv=[0,0,0,0];i=0
  }else{
-  if(!Number.isInteger(i)||p.lv[i]>=6||p.merit<meritPrice(i))return
-  p.merit-=meritPrice(i);p.lv[i]++
+  if(!Number.isInteger(i)||p.lv[i]>=6||p.merit<meritPrice(i)||p.works)return
+  p.merit-=meritPrice(i);startWorks(i);return
  }
- save();home();upgradeView(i);tone(460,.5,.1,930);say('🔓 '+perks()[i][p.lv[i]-1])
+ save();home();upgradeView(i);tone(460,.5,.1,930)
 }
 const perks=()=>[
  [tr('+10 % de pièces en combat','+10% battle coins','+10 % de monedas en combate'),tr('+20 % de pièces · caisse toutes les 6 h','+20% coins · crate every 6h','+20 % de monedas · caja cada 6 h'),tr('+30 % de pièces en combat','+30% battle coins','+30 % de monedas en combate'),tr('+40 % de pièces · caisse toutes les 4 h','+40% coins · crate every 4h','+40 % de monedas · caja cada 4 h'),tr('+50 % de pièces en combat','+50% battle coins','+50 % de monedas en combate'),tr('+60 % de pièces · caisse de 300 pièces','+60% coins · 300-coin crate','+60 % de monedas · caja de 300 monedas')],
@@ -37,3 +37,36 @@ const energyMax=()=>50+[0,5,10,15,20,25,35][p.lv[2]]
 const energyRegen=()=>1.6*[1,1,1.2,1.2,1.4,1.4,2][p.lv[2]]
 const raidMul=()=>1+[0,.1,.1,.25,.25,.4,.6][p.lv[3]]
 const startShields=()=>[0,0,1,1,2,2,3][p.lv[3]]
+const workTime=lv=>[30,120,300,900,2700,7200][lv]*1000
+const workLeft=()=>p.works?Math.max(0,p.works.endsAt-Date.now()):0
+const speedCost=()=>Math.max(1,Math.ceil(workLeft()/600000))
+const fmtTime=ms=>{const sec=Math.ceil(ms/1000);return sec>=3600?Math.floor(sec/3600)+' h '+String(Math.floor(sec%3600/60)).padStart(2,'0'):sec>=60?Math.floor(sec/60)+' min '+String(sec%60).padStart(2,'0')+' s':sec+' s'}
+function startWorks(i){
+ const total=workTime(p.lv[i])
+ p.works={i,total,endsAt:Date.now()+total}
+ save();home();upgradeView(i);tone(300,.4,.08,180);buzz([40,40,80])
+ say('🚧 '+tr('Travaux lancés','Works started','Obras iniciadas')+' · '+buildings[i]+' · '+fmtTime(total))
+}
+function finishWorks(){
+ if(!p.works)return
+ const i=p.works.i;p.works=null;p.lv[i]++;save()
+ if(!battle)home()
+ tone(520,.6,.1,1040);buzz([60,50,60,50,140])
+ if(document.hidden&&typeof notify==='function')notify('✅ '+buildings[i]+' · '+t('Niveau')+' '+p.lv[i],perks()[i][p.lv[i]-1])
+ say('✅ '+buildings[i]+' · '+t('Niveau')+' '+p.lv[i]+' — 🔓 '+perks()[i][p.lv[i]-1])
+}
+function speedWorks(){
+ if(!p.works)return
+ const cost=speedCost()
+ if(p.gem<cost){command('shop 3');say(tr('Pas assez de gemmes pour accélérer','Not enough gems to speed up','No hay gemas suficientes para acelerar'));return}
+ const i=p.works.i;p.gem-=cost;finishWorks();upgradeView(i)
+}
+setInterval(()=>{
+ if(!p.works)return
+ if(workLeft()<=0){const i=p.works.i;finishWorks();if(panel.open&&panel.className.includes('hub'))upgradeView(i);return}
+ const el=document.querySelector('.marker.works b')
+ if(el)el.textContent=fmtTime(workLeft())
+ const bar=document.querySelector('.workBar i'),left=document.querySelector('.workLeft')
+ if(bar)bar.style.width=(100*(1-workLeft()/p.works.total))+'%'
+ if(left)left.textContent=fmtTime(workLeft())
+},1000)

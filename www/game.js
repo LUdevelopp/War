@@ -1,6 +1,6 @@
 const game=document.querySelector('#game'), panel=document.querySelector('#panel'), toast=document.querySelector('#toast')
 const key='front-dacier-v1'
-const initial={baseIndex:0,merit:0,dailyAt:0,lang:'fr',name:'',gold:150,cash:100,gem:5,hero:0,fort:1,armor:0,cityWins:0,titans:0,heroesWon:0,valor:0,pass:[],seasonPass:null,prologue:false,lv:[0,0,0,0],wins:0,onlineWins:0,onlineLosses:0,trainingWins:0,cleared:0,deploy:0,claimed:[],mail:true,crate:0,sound:true,volume:65,music:0,vibrate:true,ambience:true,notify:false,intro:true,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false,health:false}
+const initial={baseIndex:0,merit:0,dailyAt:0,lang:'fr',name:'',gold:150,cash:100,gem:5,hero:0,fort:1,armor:0,cityWins:0,titans:0,heroesWon:0,valor:0,pass:[],seasonPass:null,prologue:false,lv:[0,0,0,0],works:null,wins:0,onlineWins:0,onlineLosses:0,trainingWins:0,cleared:0,deploy:0,claimed:[],mail:true,crate:0,sound:true,volume:65,music:0,vibrate:true,ambience:true,notify:false,intro:true,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false,health:false}
 let p={...initial},battle=null,ctx,timer,selected=0,baseVideo
 try{
  const saved=JSON.parse(localStorage.getItem(key))
@@ -42,7 +42,7 @@ function home(){
  let ready=p.crate<=Date.now(),count=pendingOrders()
  const tile=(i,t,id,b='',cls='')=>act(art(i)+'<span>'+t+'</span>'+badge(b),id,'tile '+cls)
  const money=(i,n,t)=>act(art(i)+fmt(n)+'<span class="plus">+</span>','shop '+t,'money')
- const marker=(i,x,y)=>`<button data-do="upgrade ${i}" class="marker ${p.lv[i]>=6?'max':p.lv[i]?'':'unbuilt'}" style="--left:${x}%;--ypos:${y}%">${p.lv[i]?buildings[i]+' · '+p.lv[i]:'🔨 '+buildings[i]}${p.lv[i]<6?'<i class="up"></i>':' ✓'}</button>`
+ const marker=(i,x,y)=>p.works?.i===i?`<button data-do="upgrade ${i}" class="marker works" style="--left:${x}%;--ypos:${y}%">🚧 ${buildings[i]} · <b>${fmtTime(workLeft())}</b></button>`:`<button data-do="upgrade ${i}" class="marker ${p.lv[i]>=6?'max':p.lv[i]?'':'unbuilt'}" style="--left:${x}%;--ypos:${y}%">${p.lv[i]?buildings[i]+' · '+p.lv[i]:'🔨 '+buildings[i]}${p.lv[i]<6?'<i class="up"></i>':' ✓'}</button>`
  game.innerHTML=`<div class="scene" style="background-image:linear-gradient(#1241764f,transparent 19%,transparent 78%,#04142588),url(${basePoster()})">${marker(1,19,35)}${marker(0,50,26)}${marker(2,82,31)}</div>
  <header>${act(`<div class="avatar">${art(0)}<span class="level">${level()}</span></div><div class="name">${escapeName()}<span class="xp"><i style="width:${xp()%100}%"></i></span></div>`,'profile','player')}
  <div class="wallet">${money(1,p.gold,1)}${money(2,p.cash,2)}${money(3,p.gem,3)}<button aria-label="${t('Réglages')}" class="gear" data-do="settings">${gear}</button></div></header>
@@ -132,7 +132,8 @@ function command(id){
  case 'buy':
  if(lv>=6)return
  if(p[currency]<price(i)){command('shop 1');return say(tr('Pas assez de pièces — gagne des combats pour en obtenir !','Not enough coins — win battles to earn more!','No hay monedas suficientes: ¡gana combates para conseguir más!'))}
- p[currency]-=price(i);p.lv[i]++;save();home();upgradeView(i);say('🔓 '+buildings[i]+' · '+t('Niveau')+' '+(lv+1)+' — '+perks()[i][lv]);return
+ if(p.works){say(tr('Travaux déjà en cours sur ','Works already running on ','Ya hay obras en ')+buildings[p.works.i]);return}p[currency]-=price(i);startWorks(i);return
+ case 'speed':speedWorks();return
  case 'shop':shop(i);return
  case 'daily':claimDaily();return
  case 'trade':trade(i);return
@@ -141,8 +142,8 @@ function command(id){
  case 'pay':pay(i);return
  case 'mail':show(t('Courrier'),p.mail?row(5,t('Bienvenue au front !'),t('Votre prime de départ · 5 gemmes'),act(t('Recevoir'),'read')):'<p>'+t('Aucun nouveau message.')+'</p>');return
  case 'read':if(!p.mail)return;p.gem+=5;p.mail=false;say(t('+5 gemmes'));break
- case 'crate':show(t('Ravitaillement'),row(6,t('Caisse gratuite'),crateGold()+' '+t('pièces')+' · 150 '+t('billets'))+(p.crate<=Date.now()?act(t('Ouvrir'),'take'):'<p>'+t('Prochaine caisse dans')+' '+Math.ceil((p.crate-Date.now())/60000)+' min</p>'));return
- case 'take':if(p.crate>Date.now())return;p.crate=Date.now()+crateDelay();p.gold+=crateGold();p.cash+=150;say('+'+crateGold()+' '+t('pièces')+'　+150 '+t('billets'));break
+ case 'crate':show(t('Ravitaillement'),row(6,t('Caisse gratuite'),crateGold()+' '+tr('pièces','coins','monedas')+' · 150 '+tr('billets','cash','billetes'))+(p.crate<=Date.now()?act(t('Ouvrir'),'take'):'<p>'+t('Prochaine caisse dans')+' '+Math.ceil((p.crate-Date.now())/60000)+' min</p>'));return
+ case 'take':if(p.crate>Date.now())return;p.crate=Date.now()+crateDelay();p.gold+=crateGold();p.cash+=150;say('+'+crateGold()+' '+tr('pièces','coins','monedas')+'　+150 '+tr('billets','cash','billetes'));break
  case 'missions':orders(i||0);return
  case 'collect':collectOrder(i);return
  case 'pass':passView();return

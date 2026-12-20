@@ -26,6 +26,7 @@ with sync_playwright() as pw:
     page.locator('.newsFoot button').click()
     def click(action):
         page.locator(f'[data-do="{action}"]:visible').last.click()
+        page.wait_for_timeout(350)
     for lang, fight, setting in [('en','BATTLE','Settings'),('es','COMBATIR','Ajustes'),('fr','COMBATTRE','Réglages')]:
         click('settings')
         click('lang '+lang)

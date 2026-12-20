@@ -725,39 +725,6 @@ dialog.siegeMenu,dialog.ordersPanel,dialog.rankings{width:min(94vw,39em);font-si
 .raidStatus{position:absolute;bottom:17%;width:100%;left:0;font-size:1em;color:#e3f6ff}
 @media(min-aspect-ratio:6/5){.raidStatus{bottom:14%;font-size:.88em}.receipt{bottom:1%;font-size:.83em}}
 
-/* Combat pass */
-.passHead{display:flex;gap:1em;align-items:center;background:linear-gradient(160deg,#274d6d,#101f38);border:2px solid #c9962e;border-radius:1em;padding:.8em;margin-bottom:.7em}
-.passHead img{width:6.2em;height:6.2em;border-radius:.8em;object-fit:cover;box-shadow:0 4px 14px #0009}
-.passHead strong{display:block;font-size:1.35em;color:#ffd050;letter-spacing:.02em}
-.passHead span{display:block;opacity:.92;margin-top:.25em}
-.passPoints{color:#9be07a;font-weight:700}
-.passTabs{display:flex;border-radius:.6em;overflow:hidden;margin-bottom:.6em;font-weight:800;letter-spacing:.06em}
-.passTabs span{flex:1;text-align:center;padding:.65em .3em;background:#16283f;color:#cfe4f7}
-.passTabs .on{background:linear-gradient(#ffe08a,#e8a91c);color:#4a2c00}
-.passHow{margin:.2em 0 .8em;opacity:.9}
-.passTrack{position:relative;display:grid;gap:.55em}
-.passTrack:before{content:'';position:absolute;top:.4em;bottom:.4em;left:50%;width:.28em;transform:translateX(-50%);background:linear-gradient(#ffd050,#8a6420);border-radius:1em;opacity:.75}
-.passRow{position:relative;display:grid;grid-template-columns:1fr 5.2em 1fr;gap:.5em;align-items:center}
-.passGoal{text-align:center;z-index:1}
-.passGoal span{background:#0a1626;border:2px solid #c9962e;color:#ffd050;border-radius:2em;padding:.28em .55em;font-weight:800;white-space:nowrap}
-.passRow:not(.reached) .passGoal span{border-color:#435775;color:#9fb8d2}
-.passCard{position:relative;display:flex;align-items:center;justify-content:center;gap:.45em;min-height:4.1em;border-radius:.8em;border:2px solid #395c82;background:linear-gradient(160deg,#33506f,#16283f);color:#fff;font-size:1.12em;width:100%}
-.passCard .art{width:2.1em;height:2.1em;flex:none;background-size:400% 400%;filter:none}
-.passCard.gold{border-color:#c9962e;background:linear-gradient(160deg,#6b4d12,#2e2108)}
-.passCard.ready{border-color:#56bf21;background:linear-gradient(160deg,#3f8f1d,#1d4d0d);box-shadow:0 0 .9em #56bf2188;cursor:pointer}
-.passCard.claimed{opacity:.55}
-.passCard.waiting{opacity:.82}
-.passLock{position:absolute;top:.25em;left:.4em;font-style:normal;font-size:.85em}
-.passBanner{display:flex;gap:.8em;align-items:center;justify-content:space-between;background:linear-gradient(160deg,#274d6d,#101f38);border:2px solid #c9962e;border-radius:1em;padding:.8em;margin-top:.9em}
-.passBanner strong{display:block;color:#ffd050}
-.passBanner.owned{justify-content:center;color:#ffd050;font-weight:800}
-.passBuy{background:linear-gradient(#3fb6ff,#0c6fd6);border:2px solid #9fdcff;border-radius:.7em;color:#fff;font-weight:900;font-size:1.15em;padding:.75em 1em;display:flex;align-items:center;gap:.4em;white-space:nowrap}
-.passBuy .art{width:1.3em;height:1.3em}
-.passBtn{position:absolute;left:var(--edge);bottom:calc(10.2rem + var(--safe));z-index:3;display:flex;flex-direction:column;align-items:center;gap:.1em;background:none;border:0;color:#fff;font-weight:800;text-shadow:var(--stroke);font-size:1rem}
-.passBtn img{width:4.6rem;height:4.6rem;border-radius:.9rem;border:.16rem solid #ffd050;box-shadow:0 3px 10px #0009;object-fit:cover}
-.passBtn .badge{position:absolute;top:-.4em;right:-.2em}
-@media(max-width:410px){.passBtn{bottom:calc(12.6rem + var(--safe))}.passBtn img{width:4.3rem;height:4.3rem}}
-.passCard b{text-shadow:0 2px 2px #000a;font-family:system-ui,sans-serif;font-weight:800}
 .marker.unbuilt{border-style:dashed;border-color:#ffd050;background:linear-gradient(#6b4d12e8,#2e2108e8)}
 .perks{display:grid;gap:.35rem;margin:.7rem 0;text-align:left}
 .perks div{display:flex;gap:.8rem;align-items:center;padding:.45rem .8rem;border-radius:.7rem;background:#0a1830aa;color:#8fa8c4;font-size:1.35rem}
@@ -816,7 +783,6 @@ dialog.siegeMenu,dialog.ordersPanel,dialog.rankings{width:min(94vw,39em);font-si
 .currency1{background-image:url(art/coin.webp)}
 .currency2{background-image:url(art/cash.webp)}
 .currency3{background-image:url(art/gem.webp)}
-.passCard .art.tender{background-size:contain}
 .hudButton{display:grid;place-items:center;position:relative;min-width:0;gap:0;filter:drop-shadow(0 3px 4px #0712217a);font-size:clamp(10px,1.3rem,20px)}
 .hudButton i,.baseIcon{display:block;width:100%;height:100%;background:center/contain no-repeat;pointer-events:none}
 .gear.hudButton{background:none;border:0;box-shadow:none;width:6rem;height:5.4rem;grid-template-rows:1fr}
@@ -933,27 +899,13 @@ dialog.store{width:min(96vw,48em)}
 .clanCrest{display:grid;place-items:center;width:1.9em;height:2.2em;background:linear-gradient(120deg,#66cbff,#094597 50%,#053674 50%);color:#ffdf75;font-size:1.48em;font-style:normal;clip-path:polygon(50% 0,98% 17%,90% 78%,50% 100%,10% 78%,2% 17%);margin:auto}
 .clanHeader .clanCrest,.squadRow .clanCrest{margin:0}
 .clanCrest.c1{filter:hue-rotate(95deg)}.clanCrest.c2{filter:hue-rotate(155deg)}.clanCrest.c3{filter:hue-rotate(226deg)}.clanCrest.c4{filter:hue-rotate(300deg)}.clanCrest.c5{filter:grayscale(1)}
-.passCard{flex-wrap:wrap;padding:.55em .2em;align-content:center}
-.passCard div{display:flex;align-items:center}
-.passCard .skinSample{font-size:.77em;height:5em;width:80%}
-.passCard small{width:100%;margin:0}
-.passTrack{margin-top:.7em}
-.passBanner{margin-top:.6em}
-.passCard .art.tender{width:1.7em;height:1.7em}
 @media(max-width:600px){
  .boutiqueGrid,.yearGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .crestList{font-size:.9em}
- .passHead img{width:4.6em;height:4.6em}
- .passBuy{padding:.5em;font-size:.9em}
- .passRow{grid-template-columns:1fr 4em 1fr}
- .passGoal{font-size:.82em}
  .clanHeader{font-size:1.14em}
 }
 .hudButton{grid-template-columns:100%}
 .gear.hudButton{position:relative}
-.passCard .skinSample{justify-content:center}
-.passCard .skinSample .art{width:3.8em;height:3.8em}
-.passCard .skinSample.skin1 b{display:grid;font-size:1.75em}
 @media(max-aspect-ratio:4/5){
  .gear.hudButton{position:absolute;right:0}
  .fronts .worldBtn i{width:3.4rem;height:3.4rem;left:-.18rem}
@@ -979,4 +931,93 @@ dialog.store{width:min(96vw,48em)}
 }
 @media(min-aspect-ratio:801/1000){
  .fronts{right:calc(var(--edge) + max(8rem,60px))}
+}
+/* Season board. The point rail runs upward between free and paid rewards. */
+dialog.hub.passPanel{
+ --cols:minmax(0,1fr) clamp(36px,3.2em,64px) minmax(0,1fr) minmax(0,1fr);
+ --row:clamp(62px,9.3dvh,108px);--rim:#7291ae;
+ width:min(96vw,680px);height:min(94dvh,1000px,calc(100dvh - var(--top) - var(--safe)));
+ max-height:none;max-width:none;padding:0;border:.16em solid #061323;box-shadow:0 6px #020e1c,0 12px 35px #010817c9;
+ background:#0a1a2c;border-radius:.72em
+}
+.passPanel[open]{display:flex;flex-direction:column}
+.passPanel .title{display:flex;justify-content:center;align-items:center;gap:.45em;padding:.57em 2.45em .57em .65em;min-height:44px;background:linear-gradient(#304862,#172c45);font-size:clamp(15px,4.7vw,23px);line-height:1.04;box-shadow:inset 0 2px #84a1b8;white-space:nowrap}
+.passPanel .title small{display:inline;color:#ffdc81;font-size:.77em;margin:0}
+.passPanel .title button{top:50%;transform:translateY(-50%);right:.32em;font-size:1.17em}
+.passPanel section{display:flex;flex:1;min-height:0;max-height:none;flex-direction:column;padding:0;overflow:hidden;background:radial-gradient(ellipse at 60% 48%,#254563,#0b192c)}
+.passPanel section>*{flex-shrink:0}
+.seasonBanner{display:flex;gap:.95em;align-items:center;padding:.3em .85em;background:linear-gradient(90deg,#0b1c34db,#0b2035cf 48%,#10213630 84%),url(art/journal.webp) center 30%/cover;position:relative;text-align:left;border-bottom:1px solid #071527}
+.seasonBanner img{height:clamp(62px,11.8dvh,146px);aspect-ratio:1;mask-image:radial-gradient(ellipse,black 64%,transparent 73%);filter:drop-shadow(0 3px 4px #010915)}
+.seasonBanner strong{color:#ffdc79;font-size:clamp(18px,5.3vw,32px);font-weight:400}
+.seasonBanner small{font-size:.87em;margin:0;color:#e3efff}
+.seasonGauge{background:#09162a;border-radius:20px;box-shadow:0 1px #98b3c2,inset 0 1px 3px #010b1a;height:.56em;margin:.32em 0;overflow:hidden;min-width:9em}
+.seasonGauge i{height:100%;display:block;background:linear-gradient(#fff194,#ffa51f);border-radius:20px}
+.passInfo{background:linear-gradient(#47c8ff,#075389);border-radius:7px;box-shadow:inset 0 2px #c1e9ff,0 3px #07162a;border:2px solid #122640;width:36px;height:36px;margin-left:auto;align-self:flex-end;margin-bottom:.3em;font:bold 24px Georgia,serif}
+.passNav,.passChoices{display:flex;align-items:stretch}
+.passNav button{flex:1;padding:.62em .2em;text-transform:uppercase;letter-spacing:.035em;background:linear-gradient(#2c425c,#1c3049);border-block:1px solid #526982;font-size:.96em}
+.passNav button:first-child{background:linear-gradient(#ffeb99,#edb537 55%,#d2921f);box-shadow:inset 0 2px #fff3bd;border-color:#ffc651;color:#442606;text-shadow:0 1px #ffe387}
+.passLabels,.passLine{display:grid;grid-template-columns:var(--cols);column-gap:.32em;align-items:center}
+.passLabels{background:#0b192b;font-size:.89em;padding:.47em .42em;box-shadow:0 2px 6px #0210239e;z-index:2;text-transform:uppercase;letter-spacing:.05em}
+.passLabels{--cols:minmax(0,1fr) clamp(36px,3.6em,64px) minmax(0,1fr) minmax(0,1fr)}
+.passLabels b,.passLabels span:last-child{color:#ffdb78}.passLabels span:nth-child(3){color:#b4deff}
+.passScroll{position:relative;flex:1 1 0%!important;min-height:0;padding:.28em .42em;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#6588a9 #172942}
+.passLine{height:var(--row);position:relative}
+.passRail{display:grid;place-items:center;position:relative;height:100%}
+.passRail:before{content:'';position:absolute;top:50%;height:100%;width:.39em;background:linear-gradient(to top,#ffd25c var(--pct),#091525 var(--pct));box-shadow:0 0 0 2px #020b19,1px 1px 3px #0008}
+.passLine:last-child .passRail:before{display:none}
+.passRail b{font-size:.86em;position:relative;z-index:1;min-width:88%;padding:.17em .18em;background:#061322;color:#d0dfed;border:1px solid #51647c;border-radius:5px;font-weight:400}
+.earned .passRail b{color:#3f290c;text-shadow:0 1px #fff4bb;border-color:#fff1b1;background:linear-gradient(#fff1a7,#e6aa30)}
+.prize{height:calc(var(--row) - 6px);display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;min-width:0;border-radius:.46em;border:1px solid var(--rim);box-shadow:inset 0 2px #ffffff38,inset 0 -3px #060e253d,0 2px 3px #030a19a1;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#3b5b82,#162a45 80%)}
+.prize.lane1{--rim:#8cb7d6;background:linear-gradient(155deg,#779abb,#374d69 47%,#223951 100%)}
+.prize.lane2{--rim:#ce993d;background:linear-gradient(155deg,#b38336,#5b421f 46%,#322410)}
+.prize.available{--rim:#b5ed83;background:radial-gradient(ellipse at top,#78bf3a,#236637 82%);box-shadow:inset 0 2px #d4ff7482,0 0 .45em #b8ff5e55}
+.prize.taken{opacity:.63}
+.prize .packArt,.meritReward,.prize .skinSample{position:relative;height:59%;width:auto;aspect-ratio:1;display:grid;place-items:center;margin:0;flex-shrink:0}
+.prize .skinSample{overflow:visible;background:none;--s:calc(var(--row)*.55)}
+.prize .skinSample:after{display:none}
+.prize .skinSample.skin1 b{font-size:calc(var(--row)*.24)}
+.prize .skinSample.skin2 .art{--s:calc(var(--row)*.44)}
+.meritReward{font-size:calc(var(--row)*.49);color:#ffdf60;font-style:normal;text-shadow:0 2px #9b5505,0 0 9px #f3921f}
+.prize span{display:flex;align-items:center;justify-content:center;color:#fff4cf;font-size:clamp(13px,1.97dvh,20px);line-height:1;gap:.2em}
+.prize span .art{--s:1.16em}
+.lootState{position:absolute;top:.23em;left:.22em;z-index:1;color:#eef8ff;line-height:1;font-style:normal}
+.lane2 .lootState{color:#ffdf78}
+.lootState svg{display:block;width:clamp(13px,1em,20px);filter:drop-shadow(0 1px 2px #020e1d)}
+.passActions{display:flex;gap:.35em;padding:.54em .5em .64em;background:linear-gradient(#203956,#0e213b);border-top:2px solid #526e90;box-shadow:0 -4px 12px #0111246e;z-index:1}
+.passChoices{flex:1.95;gap:.36em}
+.passChoice,.sweepPass{flex:1;border:1px solid #0a1626;border-radius:.47em;box-shadow:0 3px #071122,inset 0 2px #ffffffab,inset 0 -2px #070d2147;padding:.44em .15em;line-height:1.08;min-height:43px;font-size:clamp(13px,3.45vw,18px)}
+.passChoice b{display:block;font-size:1.14em;font-weight:400;margin-top:.14em}
+.silverChoice{color:#0e2742;background:linear-gradient(#f7fcff,#a6c8ed 58%,#83a3c4);text-shadow:0 1px white}
+.goldChoice{color:#482300;background:linear-gradient(#fff2ab,#ffc34f 55%,#de881b);text-shadow:0 1px #ffeab0}
+.sweepPass{background:linear-gradient(#57cbff,#1979d7 55%,#125193);max-width:37%;padding:.4em}
+.passSales{padding:.68em;background:linear-gradient(145deg,#345777,#0d2137);border:1px solid #81b9dd;border-radius:.7em}
+.passSales.gilt{background:linear-gradient(140deg,#685025,#191c26);border-color:#e5b24a}
+.passSales strong{font-size:1.9em;color:#ffdd85;font-weight:400}
+.passSales p{font-size:.97em;line-height:1.25;margin:.6em 0}
+.passSales .action{margin-top:1em}
+.prizeShow{display:flex;justify-content:center;gap:.48em;font-size:.88em}
+.prizeShow>div{flex:1;max-width:48%;min-width:0}
+.prizeShow .skinSample{margin-bottom:.4em}
+.passNotice{background:#0a172ddd;padding:.7em;color:#ffdf98;border-radius:.5em;margin-top:.8em}
+.passDetail{--s:1.75em}.passDetail .packArt{width:7em}
+@media(max-height:500px){
+ dialog.hub.passPanel{height:96dvh;--row:57px}
+ .passPanel .title{min-height:36px;padding-block:.3em;font-size:16px}
+ .seasonBanner{padding:.1em .75em;gap:.55em}
+ .seasonBanner img{height:45px}
+ .seasonBanner>div{display:flex;gap:.6em;align-items:center}
+ .seasonBanner strong{font-size:1.12em}
+ .seasonGauge{min-width:6em}
+ .passInfo{width:31px;height:31px}
+ .passNav button{padding:.36em}
+ .passLabels{padding-block:.27em}
+ .passChoice,.sweepPass{min-height:36px;padding:.26em}
+ .passChoice b{display:inline;margin-left:.4em}
+ .passActions{padding:.25em .42em .4em}
+}
+@media(max-width:355px){
+ .passPanel .title{font-size:14px}
+ .seasonBanner{gap:.42em}
+ .seasonBanner small{font-size:.76em}
+ .passChoice,.sweepPass{font-size:12px}
 }

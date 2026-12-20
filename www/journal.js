@@ -1,5 +1,7 @@
 // Newest release first. Its version is also the one shown in settings and at startup.
 const releases=[
+ {version:'4.9.0',icon:7,title:['Passe Silver et Or','Silver and Gold Pass','Pase Silver y Oro'],
+  note:['Trois pistes, 21 paliers et des apparences exclusives. Ton ancien Premium couvre Silver et Or jusqu’à la fin de la saison.','Three tracks, 21 tiers and exclusive skins. Your previous Premium includes Silver and Gold through the end of the season.','Tres rutas, 21 niveles y aspectos exclusivos. Tu Premium anterior incluye Silver y Oro hasta que acabe la temporada.']},
  {version:'4.8.0',icon:7,title:['Clans et saisons','Clans and seasons','Clanes y temporadas'],
   note:['Forme un clan de 30 joueurs. Chaque mois, un nouveau défi te permet de gagner un skin permanent.','Form a clan of 30 players. Earn a permanent skin in a new challenge every month.','Crea un clan de 30 jugadores. Cada mes podrás ganar un aspecto permanente en un desafío nuevo.']},
  {version:'4.7.0',icon:15,title:['Retour à la base, nouvelles icônes','Back to base, new icons','Vuelta a la base, nuevos iconos'],
@@ -77,10 +79,9 @@ function journalOnLaunch(){
 function journal(history=false,fromSettings=false){
  const latest=releases[0]
  const highlights=[
-  [7,['Clans','Clans','Clanes'],['Choisis ton insigne et partage ton tag.','Choose a crest and share your tag.','Elige insignia y comparte tu etiqueta.'],'clans'],
-  [4,['Calendrier annuel','Yearly events','Eventos del año'],['Découvre les trois primes du mois.','Discover this month’s three rewards.','Descubre los tres premios del mes.'],'events'],
-  [11,['Boutique','Shop','Tienda'],['Personnalise tes cartes, ton blindé et ton profil.','Customize your cards, tank and profile.','Personaliza cartas, tanque y perfil.'],'shop'],
-  [15,['Passe de combat','Battle pass','Pase de batalla'],['Un dos de carte gratuit et deux skins Premium.','A free card back and two Premium skins.','Un dorso gratis y dos aspectos Premium.'],'pass'],
+  [15,['Passe de combat','Battle pass','Pase de batalla'],['Compare les pistes et récupère tes primes.','Compare tracks and claim rewards.','Compara las rutas y recoge tus premios.'],'pass'],
+  [4,['Missions','Missions','Misiones'],['Gagne des points en combat.','Earn points in battle.','Gana puntos en combate.'],'missions'],
+  [11,['Collection','Collection','Colección'],['Équipe tes nouveaux skins.','Equip your new skins.','Equipa tus nuevos aspectos.'],'shop 7']
  ]
  const back=fromSettings?'settings':'close'
  const tabs=[newsTitle(),localText(['Historique','History','Historial'])].map((label,i)=>

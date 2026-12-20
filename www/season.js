@@ -15,13 +15,14 @@ const months=[
  ['Spectre','Specter','Espectro','Assauts sur la cible +25 %','Strikes on +25% targets','Ataques al objetivo +25 %',75],
  ['Aube rouge','Red dawn','Amanecer rojo','Assauts au multiplicateur ×2 ou plus','Strikes at ×2 or higher','Ataques a ×2 o más',120],
  ['Étoile polaire','North star','Estrella polar','Victoires tous modes','Wins in any mode','Victorias en cualquier modo',15]]
-const palette=['89ddff','fa447c','51efa5','b097ff','d2ec37','62ffec','ffc62c','ffac75','ff6432','d990ff','ff334d','46ceff']
-const decals=['✧','◆','✤','ϟ','✚','◈','☀','➤','✦','♜','✪','❄']
+const palette=['89ddff','fa447c','51efa5','b097ff','d2ec37','62ffec','ffc62c','ffac75','ff6432','d990ff','ff334d','46ceff','ffda63','c5a5ff','69ffff','ff7f46']
+const decals=['✧','◆','✤','ϟ','✚','◈','☀','➤','✦','♜','✪','❄','♛','♠','✵','♞']
 const skinKind=i=>i<0?tr('Standard','Standard','Estándar'):[tr('Blindé','Tank','Tanque'),tr('Cartes','Cards','Cartas'),tr('Cadre','Frame','Marco')][i%3]
-const skinName=i=>skinKind(i)+' · '+localText(months[Math.floor(i/3)%12].slice(0,3))
+const royalSkins=[['Souverain','Regal','Soberano'],['Améthyste','Amethyst','Amatista'],['Prisme','Prism','Prisma'],['Brasier','Wildfire','Hoguera']]
+const skinName=i=>skinKind(i)+' · '+localText((i>=36?royalSkins[Math.floor(i/3)-12]:months[Math.floor(i/3)]).slice(0,3))
 const skinVars=i=>{
- const k=Math.floor(i/3)%12
- return '--dye:#'+palette[k]+';--angle:'+(k*29+42)+'deg;--hue:'+[122,248,62,185,10,106,-18,-42,-58,211,274,145][k]+'deg'
+ const k=Math.floor(i/3)
+ return '--dye:#'+palette[k]+';--angle:'+(k*29+42)+'deg;--hue:'+[122,248,62,185,10,106,-18,-42,-58,211,274,145,-8,198,112,-35][k]+'deg'
 }
 function preview(i){
  const icon=[art(13),'<b>'+decals[Math.floor(i/3)]+'</b>',art(0)][i%3]

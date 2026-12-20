@@ -112,7 +112,6 @@ function command(id){
  case 'purchase':return purchase(i,true)
  case 'equip':if(p.skins.includes(i)){p.worn[i%3]=i;save();home();shop(7)}return
  case 'plain':p.worn=[-1,-1,-1];save();home();shop(7);return
- case 'premium':return passBuy(true)
 
  case 'advance':case 'merit':campAction(a,i);return
  case 'base':upgradeView(0);return
@@ -167,9 +166,13 @@ function command(id){
  case 'missions':orders(i||0);return
  case 'collect':collectOrder(i);return
  case 'pass':passView();return
- case 'passFree':passClaim(0,i);return
- case 'passPremium':passClaim(1,i);return
- case 'passBuy':passBuy();return
+ case 'passInfo':passInfo();return
+ case 'takePass':passClaim(arg);return
+ case 'previewPass':passPreview(arg);return
+ case 'offer':passOfferView(i);return
+ case 'passPay':payPass(i);return
+ case 'passRetry':refreshPass(true);return
+ case 'cancelPass':if(panel.matches('.passOffer[open]')&&passStore==='pending')refreshPass(true,true);return
  case 'movieSettings':cinema('settings');return
  case 'trophies':show(t('Classement'),row(7,p.onlineWins+' '+tr('victoires en ligne','online wins','victorias en línea'),p.trainingWins+' '+tr('victoires en entraînement','training wins','victorias en entrenamiento'))+row(12,p.deploy+' '+tr('assauts','strikes','asaltos'),upgrades()+' '+t('améliorations'))+'<div class="extras">'+act(tr('Joueurs','Players','Jugadores'),'refresh 0')+act(tr('Alliances','Alliances','Alianzas'),'refresh 1')+act(clanLabel(),'clans')+'</div>');return
  case 'training':trainingMenu();return

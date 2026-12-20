@@ -2,13 +2,26 @@
 
 **[Jouer à Shadow War](https://ludevelopp.github.io/War/)**
 
-## Shadow War 4.8.0 · Clans et saisons
+## Shadow War 4.9.0 · Passe du Commandant
+
+Le passe dure 28 jours et compte 21 paliers, de 0 à 400 points. Les récompenses se lisent de bas en haut. Touche une prime verte pour la récupérer ou utilise « Tout récupérer ». Les skins se trouvent ensuite dans Boutique → Collection.
+
+| Offre | Prix de la saison | Primes supplémentaires | Bonus de points |
+| --- | --- | --- | --- |
+| Gratuit | 0 € | 6 primes, dont un dos de carte | — |
+| Silver | 4,99 € | 21 primes Silver, dont un blindé et un cadre | +25 % |
+| Silver + Or | 9,99 € | 21 primes Silver et 21 primes Or, dont trois apparences Or | +50 % au total |
+
+Le passage de Silver à Or coûte 5 €. Les primes des paliers précédents restent disponibles jusqu’à la fin de la saison. Les bonus de points, arrondis à l’unité supérieure, concernent les combats suivants. Les anciens bénéficiaires de Premium gardent leurs points et leurs primes déjà récupérées et reçoivent les deux pistes pour la saison en cours.
+
+**Disponibilité** — Les achats en euros sont désactivés tant que Stripe n’est pas configuré et validé pour le site. Les offres restent consultables. Voir [le service des passes](server/pass/README.md).
+
+### Modes de jeu et saisons
 
 Depuis la base, choisis Entraînement pour apprendre à viser, Fronts pour les batailles solo à trois vagues ou Multijoueur pour les duels. Les deux premiers modes peuvent fonctionner hors ligne après le premier chargement complet.
 
 - **Clans**. Crée ton insigne, choisis un tag de 3 à 5 lettres ou chiffres et partage-le avec tes amis. Un clan accueille 30 joueurs. Son classement additionne les victoires en duel de ses membres actuels depuis leur arrivée. Si le chef part, le membre le plus ancien lui succède. Un clan vide disparaît.
 - **Événements**. Le calendrier indique les douze objectifs de l’année. Joue dans le mode indiqué, termine tes combats et récupère les trois primes avant le changement de mois à minuit UTC. Un skin du mois déjà obtenu rapporte 10 gemmes à la place.
-- **Passe**. Les deux pistes ont dix paliers sur 28 jours. La piste gratuite inclut un dos de carte. Le Premium coûte 30 gemmes pour la saison en cours, débloque deux apparences supplémentaires et ajoute 25 % de points sur les nouveaux combats, arrondis à l’unité supérieure. Les primes des paliers déjà atteints restent accessibles pendant la saison.
 - **Boutique**. Découvre 18 apparences et six lots, puis équipe un blindé, un dos de carte et un cadre dans Collection. Les apparences ne modifient pas les dégâts. Trois gemmes sont disponibles toutes les 24 heures. Les achats en euros restent désactivés.
 - **Construction**. Utilise des pièces ou des étoiles. Les fiches affichent les vrais bonus de pièces, de dégâts, d’énergie ou de raid. Chaque nouvelle base apporte cinq points de pourcentage de dégâts en solo. Les duels en ligne restent à niveau égal.
 
@@ -16,13 +29,15 @@ Les clans et les résultats des duels sont gérés sur le serveur. Le pseudo, le
 
 ### Développement
 
-Sur une nouvelle instance Supabase, appliquer dans cet ordre `server/front.sql`, `server/air.sql` et `server/clans.sql`. Les scripts de test multijoueur utilisent PGlite en local. Ils ne créent aucun joueur sur le serveur public.
+Sur une nouvelle instance Supabase, appliquer dans cet ordre `server/front.sql`, `server/air.sql`, `server/clans.sql` et `server/pass/ledger.sql`. Les scripts de test multijoueur utilisent PGlite en local. Ils ne créent aucun joueur sur le serveur public.
 
 ```sh
 npm ci
 python3 bundle.py
 python3 tests/clans.py
 python3 tests/season.py
+node tests/pass.mjs
+python3 tests/pass.py
 python3 tests/duel.py
 python3 tests/update.py
 python3 tests/smoke.py

@@ -1033,3 +1033,42 @@ dialog.hub.passPanel{
 .frontRace .columnUnit small{color:inherit;font-weight:bold}
 .frontRace .blueTeam small{color:#7fdcff}.frontRace .hostile small{color:#ff8a8a}
 .frontRace .tug span{font-size:.85em}
+/* Living base: patrolling soldiers, tank, helicopter and workers. */
+.troops{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.trooper,.builder,.heliRun{position:absolute;display:block;line-height:0}
+.trooper{top:var(--y);left:var(--a);transform:translate(-50%,-100%) scale(var(--z));animation:patrol var(--d) linear var(--late) infinite}
+.trooper .art{--s:min(7.5dvh,11vw);filter:drop-shadow(0 .35rem .2rem #0007);animation:step .42s ease-in-out infinite alternate,face var(--d) steps(1) var(--late) infinite}
+.tankRun .art{--s:min(13dvh,19vw);animation:rumble .18s linear infinite alternate,face var(--d) steps(1) var(--late) infinite}
+@keyframes patrol{0%,100%{left:var(--a)}50%{left:var(--b)}}
+@keyframes face{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+@keyframes step{from{translate:0 0;rotate:-3deg}to{translate:0 -10%;rotate:3deg}}
+@keyframes rumble{from{translate:0 0}to{translate:0 -2%}}
+.heliRun{top:13%;left:-20%;animation:fly var(--d) linear var(--late) infinite}
+.heliRun .art{--s:min(11dvh,16vw);filter:drop-shadow(0 2.5rem .5rem #0004);animation:hover 1.3s ease-in-out infinite alternate}
+@keyframes fly{0%{left:-20%;top:15%}50%{top:9%}100%{left:115%;top:14%}}
+@keyframes hover{from{translate:0 0;rotate:-4deg}to{translate:0 12%;rotate:-1deg}}
+.builder{left:var(--x);top:var(--y);transform:translate(-50%,-50%)}
+.builder .art{--s:min(5.5dvh,8vw);animation:hammerHit .5s ease-in-out var(--late) infinite}
+@keyframes hammerHit{0%,100%{transform:rotate(0)}40%{transform:rotate(-14deg) translateY(-12%)}60%{transform:rotate(8deg)}}
+.markBar{position:absolute;left:8%;right:8%;bottom:-.2rem;height:.4rem;border-radius:1rem;background:#061426;overflow:hidden}
+.markBar u{display:block;height:100%;background:linear-gradient(90deg,#ffd24a,#ffef9c);transition:width 1s linear}
+.marker.works{animation:worksGlow 1.6s ease-in-out infinite}
+@keyframes worksGlow{50%{box-shadow:0 0 1.2rem #ffcf4a}}
+/* Construction site in the building panel. */
+.diagram{position:relative}
+.constructing>.art{filter:grayscale(1) brightness(.75);-webkit-mask:linear-gradient(0deg,#000 calc(var(--done)*100%),#0007 calc(var(--done)*100%))}
+.constructing .scaffold{position:absolute;inset:12% 18%;border:3px solid #c98b3b;background:repeating-linear-gradient(45deg,transparent 0 12px,#c98b3b88 12px 15px),repeating-linear-gradient(-45deg,transparent 0 12px,#c98b3b55 12px 15px);clip-path:inset(0 0 calc(var(--done)*100%) 0);transition:clip-path 1s linear}
+.constructing .hammer{position:absolute;font-style:normal;font-size:2.4em;left:20%;top:30%;animation:hammerHit .55s ease-in-out infinite;transform-origin:80% 80%}
+.constructing .hammer.two{left:auto;right:18%;top:55%;animation-delay:-.27s}
+.levelUp{position:relative;text-align:center;overflow:hidden;padding:.5em 0 1em}
+.levelUp .rays{position:absolute;left:50%;top:5.5em;width:28em;height:28em;margin:-14em;background:repeating-conic-gradient(#ffd85a44 0 10deg,transparent 10deg 20deg);border-radius:50%;animation:spin 9s linear infinite;-webkit-mask:radial-gradient(#000 20%,transparent 65%)}
+@keyframes spin{to{transform:rotate(1turn)}}
+.levelUp .hero{position:relative}.levelUp .hero .art{--s:9em;animation:pop .7s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{transform:scale(.2) rotate(-12deg);opacity:0}}
+.levelUp h2{position:relative;margin:.2em 0}
+.lvJump{position:relative;display:flex;justify-content:center;align-items:center;gap:.6em;font-size:1.3em}
+.lvJump span{opacity:.6}.lvJump strong{color:#ffd24a;font-size:1.3em;animation:pop .6s .35s both}
+.lvStat strong{color:#7dffb0}
+.confetti{position:absolute;top:-5%;left:calc(var(--n)*5.6%);width:.5em;height:.9em;background:hsl(calc(var(--n)*47deg) 90% 60%);animation:fall calc(1.6s + var(--n)*.07s) calc(var(--n)*-.13s) ease-in infinite}
+@keyframes fall{to{transform:translateY(26em) rotate(540deg)}}
+.still .troops,.still .confetti,.still .rays{display:none}

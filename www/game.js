@@ -43,8 +43,8 @@ function home(){
  let ready=p.crate<=Date.now(),count=pendingOrders()
  const hud=(kind,name,id,n=0)=>'<button aria-label="'+name+'" data-do="'+id+'" class="tile hudButton '+kind+'"><i></i><span>'+name+'</span>'+badge(n)+'</button>'
  const money=(i,n,t)=>act(art(i)+(n>=100000?n.toLocaleString(p.lang,{notation:'compact',maximumFractionDigits:1}):fmt(n))+'<span class="plus">+</span>','shop '+t,'money')
- const marker=(i,x,y)=>p.works?.i===i?`<button data-do="upgrade ${i}" class="marker works" style="--left:${x}%;--ypos:${y}%"><span class="worker">👷</span> ${buildings[i]} · <b>${fmtTime(workLeft())}</b></button>`:`<button data-do="upgrade ${i}" class="marker ${p.lv[i]>=6?'max':p.lv[i]?'':'unbuilt'}" style="--left:${x}%;--ypos:${y}%">${levelIcon(p.lv[i])} ${buildings[i]}${p.lv[i]?' · '+p.lv[i]:''}${p.lv[i]<6?'<i class="up"></i>':' ✓'}</button>`
- game.innerHTML=`<div class="scene" style="background-image:linear-gradient(#1241764f,transparent 19%,transparent 78%,#04142588),url(${basePoster()})">${marker(1,19,35)}${marker(0,50,26)}${marker(2,82,31)}</div>
+ const marker=(i,x,y)=>p.works?.i===i?`<button data-do="upgrade ${i}" class="marker works" style="--left:${x}%;--ypos:${y}%"><span class="worker">👷</span> ${buildings[i]} · <b>${fmtTime(workLeft())}</b><i class="markBar"><u style="width:${100*(1-workLeft()/p.works.total)}%"></u></i></button>`:`<button data-do="upgrade ${i}" class="marker ${p.lv[i]>=6?'max':p.lv[i]?'':'unbuilt'}" style="--left:${x}%;--ypos:${y}%">${levelIcon(p.lv[i])} ${buildings[i]}${p.lv[i]?' · '+p.lv[i]:''}${p.lv[i]<6?'<i class="up"></i>':' ✓'}</button>`
+ game.innerHTML=`<div class="scene" style="background-image:linear-gradient(#1241764f,transparent 19%,transparent 78%,#04142588),url(${basePoster()})">${marker(1,19,35)}${marker(0,50,26)}${marker(2,82,31)}${troops()}</div>
  <header>${act(`<div class="avatar">${art(0)}<span class="level">${level()}</span></div><div class="name">${escapeName()}<span class="xp"><i style="width:${xp()%100}%"></i></span></div>`,'profile','player')}
  <div class="wallet">${money(1,p.gold,1)}${money(2,p.cash,2)}${money(3,p.gem,3)}<button aria-label="${t('Réglages')}" class="gear hudButton settingsIcon" data-do="settings"><i></i><span>${tr("Options","Options","Opciones")}</span></button></div></header>
  <aside class="side">${hud('missionsIcon',t('Missions'),'missions',count)}${hud('eventsIcon customIcon',eventTitle(),'events',eventReady())}${hud('passIcon',tr('Passe','Pass','Pase'),'pass',passClaimable())}${hud('mailIcon customIcon',t('Courrier'),'mail',p.mail?1:0)}</aside>
@@ -53,6 +53,22 @@ function home(){
  <nav class="dock">${[t('Base'),t('Armée'),t('Carte'),t('Boutique')].map((t,i)=>act((i?art(i+8):'<i class="baseIcon" role="img" aria-label="'+t+'"></i>')+'<span>'+t+'</span>'+(i===3&&p.dailyAt<=Date.now()?'<b class="dailyDot"></b>':''),['base','army','world','shop'][i],i?'':'active')).join('')}${act(art(15)+'<span>'+t('COMBATTRE')+'</span>','world','fight')}</nav>`
  game.querySelector('.scene').dataset.camp=p.baseIndex
  wearSkins();livingBase()
+}
+// Living troops over the base: more soldiers with the Barracks, a tank with
+// the Hangar, a helicopter with the Heliport and workers during works.
+function troops(){
+ if(p.reduce)return ''
+ const sprite=(i,cls,style)=>`<span class="${cls}" style="${style}">${art(i)}</span>`
+ const lanes=[[8,46,63,17],[58,92,70,21],[20,70,78,25],[40,88,86,19],[6,52,90,23],[30,64,58,27],[60,94,82,18],[12,40,72,24]]
+ const count=Math.min(lanes.length,2+p.lv[1]+Math.floor(baseSteps()/6))
+ let html=lanes.slice(0,count).map(([a,b,y,d],n)=>sprite(12,'trooper','--a:'+a+'%;--b:'+b+'%;--y:'+y+'%;--d:'+d+'s;--late:-'+(n*3.7)+'s;--z:'+(.55+y/100*.6))).join('')
+ if(p.lv[2])html+=sprite(13,'trooper tankRun','--a:-12%;--b:108%;--y:74%;--d:38s;--late:-9s;--z:1.05')
+ if(p.lv[3])html+=sprite(14,'heliRun','--d:26s;--late:-5s')
+ if(p.works){
+  const x=[50,19,82,85][p.works.i],y=[26,35,31,31][p.works.i]
+  html+=[0,1,2].map(n=>sprite(12,'builder','--x:'+(x-7+n*7)+'%;--y:'+(y+9+n%2*3)+'%;--late:-'+(n*.23)+'s')).join('')
+ }
+ return '<div class="troops" aria-hidden="true">'+html+'</div>'
 }
 // The base menu background is a silent looping film of the same artwork:
 // turret scanning, soldiers on patrol, flag waving. One persistent element

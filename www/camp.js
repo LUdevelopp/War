@@ -51,7 +51,7 @@ const raidMul=(lv=p.lv[3])=>1+[0,.1,.1,.25,.25,.4,.6][lv]
 const startShields=()=>[0,0,1,1,2,2,3][p.lv[3]]
 const workTime=lv=>[30,120,300,900,2700,7200][lv]*1000
 const workLeft=()=>p.works?Math.max(0,p.works.endsAt-Date.now()):0
-const speedCost=()=>Math.max(1,Math.ceil(workLeft()/600000))
+const speedCost=()=>workLeft()<=300000?0:Math.ceil(workLeft()/600000)
 const fmtTime=ms=>{const sec=Math.ceil(ms/1000);return sec>=3600?Math.floor(sec/3600)+' h '+String(Math.floor(sec%3600/60)).padStart(2,'0'):sec>=60?Math.floor(sec/60)+' min '+String(sec%60).padStart(2,'0')+' s':sec+' s'}
 function startWorks(i){
  const total=workTime(p.lv[i])
@@ -62,7 +62,7 @@ function startWorks(i){
 function finishWorks(){
  if(!p.works)return
  const i=p.works.i;p.works=null;p.lv[i]++;save()
- if(!battle)home()
+ if(!battle){home();setTimeout(()=>celebrate(i),60)}
  tone(520,.6,.1,1040);buzz([60,50,60,50,140])
  if(document.hidden&&typeof notify==='function')notify('✅ '+buildings[i]+' · '+t('Niveau')+' '+p.lv[i],perks()[i][p.lv[i]-1])
  say('✅ '+buildings[i]+' · '+t('Niveau')+' '+p.lv[i]+' — 🔓 '+perks()[i][p.lv[i]-1])
@@ -70,24 +70,40 @@ function finishWorks(){
 function speedWorks(){
  if(!p.works)return
  const i=p.works.i
- if(!workLeft()){finishWorks();return upgradeView(i)}
+ if(!workLeft())return finishWorks()
  const cost=speedCost()
  if(p.gem<cost){command('shop 3');say(tr('Pas assez de gemmes pour accélérer','Not enough gems to speed up','No hay gemas suficientes para acelerar'));return}
- p.gem-=cost;finishWorks();upgradeView(i)
+ p.gem-=cost;finishWorks()
 }
 setInterval(()=>{
  if(!p.works)return
  if(workLeft()<=0){
   const current=panel.matches('.lab[open]')&&panel.querySelector('.roster [aria-pressed=true]')
   finishWorks()
-  if(current)upgradeView(Number(current.dataset.do.split(' ')[1]))
   return
  }
  const cost=panel.querySelector('.speedCost')
- if(cost)cost.textContent=speedCost()
+ if(cost)cost.innerHTML=speedCost()||tr('Gratuit','Free','Gratis')
+ const mark=document.querySelector('.markBar u')
+ if(mark)mark.style.width=(100*(1-workLeft()/p.works.total))+'%'
+ const site=document.querySelector('.constructing')
+ if(site)site.style.setProperty('--done',(1-workLeft()/p.works.total).toFixed(3))
  const el=document.querySelector('.marker.works b')
  if(el)el.textContent=fmtTime(workLeft())
  const bar=document.querySelector('.workBar i'),left=document.querySelector('.workLeft')
  if(bar)bar.style.width=(100*(1-workLeft()/p.works.total))+'%'
  if(left)left.textContent=fmtTime(workLeft())
 },1000)
+
+// Level-up ceremony: the building, its new level and the bonus it unlocks.
+function celebrate(i){
+ if(battle)return
+ const lv=p.lv[i],icon=[8,12,13,14][i]
+ const metric=[l=>'+'+Math.round(100*(coinMul(l)-1))+' %',l=>'+'+Math.round(100*(dmgMul(l)-1))+' %',l=>energyMax(l),l=>'+'+Math.round(100*(raidMul(l)-1))+' %'][i]
+ show(tr('Construction terminée !','Construction complete!','¡Construcción terminada!'),
+ `<div class="levelUp"><div class="rays"></div><div class="hero">${art(icon)}</div>
+ <h2>${buildings[i]}</h2><div class="lvJump"><span>${t('Niv.')} ${lv-1}</span><b>›</b><strong>${t('Niv.')} ${lv}</strong></div>
+ <p class="lvStat">${[t('Or'),t('Dégâts'),tr('Énergie max.','Max energy','Energía máx.'),tr('Raid','Raid','Incursión')][i]} · ${metric(lv-1)} › <strong>${metric(lv)}</strong></p>
+ <p>🔓 ${perks()[i][lv-1]}</p>${Array.from({length:18},(_,n)=>`<i class="confetti" style="--n:${n}"></i>`).join('')}</div>`+
+ act(tr('Super !','Great!','¡Genial!'),'upgrade '+i))
+}

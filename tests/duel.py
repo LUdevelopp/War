@@ -1,0 +1,101 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+from urllib.parse import urlparse
+import subprocess, tempfile
+shots=Path(tempfile.mkdtemp())
+db=subprocess.Popen(['node','tests/db.mjs'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
+assert db.stdout.readline().strip()=='ready'
+def handle(route):
+ headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'content-type,apikey','Access-Control-Allow-Methods':'POST'}
+ if route.request.method=='OPTIONS':
+  route.fulfill(status=204,headers=headers)
+  return
+ db.stdin.write(route.request.post_data+'\n')
+ db.stdin.flush()
+ route.fulfill(status=200,headers=headers,content_type='application/json',body=db.stdout.readline())
+
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path='/usr/bin/chromium')
+ def player(w,h):
+  c=b.new_context(viewport={'width':w,'height':h},service_workers='block',has_touch=w<500)
+  page=c.new_page()
+  page.on('pageerror',lambda e: print('ERROR',e))
+  page.on('requestfailed',lambda r:print('FAIL',r.url[:100],r.failure))
+  page.on('console',lambda m:print(m.text[:180]) if m.type=='error' else None)
+  page.set_default_timeout(12000)
+  page.route('**/*',lambda r:r.abort())
+  page.route('https://*.supabase.co/rest/v1/rpc/front_v2',handle)
+  page.route('https://test.invalid/**',lambda r:r.fulfill(path=Path('www')/(urlparse(r.request.url).path.strip('/') or 'index.html')))
+  page.goto('https://test.invalid/')
+  page.wait_for_timeout(670)
+  page.screenshot(path=shots/f'intro{w}.jpg')
+  page.locator('#intro button').click()
+  page.screenshot(path=shots/f'base{w}.jpg')
+  return page
+ def click(page,id):
+  page.locator(f'[data-do="{id}"]:visible').last.click()
+ a=player(1280,720)
+ d=player(390,844)
+ for page,name,alliance in [(a,'QA26Ax17',0),(d,'QA26Bx17',1)]:
+  click(page,'settings')
+  page.screenshot(path=str(shots)+'/set'+str(alliance)+'.jpg')
+  click(page,'toggle health')
+  click(page,'toggle intro')
+  click(page,'close')
+  click(page,'world')
+  page.wait_for_selector('#alias')
+  page.fill('#alias',name)
+  click(page,'faction '+str(alliance))
+  click(page,'enlist')
+  page.wait_for_selector('.atlas')
+  page.screenshot(path=str(shots)+'/atlas'+str(alliance)+'.jpg')
+ click(a,'zone 8')
+ click(a,'create 8')
+ code=a.locator('.invite').inner_text()
+ print('created')
+ click(d,'code')
+ d.fill('#joinCode',code)
+ click(d,'join')
+ for page in [a,d]:
+  page.wait_for_selector('.field')
+  page.wait_for_function('room.countdown===0')
+ click(a,'pick 1')
+ click(a,'lane 0')
+ click(d,'lane 0')
+ click(d,'lane 2')
+ for page in [a,d]:
+  page.wait_for_function('battle.army.length>=3')
+  print(page.evaluate('battle.army.map(u=>[u.team,u.type,u.lane])'))
+ a.wait_for_timeout(6300)
+ print(a.evaluate('battle.army.map(u=>[u.team,u.hp,u.x])'))
+ a.screenshot(path=str(shots)+'/duel.jpg')
+ click(d,'pause')
+ click(d,'leave')
+ a.wait_for_selector('dialog[open]')
+ print(a.inner_text('dialog'))
+ click(a,'world')
+ a.wait_for_selector('.atlas')
+ print(a.evaluate('[world.zones,world.wins,world.leaders]'))
+ assert a.evaluate('world.zones[8]===0 && world.wins===1')
+
+ click(d,'world')
+ d.wait_for_selector('.atlas')
+ for page in [d,a]:
+  click(page,'quick')
+  click(page,'find')
+  if page==d: page.wait_for_selector('.invite')
+ for page in [d,a]:
+  page.wait_for_selector('.field')
+  page.wait_for_function('room.countdown===0')
+ assert a.evaluate('room.code')==d.evaluate('room.code')
+ print('Matched both players',shots)
+ click(a,'pick 1')
+ click(a,'lane 1')
+ click(a,'lane 2')
+ d.wait_for_selector('dialog[open]',timeout=47000)
+ assert d.evaluate('battle===null')
+ print(d.inner_text('dialog'))
+ assert 'Défaite' in d.inner_text('dialog')
+
+db.stdin.close()
+db.wait()

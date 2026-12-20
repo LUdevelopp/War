@@ -1,6 +1,6 @@
 const game=document.querySelector('#game'), panel=document.querySelector('#panel'), toast=document.querySelector('#toast')
 const key='front-dacier-v1'
-const initial={lang:'fr',name:'',gold:12500,cash:8400,gem:150,lv:[1,1,1,1],wins:0,cleared:0,deploy:0,claimed:[],mail:true,crate:0,sound:true}
+const initial={lang:'fr',name:'',gold:12500,cash:8400,gem:150,lv:[1,1,1,1],wins:0,cleared:0,deploy:0,claimed:[],mail:true,crate:0,sound:true,volume:65,music:0,intro:true,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false,health:false}
 let p={...initial},battle=null,ctx,timer,selected=0
 try{
  const saved=JSON.parse(localStorage.getItem(key))
@@ -28,12 +28,12 @@ const missions=()=>[[t('Récupérez votre première caisse'),+!!p.crate,1],[t('A
 function save(){try{localStorage.setItem(key,JSON.stringify(p))}catch{say(t('Sauvegarde locale indisponible'))}}
 function say(s){clearTimeout(timer);(panel.open?panel:document.body).append(toast);toast.textContent=s;toast.classList.add('show');timer=setTimeout(()=>toast.classList.remove('show'),2100)}
 function tone(hz=420,d=.09,v=.045,end=hz*1.35){
- if(!p.sound||!window.AudioContext)return
+ if(!p.sound||!p.volume||!window.AudioContext)return
  ctx??=new AudioContext()
  if(ctx.state==='suspended')ctx.resume()
  const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime
  o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(end,t+d)
- g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d)
+ g.gain.setValueAtTime(v*p.volume/65,t);g.gain.exponentialRampToValueAtTime(.001,t+d)
  o.connect(g);g.connect(ctx.destination);o.start();o.stop(t+d)
 }
 const badge=n=>n?`<b class="badge">${n}</b>`:''
@@ -48,6 +48,7 @@ function home(){
  <div class="wallet">${money(1,p.gold,1)}${money(2,p.cash,2)}${money(3,p.gem,3)}<button aria-label="${t('Réglages')}" class="gear" data-do="settings">${gear}</button></div></header>
  <aside class="side">${tile(4,t('Missions'),'missions',count)}${tile(5,t('Courrier'),'mail',p.mail?1:0)}</aside>
  <aside class="side right">${tile(6,ready?t('Gratuit'):t('Caisse'),'crate','','chest '+(ready?'free':''))}${tile(7,t('Trophées'),'trophies')}</aside>
+ ${act('<i></i>'+t('Multijoueur'),'world','worldBtn')}
  <nav class="dock">${[t('Base'),t('Armée'),t('Carte'),t('Boutique')].map((t,i)=>act(art(i+8)+'<span>'+t+'</span>',['base','army','map','shop'][i],i?'':'active')).join('')}${act(art(15)+'<span>'+t('COMBATTRE')+'</span>','brief '+Math.min(5,p.cleared),'fight')}</nav>`
 }
 function escapeName(){return (p.name||t('Commandant')).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
@@ -92,8 +93,12 @@ function command(id){
  if(document.fullscreenElement)document.exitFullscreen()
  else document.documentElement.requestFullscreen()
  return
- case 'settings':show(t('Réglages'),languageMenu()+row(0,t('Effets sonores'),'Front d’Acier · v1.1',act(p.sound?t('Activés'):t('Désactivés'),'sound'))+row(10,t('Campagne solo'),t('Progression sur cet appareil'),act(t('Règles'),'help'))+desktopMenu());return
- case 'sound':p.sound=!p.sound;save();command('settings');return
+ case 'settings':options();return
+ case 'toggle':{
+  const area=panel.querySelector('section'),top=area.scrollTop
+  p[arg]=!p[arg];save();preferences();options();panel.querySelector('section').scrollTop=top;return
+ }
+ case 'replay':intro(true);return
  case 'help':show(t('Comment jouer'),'<p>'+t('Améliorez vos bâtiments avec l’or et les billets. Lancez une bataille depuis la carte.')+'</p><p>'+t('Choisissez une unité, puis touchez une des trois routes. L’énergie revient avec le temps. Les unités se battent sur leur route et attaquent le QG adverse au bout.')+'</p><p>'+t('Détruisez le QG rouge en 90 secondes. À la fin du temps, le meilleur pourcentage de vie gagne. Une égalité favorise le défenseur.')+'</p>'+act(t('Compris'),'close'));return
  case 'army':show(t('Armée'),units.map((u,j)=>row(12+j,u+' · '+t('Niv.')+' '+p.lv[j+1],[t('Fort contre les hélicoptères'),t('Fort contre l’infanterie'),t('Fort contre les blindés')][j]+' · ⚡ '+costs[j],act(t('Améliorer'),'upgrade '+(j+1)))).join(''));return
  case 'upgrade':show(buildings[i],wallet()+row([8,12,13,14][i],t('Niveau')+' '+lv,stats(i,lv))+(lv<6?'<p>'+t('Niveau')+' '+(lv+1)+' → '+stats(i,lv+1)+'</p>'+act(t('Améliorer')+'　'+art(i?2:1)+' '+fmt(price(i)),'buy '+i):'<p>'+t('Niveau maximum atteint')+'</p>'));return
@@ -114,12 +119,13 @@ function command(id){
  case 'trophies':show(t('Trophées'),row(7,p.wins+' '+t(p.wins===1?'victoire':'victoires'),p.cleared+' / 6 ' +t('secteurs sous contrôle'))+row(12,p.deploy+' ' +t('unités déployées'),upgrades()+' ' +t('améliorations'))+act(t('Voir la carte'),'map'));return
  case 'map':campaign();return
  case 'brief':selected=i;show(sectors[i],row(10,t('Secteur')+' '+(i+1)+' / 6',t('Détruisez le QG rouge en 90 s.'))+'<p>'+t('Choisissez une unité puis touchez une route pour la déployer. Avantage de 50 % sur la cible indiquée.')+'</p><p>'+units.map((u,j)=>u+' → '+units[(j+2)%3]).join('<br>')+'</p><p class="balance">'+t('Victoire')+'　'+art(1)+' '+fmt(prize(i))+'　'+art(2)+' '+fmt(prize(i))+'</p>'+act(t('Au combat !'),'start'));return
- case 'start':panel.close();start();return
+ case 'start':panel.close();start(false);return
  case 'pick':battle.pick=i;cards();return
  case 'lane':deploy(i);return
- case 'pause':battle.paused=true;show(t('Pause'),'<p>'+sectors[selected]+'</p>'+act(t('Reprendre'),'resume')+act(t('Abandonner'),'quit','action dark'),'resume');return
+ case 'pause':if(battle.online)return netAction('matchMenu');battle.paused=true;show(t('Pause'),'<p>'+sectors[selected]+'</p>'+act(t('Reprendre'),'resume')+act(t('Abandonner'),'quit','action dark'),'resume');return
  case 'resume':panel.close();battle.paused=false;battle.last=performance.now();return
  case 'quit':battle=null;break
+ default:return netAction(a,arg)
  }
  save();panel.close();home()
 }
@@ -128,15 +134,15 @@ document.addEventListener('click',e=>{
  if(!button)return
  tone();command(button.dataset.do)
 })
-panel.oncancel=e=>{if(battle?.paused){e.preventDefault();command('resume')}}
-panel.onclick=e=>{if(e.target===panel)command(battle?.paused?'resume':'close')}
+panel.oncancel=e=>{e.preventDefault();command(panel.querySelector('.title button').dataset.do)}
+panel.onclick=e=>{if(e.target===panel)command(panel.querySelector('.title button').dataset.do)}
 setInterval(()=>{if(!battle&&p.crate<=Date.now()&&game.querySelector('.chest:not(.free)'))home()},1000)
-home()
+preferences();home();intro()
 if(!window.Capacitor&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker?.register('./sw.js').catch(()=>{})
 
-function start(){
- const max=[hq(p.lv[0]),300+selected*90]
- battle={max,hp:[...max],pick:0,energy:8,army:[],elapsed:0,next:1,wave:0,paused:false,last:performance.now(),used:0}
+function start(online=false){
+ const max=online?[450,450]:[hq(p.lv[0]),300+selected*90]
+ battle={online,max,hp:[...max],pick:0,energy:8,army:[],elapsed:0,next:1,wave:0,paused:false,last:performance.now(),used:0}
  game.innerHTML=`<div class="field"></div>
  <div class="battleHud"><div class="division">${art(8)}<div>${t('Votre QG')} <span id="blue"></span><div class="bar"><i></i></div></div></div>
  ${act('Ⅱ <span id="clock">1:30</span>','pause','pause')}
@@ -145,7 +151,7 @@ function start(){
  ${[0,1,2].map(j=>`<button data-do="lane ${j}" aria-label="${t('Route')} ${j+1}" class="road" style="top:${39+j*16.5}%"><span><kbd>${['↑','→','↓'][j]}</kbd>❯❯</span><em>❮❮</em></button>`).join('')}
  <div id="forces"></div><div class="cards"><div class="energy"><span>⚡</span><div id="energy"></div></div>
  ${units.map((u,j)=>act('<kbd>'+(j+1)+'</kbd>'+art(12+j)+'<span>'+u+'</span><b>⚡ '+costs[j]+'</b>','pick '+j,'card')).join('')}</div>`
- cards();draw();requestAnimationFrame(frame)
+ cards();draw();if(!online)requestAnimationFrame(frame)
 }
 function cards(){
  game.querySelectorAll('.card').forEach((el,j)=>{el.classList.toggle('picked',battle.pick===j);el.classList.toggle('low',battle.energy<costs[j])})
@@ -153,6 +159,7 @@ function cards(){
 function deploy(lane){
  const b=battle
  if(!b||b.paused)return
+ if(b.online)return onlineMove(lane)
  if(b.army.some(u=>!u.team&&u.lane===lane&&u.x<9))return say(t('Déploiement en cours'))
  if(b.energy<costs[b.pick])return say(t('Énergie insuffisante'))
  b.energy-=costs[b.pick];b.used++;spawn(0,lane,b.pick);cards()
@@ -167,16 +174,19 @@ function spawn(team,lane,type){
  document.querySelector('#forces').append(el)
  battle.army.push({team,lane,type,el,hp,max:hp,damage:stat(power[type],lv),x:team?95:5,cool:0})
 }
-function fire(u,target){
+function shot(u,target){
  const end=target?target.x:u.team?4:96
  const flash=document.createElement('i')
  flash.className='shot'
  flash.style.cssText='top:'+(37+16.5*u.lane)+'%;left:'+Math.min(end,u.x)+'%;width:'+Math.abs(u.x-end)+'%'
  game.append(flash);setTimeout(()=>flash.remove(),105)
  tone(u.type===1?145:245,.14,.035,32)
+}
+function fire(u,target){
+ shot(u,target)
  if(target){
   target.hp-=Math.round(u.damage*(target.type===(u.type+2)%3?1.5:1))
-  target.el.animate([{filter:'brightness(2)'},{filter:'none'}],{duration:195})
+  if(!p.reduce)target.el.animate([{filter:'brightness(2)'},{filter:'none'}],{duration:195})
  }else battle.hp[1-u.team]-=u.damage
  u.cool=[.72,1.35,.76][u.type]
 }
@@ -223,6 +233,7 @@ function draw(){
  const b=battle
  for(const u of b.army){
   u.el.style.left=u.x+'%'
+  if(p.health)u.el.dataset.hp=u.hp
   u.el.querySelector('.bar i').style.width=100*u.hp/u.max+'%'
  }
  for(const [j,id] of ['blue','red'].entries()){
@@ -237,7 +248,7 @@ function draw(){
 }
 function frame(now){
  const b=battle
- if(!b)return
+ if(!b||b.online)return
  if(!b.paused){
   let dt=Math.min(.25,(now-b.last)/1000)
   while(dt>0){update(Math.min(.04,dt));dt-=.04}
@@ -256,7 +267,7 @@ function frame(now){
  }
  b.last=now;requestAnimationFrame(frame)
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&battle&&!battle.paused)command('pause')})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&battle&&!battle.online&&!battle.paused)command('pause')})
 
 function campaign(){
  const points=[[29,80],[67,69],[21,52],[50,45],[44,17],[79,16]]

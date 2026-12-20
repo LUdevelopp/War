@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     page.goto(url)
     page.wait_for_selector('.gear')
     page.evaluate("""localStorage.setItem('front-dacier-v1',JSON.stringify({
-        name:'Alpha',cleared:2,lv:[3,2,2,1],gold:4550,sound:false
+        name:'Alpha',intro:false,cleared:2,lv:[3,2,2,1],gold:4550,sound:false
     }))""")
     page.reload()
     def click(action):

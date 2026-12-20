@@ -40,7 +40,7 @@ with sync_playwright() as pw:
         assert page.evaluate('p.name==="Alpha" && p.cleared===2 && p.lv[0]===3 && p.gold===4550')
         click('basehome')
         for action in ['profile','settings','missions','mail','crate','trophies','upgrade 2']:
-            click(action)
+            click('basehome');click(action)
             assert 'undefined' not in page.inner_text('dialog')
             if action=='settings':click('help')
             click('close')

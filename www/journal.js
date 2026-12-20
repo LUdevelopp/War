@@ -1,5 +1,7 @@
 // Newest release first. Its version is also the one shown in settings and at startup.
 const releases=[
+ {version:'3.7.0',icon:14,title:['Vibrations et ambiance','Vibrations and ambience','Vibraciones y ambiente'],
+  note:['Le jeu vibre sous tes doigts : boutons, départ au combat, impacts et victoire. Sons d’ambiance au menu (vent, oiseaux, radio) et en bataille (rumeur lointaine, tirs au loin), et notifications quand ta récompense quotidienne ou ta caisse est prête — tout se règle dans les Réglages.','The game vibrates under your fingers: buttons, battle start, impacts and victory. Ambient sounds in the menu (wind, birds, radio) and in battle (distant rumble and fire), plus notifications when your daily reward or crate is ready — all adjustable in Settings.','El juego vibra bajo tus dedos: botones, inicio del combate, impactos y victoria. Sonidos de ambiente en el menú (viento, pájaros, radio) y en batalla (rumor y disparos lejanos), y notificaciones cuando tu recompensa diaria o caja esté lista, todo ajustable en Ajustes.']},
  {version:'3.6.0',icon:8,title:['Base vivante','Living base','Base viva'],
   note:['Le menu prend vie : la tourelle du char pivote, les soldats patrouillent et le drapeau ondule sur la base.','The menu comes alive: the tank turret scans, soldiers patrol and the flag waves over the base.','El menú cobra vida: la torreta del tanque gira, los soldados patrullan y la bandera ondea sobre la base.']},
  {version:'3.5.0',icon:14,title:['Ciel de feu','Skyfire','Cielo de fuego'],

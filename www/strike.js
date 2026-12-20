@@ -150,7 +150,7 @@ function resolveStrike(b){
  }
  const src=game.querySelectorAll('.blueTeam')[b.turn%3]
  tracers(src,game.querySelector('.locked'),damage?'−'+damage:shieldText(),!damage)
- tone(160,.35,.08,35)
+ tone(160,.35,.08,35);buzz(damage?45:20)
  strikeLog((damage?'−'+fmt(damage)+' '+t('PV')+(b.target===b.turn%3?' · +25 %':''):shieldText())+(extra?'　+'+(b.loot-b.beforeLoot)+' '+cardNames()[3]:''))
  b.phase='impact';b.delay=.44
  if(bonus&&b.red>0){
@@ -227,7 +227,7 @@ function finishRaid(b){
 }
 function retaliation(b,damage,i){
  tracers(game.querySelectorAll('.hostile')[i],game.querySelectorAll('.blueTeam')[1],damage?'−'+damage:shieldText(),!damage)
- tone(200,.26,.04,70)
+ tone(200,.26,.04,70);buzz(35)
 }
 function strikeFrame(b,now){
  if(battle!==b)return

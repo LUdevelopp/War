@@ -97,7 +97,7 @@ function endSiege(b,won){
  if(won)p.titans++
  recordMission(b,won)
  battle=null;save();home()
- tone(won?450:260,.6,.1,won?1050:65)
+ tone(won?450:260,.6,.1,won?1050:65);buzz(won?[60,50,60,50,140]:[180,60,180])
  show(won?tr('Valmont sauvée !','Valmont saved!','¡Valmont a salvo!'):t('Défaite'),
  row(won?7:13,heroes[p.hero]+' · '+(won?3:b.wave-1)+' / 3',won?tr('Les trois vagues ont été repoussées.','All three waves repelled.','Tres oleadas repelidas.'):tr('Vise le +25 % et utilise ton héros.','Aim for +25% and use your hero.','Apunta al +25 % y usa tu héroe.'))+
  (won?'<p class="balance">+'+reward+art(1)+'　+'+(reward+b.loot)+art(2)+'</p>':'<br>')+

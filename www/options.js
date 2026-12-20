@@ -4,6 +4,8 @@ function options(){
  show(t('Réglages'),languageMenu()+
  act(art(5)+'<span>'+newsTitle()+'</span><em>v'+gameVersion+'</em>　›','news','newsLink')+'<div class="options">'+
  toggle('sound','Effets sonores')+slider('volume','Volume')+slider('music','Musique')+
+ toggle('ambience','Sons d’ambiance')+toggle('vibrate','Vibrations')+
+ `<button class="toggle" role="switch" aria-checked="${p.notify&&window.Notification&&Notification.permission==='granted'}" data-do="notify">${t('Notifications')}<i></i></button>`+
  toggle('intro','Cinématique au démarrage')+toggle('reduce','Réduire les animations')+
  toggle('contrast','Contraste élevé')+toggle('health','Points de vie des unités')+
  '</div><div class="extras">'+act('▶ Valmont','movieSettings')+act(t('Revoir l’intro'),'replay')+act(t('Règles'),'help')+'</div>'+

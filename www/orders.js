@@ -16,7 +16,8 @@ function recordMission(b,won){
   p.merit++;p.orders.wins++
   if(b.city)p.orders.city++
   p.valor+=b.city?25:10
- }
+  passPoints(b.city?25:10)
+ }else passPoints(3)
 }
 const passSteps=[[20,1,250],[50,2,300],[90,3,4],[140,1,450],[210,2,550],[300,3,12]]
 const honors=()=>[
@@ -27,16 +28,17 @@ const honors=()=>[
  [tr('Vétéran','Veteran','Veterano'),t('Victoires'),p.wins+p.cityWins,25],
  [tr('Architecte','Architect','Arquitecto'),t('améliorations'),upgrades(),12]
 ]
-const orderTabs=()=>[tr('Du jour','Daily','Diarias'),t('Campagne'),tr('Pass gratuit','Free pass','Pase gratis'),tr('Médailles','Medals','Medallas')]
+const orderTabs=()=>[tr('Du jour','Daily','Diarias'),t('Campagne'),tr('Passe de combat','Combat pass','Pase de combate'),tr('Médailles','Medals','Medallas')]
 function objectives(tab){
  if(tab===0)return dayOrders()
  if(tab===1)return missions().map(([name,n,total],i)=>[name,n,total,[6,9,12,15,10][i],3,[1,2,3,5,10][i]])
  return passSteps.map(([goal,currency,value],i)=>[tr('Palier','Tier','Nivel')+' 0'+(i+1),p.valor,goal,currency,currency,value])
 }
 const collected=tab=>[p.orders.claimed,p.claimed,p.pass][tab]
-const pendingOrders=()=>[0,1,2].reduce((n,tab)=>n+objectives(tab).filter(([,v,g],i)=>v>=g&&!collected(tab).includes(i)).length,0)
+const pendingOrders=()=>[0,1].reduce((n,tab)=>n+objectives(tab).filter(([,v,g],i)=>v>=g&&!collected(tab).includes(i)).length,0)
 const ribbons=(n,symbol='★')=>'<i class="ribbon r'+n+'"><b>'+symbol+'</b></i>'
 function orders(tab=0){
+ if(tab===2)return passView()
  const names=orderTabs()
  const left=remaining((localDay()+1)*86400000)
  const header=[tr('Nouveaux ordres dans ','New orders in ','Nuevas órdenes en ')+left,tr('Objectifs permanents','Permanent objectives','Objetivos permanentes'),tr('Bravoure','Valor','Valor')+' · '+p.valor+' / 300',honors().filter(([, ,n,k])=>n>=k).length+' / 6 '+names[3]][tab]

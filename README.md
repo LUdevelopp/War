@@ -2,7 +2,11 @@
 
 **[Jouer à Shadow War](https://ludevelopp.github.io/War/)**
 
-## Shadow War 3.8.0 · Chargement vivant
+## Shadow War 3.9.0 · Passe de combat
+
+Le Passe du Commandant : saisons de 28 jours, piste gratuite et piste Premium dorée de 10 paliers chacune (or, billets, gemmes). Les points se gagnent en bataille (victoire campagne +10, Valmont +25, défaite +3) et le Premium se débloque pour 30 gemmes gagnées en jeu, sans argent réel, avec réclamation rétroactive des paliers déjà atteints.
+
+### Chargement vivant (3.8.0)
 
 L'écran de chargement est un film en boucle généré depuis l'illustration de l'aube (portrait et paysage) : soldats du premier plan animés, tirs de char et explosions au loin, sans aucun personnage dessiné par-dessus. « Réduire les animations » garde l'image fixe.
 

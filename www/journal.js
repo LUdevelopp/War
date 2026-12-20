@@ -1,5 +1,7 @@
 // Newest release first. Its version is also the one shown in settings and at startup.
 const releases=[
+ {version:'3.9.0',icon:14,title:['Passe de combat','Combat pass','Pase de combate'],
+  note:['Le Passe du Commandant arrive : saisons de 28 jours, piste gratuite et piste Premium dorée, 10 paliers de récompenses. Gagne des points en bataille et débloque le Premium avec les gemmes du jeu.','The Commander Pass is here: 28-day seasons, a free track and a golden Premium track, 10 reward tiers. Earn points in battle and unlock Premium with in-game gems.','Llega el Pase del Comandante: temporadas de 28 días, pista gratuita y pista Premium dorada, 10 niveles de recompensas. Gana puntos en batalla y desbloquea el Premium con gemas del juego.']},
  {version:'3.8.0',icon:15,title:['Chargement vivant','Living loading screen','Carga viva'],
   note:['L’écran de chargement prend vie en vrai film : les soldats bougent, le char tire et les obus explosent au loin. Les petits personnages dessinés qui couraient derrière ont disparu.','The loading screen comes alive as a real film: soldiers move, the tank fires and shells explode in the distance. The little drawn running figures are gone.','La pantalla de carga cobra vida como una película: los soldados se mueven, el tanque dispara y los obuses explotan a lo lejos. Los pequeños personajes dibujados han desaparecido.']},
  {version:'3.7.0',icon:14,title:['Vibrations et ambiance','Vibrations and ambience','Vibraciones y ambiente'],

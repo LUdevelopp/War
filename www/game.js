@@ -1,6 +1,6 @@
 const game=document.querySelector('#game'), panel=document.querySelector('#panel'), toast=document.querySelector('#toast')
 const key='front-dacier-v1'
-const initial={baseIndex:0,merit:0,dailyAt:0,lang:'fr',name:'',gold:650,cash:500,gem:5,hero:0,fort:1,armor:0,cityWins:0,titans:0,heroesWon:0,valor:0,pass:[],prologue:false,lv:[1,1,1,1],wins:0,cleared:0,deploy:0,claimed:[],mail:true,crate:0,sound:true,volume:65,music:0,vibrate:true,ambience:true,notify:false,intro:true,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false,health:false}
+const initial={baseIndex:0,merit:0,dailyAt:0,lang:'fr',name:'',gold:650,cash:500,gem:5,hero:0,fort:1,armor:0,cityWins:0,titans:0,heroesWon:0,valor:0,pass:[],seasonPass:null,prologue:false,lv:[1,1,1,1],wins:0,cleared:0,deploy:0,claimed:[],mail:true,crate:0,sound:true,volume:65,music:0,vibrate:true,ambience:true,notify:false,intro:true,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false,health:false}
 let p={...initial},battle=null,ctx,timer,selected=0,baseVideo
 try{
  const saved=JSON.parse(localStorage.getItem(key))
@@ -48,6 +48,7 @@ function home(){
  <div class="wallet">${money(1,p.gold,1)}${money(2,p.cash,2)}${money(3,p.gem,3)}<button aria-label="${t('Réglages')}" class="gear" data-do="settings">${gear}</button></div></header>
  <aside class="side">${tile(4,t('Missions'),'missions',count)}${tile(5,t('Courrier'),'mail',p.mail?1:0)}</aside>
  <aside class="side right">${tile(6,ready?t('Gratuit'):t('Caisse'),'crate','','chest '+(ready?'free':''))}${tile(7,t('Trophées'),'trophies')}</aside>
+ ${act('<img src="art/pass.webp" alt=""><span>'+tr('Passe','Pass','Pase')+'</span>'+badge(passClaimable()),'pass','passBtn')}
  <div class="fronts">${act('<i></i>Valmont','city','worldBtn cityBtn')}${act('<i></i>'+t('Multijoueur'),'world','worldBtn')}</div>
  <nav class="dock">${[t('Base'),t('Armée'),t('Carte'),t('Boutique')].map((t,i)=>act(art(i+8)+'<span>'+t+'</span>'+(i===3&&p.dailyAt<=Date.now()?'<b class="dailyDot"></b>':''),['base','army','map','shop'][i],i?'':'active')).join('')}${act(art(15)+'<span>'+t('COMBATTRE')+'</span>','brief '+Math.min(5,p.cleared),'fight')}</nav>`
  game.querySelector('.scene').dataset.camp=p.baseIndex
@@ -144,6 +145,10 @@ function command(id){
  case 'take':if(p.crate>Date.now())return;p.crate=Date.now()+28800000;p.gold+=150;p.cash+=150;say(t('+150 or　+150 billets'));break
  case 'missions':orders(i||0);return
  case 'collect':collectOrder(i);return
+ case 'pass':passView();return
+ case 'passFree':passClaim(0,i);return
+ case 'passPremium':passClaim(1,i);return
+ case 'passBuy':passBuy();return
  case 'city':defenseMenu();return
  case 'hero':p.hero=i;save();defenseMenu(true);return
  case 'fort':p.fort=i;save();defenseMenu(true);return

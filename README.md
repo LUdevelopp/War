@@ -4,9 +4,9 @@
 
 ## Front d’Acier 1.1
 
-**[Télécharger les versions PC](https://github.com/LUdevelopp/War/releases/tag/v1.1.0)**
+**[Télécharger le jeu PC hors ligne pour navigateur](https://ludevelopp.github.io/War/Front-Acier-PC.zip)**
 
-Sous Windows 10 ou 11 x64, extrayez le ZIP complet puis lancez `Front-Acier.exe` dans le dossier. Conservez les fichiers à côté de l’exécutable. Cette version portable fonctionne hors ligne. Elle est non signée.
+Extrayez le ZIP et ouvrez `Front-Acier.html` dans votre navigateur. Cette version fonctionne hors ligne sous Windows, Linux et macOS. Pour assembler l’application Windows x64, consultez la section Assemblage Windows.
 
 La roue dentée donne accès au choix de la langue (Français, English, Español). La langue et la progression sont enregistrées localement. Le navigateur et l’application Windows ont des sauvegardes séparées.
 
@@ -31,7 +31,7 @@ Campagne solo. Déployez vos unités sur trois routes et détruisez le QG rouge.
 
 ### Assemblage Windows
 
-Téléchargez [Electron 45.8.2 pour Windows x64](https://github.com/electron/electron/releases/download/v45.8.2/electron-v45.8.2-win32-x64.zip) hors du dépôt. Exécutez `python3 desktop/package.py /chemin/electron-v45.8.2-win32-x64.zip` à la racine. Le script contrôle le SHA-256 du moteur et produit Front-Acier-Windows-x64.zip.
+Téléchargez [Electron 45.8.2 pour Windows x64](https://github.com/electron/electron/releases/download/v45.8.2/electron-v45.8.2-win32-x64.zip) hors du dépôt. Exécutez `python3 desktop/package.py /chemin/electron-v45.8.2-win32-x64.zip` à la racine. Le script contrôle le SHA-256 du moteur et produit Front-Acier-Windows-x64.zip. Extrayez tout le dossier puis ouvrez Front-Acier.exe. Cette version est non signée.
 
 ### Projets natifs
 

@@ -15,3 +15,6 @@ html=html.replace('<link rel="stylesheet" href="style.css">','<style>'+css+'</st
 html=html.replace('<script src="game.js"></script>','<script>'+js+'</script>')
 html+='\n<!--'+(root/'art/LICENSE.txt').read_text()+'-->\n'
 Path('Front-Acier.html').write_text(html)
+from zipfile import ZipFile, ZIP_DEFLATED
+with ZipFile('Front-Acier-PC.zip', 'w', compression=ZIP_DEFLATED) as archive:
+ archive.write('Front-Acier.html')

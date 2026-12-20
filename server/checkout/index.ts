@@ -44,7 +44,7 @@ Deno.serve(async req=>{
    mode:'payment',payment_method_types:['card'],client_reference_id:device,
    metadata:{game:'front-acier',gems:String(gems)},
    line_items:[{quantity:1,price_data:{currency:'eur',unit_amount:cents,
-    product_data:{name:'Front d’Acier · '+gems+' gemmes'}}}],
+    product_data:{name:'Shadow War · '+gems+' gemmes'}}}],
    success_url:game+'#store-paid',cancel_url:game+'#store-cancel'
   })
   return reply({url:session.url,live})

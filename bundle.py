@@ -34,6 +34,6 @@ def inline(m):
  return '<script>'+script+'</script>'
 html=re.sub(r'<script src="([a-z]+\.js)"></script>',inline,html)
 html+='\n<!--'+(root/'art/LICENSE.txt').read_text()+'-->\n'
-Path('Front-Acier.html').write_text(html)
+Path('Shadow-War.html').write_text(html)
 with ZipFile('Front-Acier-PC.zip', 'w', compression=ZIP_DEFLATED) as archive:
- archive.write('Front-Acier.html')
+ archive.write('Shadow-War.html')

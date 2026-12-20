@@ -1,5 +1,7 @@
 // Newest release first. Its version is also the one shown in settings and at startup.
 const releases=[
+ {version:'3.2.0',icon:15,title:['Shadow War','Shadow War','Shadow War'],
+  note:['Retour à la base fixe et nouvelle campagne en escouade.','A static base and new squad battles.','Base estática y nuevos combates de escuadras.']},
  {version:'3.1.0',icon:8,
   title:['Camp en action','Base in motion','Base en acción'],
   note:['Les patrouilles reprennent. Gagne des étoiles au combat pour ouvrir les bases Sierra et Boréal.','Patrols are back. Earn stars in combat to unlock Sierra and Boréal.','Vuelven las patrullas. Gana estrellas en combate para abrir Sierra y Boréal.']},
@@ -41,6 +43,7 @@ function journalOnLaunch(){
 function journal(history=false,fromSettings=false){
  const latest=releases[0]
  const highlights=[
+  [15,['Former mon escouade','Build my squad','Formar mi escuadra'],['Choisis cinq unités et dirige leurs tirs pendant le combat.','Choose five units and direct their fire.','Elige cinco unidades y dirige el fuego.'],'brief '+Math.min(5,p.cleared)],
   [8,['Agrandir la base','Expand the base','Amplía la base'],['Monte les quatre bâtiments au niveau 6. Les bonus te suivent dans le prochain camp.','Reach level 6 in all four buildings and keep your bonuses in the next camp.','Sube los cuatro edificios al nivel 6 y conserva las mejoras en la próxima base.'],'base'],
   [13,['Défendre Valmont','Defend Valmont','Defiende Valmont'],['Trois héros, une tourelle et 75 s pour arrêter Titan.','Three heroes, one turret and 75s to stop Titan.','Tres héroes, una torreta y 75 s para detener a Titán.'],'city'],
   [10,['Campagne · +1 ★','Campaign · +1 ★','Campaña · +1 ★'],['Chaque victoire solo donne une étoile à dépenser dans la base.','Earn one upgrade star per solo victory.','Gana una estrella de mejora por victoria individual.'],'map'],

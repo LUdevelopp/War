@@ -1,6 +1,9 @@
 const {app, BrowserWindow, Menu} = require('electron')
 const path = require('node:path')
 
+// Reuse existing local saves on upgrades from 3.1.
+const legacy = path.join(app.getPath('appData'), 'Front d’Acier')
+if (require('node:fs').existsSync(legacy)) app.setPath('userData', legacy)
 let win
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null)

@@ -1,10 +1,10 @@
 # War
 
-**[Jouer à Front d’Acier](https://ludevelopp.github.io/War/)**
+**[Jouer à Shadow War](https://ludevelopp.github.io/War/)**
 
-## Front d’Acier 3.1.0 · Camp en action
+## Shadow War 3.2.0 · Escouades
 
-Au premier démarrage de cette version, la vidéo du convoi à Valmont dure 8,5 secondes. Touchez le haut-parleur pour le son. Réduire les animations désactive le démarrage automatique et immobilise le camp.
+Au premier démarrage de cette version, la vidéo du convoi à Valmont dure 8,5 secondes. Touchez le haut-parleur pour le son. Réduire les animations désactive le démarrage automatique.
 
 Les victoires solo à partir de cette version rapportent chacune une étoile. Utilisez les étoiles ou les ressources habituelles pour améliorer les bâtiments. Après vingt améliorations, ouvrez Base puis choisissez le prochain camp. Alpina, Sierra et Boréal utilisent le même plan de camp avec des ambiances différentes. Chaque transfert conserve les gains de puissance et ouvre six niveaux locaux pour chaque bâtiment. Les duels restent à niveau égal.
 
@@ -62,7 +62,7 @@ Dans les réglages, ajustez la musique et les sons, désactivez ou rejouez l’i
 
 **[Télécharger le jeu PC hors ligne pour navigateur](https://ludevelopp.github.io/War/Front-Acier-PC.zip)**
 
-Extrayez le ZIP et ouvrez `Front-Acier.html` dans votre navigateur. Le solo fonctionne hors ligne sous Windows, Linux et macOS. Pour assembler l’application Windows x64, consultez la section Assemblage Windows.
+Extrayez le ZIP et ouvrez `Shadow-War.html` dans votre navigateur. Le solo fonctionne hors ligne sous Windows, Linux et macOS. Pour assembler l’application Windows x64, consultez la section Assemblage Windows.
 
 La roue dentée donne accès au choix de la langue (Français, English, Español). La langue et la progression sont enregistrées localement. Le navigateur et l’application Windows ont des sauvegardes séparées.
 
@@ -76,18 +76,18 @@ La roue dentée donne accès au choix de la langue (Français, English, Español
 
 ### Règles
 
-Campagne solo. Déployez vos unités sur trois routes et détruisez le QG rouge. À 90 secondes, le pourcentage de vie restant départage les camps. Une égalité revient au défenseur. L’infanterie inflige 50 % de dégâts supplémentaires aux hélicoptères, les hélicoptères aux chars et les chars à l’infanterie.
+Campagne solo. Composez une formation de cinq unités. Les troupes se déplacent et tirent automatiquement. Touchez une cible pour la désigner, ou choisissez un renfort puis une zone d’arrivée. La jauge compare les points de vie restants. À 60 secondes, le camp avec le plus de points de vie gagne. Une égalité favorise le défenseur.
 
 ### Lancement
 
-- Sur ordinateur, exécutez `python3 bundle.py` puis ouvrez Front-Acier.html dans un navigateur moderne.
+- Sur ordinateur, exécutez `python3 bundle.py` puis ouvrez Shadow-War.html dans un navigateur moderne.
 - Sur le Web, servez le contenu de www à la racine d’un site HTTPS. Pour un essai local, utilisez `python3 -m http.server 3000 --directory www` et ouvrez http://localhost:3000.
 - Depuis le site HTTPS, utilisez Partager puis Sur l’écran d’accueil sur iPhone, ou Installer l’application dans Chrome sur Android. Une première visite en ligne permet la mise en cache. À chaque ouverture, retour au premier plan ou reconnexion, le jeu vérifie la version disponible. Une mise à jour prête s’applique à la base une fois les menus fermés. Une partie en cours se poursuit. Les fichiers autonomes et les applications natives sont distribués séparément.
 - La progression solo est locale à chaque navigateur et installation. Effacer les données du site ou désinstaller l’application peut supprimer la partie. Les batailles interrompues ne sont pas sauvegardées.
 
 ### Assemblage Windows
 
-Téléchargez [Electron 45.8.2 pour Windows x64](https://github.com/electron/electron/releases/download/v45.8.2/electron-v45.8.2-win32-x64.zip) hors du dépôt. Exécutez `python3 desktop/package.py /chemin/electron-v45.8.2-win32-x64.zip` à la racine. Le script contrôle le SHA-256 du moteur et produit Front-Acier-Windows-x64.zip. Extrayez tout le dossier puis ouvrez Front-Acier.exe. Cette version est non signée.
+Téléchargez [Electron 45.8.2 pour Windows x64](https://github.com/electron/electron/releases/download/v45.8.2/electron-v45.8.2-win32-x64.zip) hors du dépôt. Exécutez `python3 desktop/package.py /chemin/electron-v45.8.2-win32-x64.zip` à la racine. Le script contrôle le SHA-256 du moteur et produit Shadow-War-Windows-x64.zip. Extrayez tout le dossier puis ouvrez Shadow-War.exe. Cette version est non signée.
 
 ### Projets natifs
 

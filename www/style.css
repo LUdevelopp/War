@@ -41,8 +41,7 @@ header{position:absolute;top:var(--top);left:var(--edge);right:var(--edge);justi
 .tile span{margin-top:-.23rem}
 .badge{width:1.92rem;height:1.92rem;right:.03rem;top:-.3rem;background:linear-gradient(#ff6443,#e91b0c);border-radius:50%;border-color:#65150b;box-shadow:inset 0 .13rem #ffb389,0 .14rem .1rem #1116;font-size:1.22rem;text-shadow:0 .1rem #760601}
 .free{color:#a7ff57}
-.free .art{--s:6.2rem;animation:float 3s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-.35rem)}}
+.free .art{--s:6.2rem}
 .dock{position:absolute;bottom:0;left:0;right:0;height:calc(7.7rem + var(--safe));padding:0 calc(var(--edge) + 25rem) var(--safe) var(--edge);background:linear-gradient(#324b69,#1d324b 52%,#102139 53%,#182c49);border-top:.23rem solid #7998b7;box-shadow:0 -.22rem #102036,0 -.6rem 1rem #03112465,inset 0 .19rem #425f7b}
 .dock>button{flex:1;height:100%;position:relative;font-size:1.6rem;display:flex;align-items:center;flex-direction:column;justify-content:flex-end;padding-bottom:.6rem;--s:5.95rem}
 .dock>button:not(.fight):after{content:'';height:72%;width:.16rem;position:absolute;right:0;bottom:14%;background:#08162985;box-shadow:.12rem 0 #91c4f233;transform:skew(-9deg)}
@@ -544,14 +543,11 @@ dialog.siegeMenu,dialog.ordersPanel,dialog.rankings{width:min(94vw,39em);font-si
  .place,.task{font-size:.96em;gap:.42em;--s:2.2em}
  .orderHead{margin-inline:-.5em}
 }
-.life{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .scene[data-camp="1"]{background-image:linear-gradient(#ff701445,#ff962124 65%,#44121b82),url(art/base.webp);background-blend-mode:hard-light}
 .scene[data-camp="2"]{background-image:linear-gradient(#031451ab,#3570a651 65%,#01172f95),url(art/base.webp)}
-.scene .marker:nth-child(2){top:38%}
 @media(max-aspect-ratio:4/5){
  .scene[data-camp="1"]{background-image:linear-gradient(#ff701445,#ff962124 65%,#44121b82),url(art/portrait.webp)}
  .scene[data-camp="2"]{background-image:linear-gradient(#031451ab,#3570a651 65%,#01172f95),url(art/portrait.webp)}
- .scene .marker:nth-child(2){top:39.5%}
 }
 .baseProgress{display:flex;align-items:center;text-align:left;justify-content:space-between;gap:.45em;background:#0b213a;border:1px solid #416282;border-radius:.72em;padding:.6em;margin-bottom:.6em}
 .baseProgress span{text-align:right;color:#ffd069}
@@ -566,4 +562,54 @@ dialog.siegeMenu,dialog.ordersPanel,dialog.rankings{width:min(94vw,39em);font-si
  .film video{object-fit:cover;height:61%;position:absolute;top:14%;left:0}
  .film .subtitles{bottom:6%;font-size:clamp(14px,2.1dvh,20px)}
  .film .subtitles strong{font-size:clamp(25px,8.5vw,46px)}
+}
+
+/* Shadow War — campaign */
+dialog.briefing{width:min(95vw,39em);font-size:clamp(14px,1.32vw,20px)}
+.myFive,.rivalFive,.warHud>div,.supply,.drops{display:flex;align-items:center;justify-content:space-between}
+.myFive button,.rivalFive button{position:relative;width:19%;background:linear-gradient(#2269ac,#122c4d);border:1px solid #65cffa;border-radius:.65em;padding:.35em 0;--s:min(12vw,9dvh);font-size:.92em}
+.rivalFive button:disabled{background:linear-gradient(#993934,#452437);border-color:#e35b4a;filter:none}
+.rivalFive small{color:#ffdeda}
+.myFive b{position:absolute;top:0;right:.12em;color:#ffda4a}
+.versus,.powerBar em{color:#ffda51;font-size:1.55em;transform:skew(-8deg)}
+.briefing p{font:500 .92em/1.4 system-ui;text-shadow:none}
+.defense .art{--s:1.65em}
+.skirmish{background:linear-gradient(#05173199,transparent 30%,transparent 70%,#071228bd),url(art/front.webp) center/cover}
+.warHud,.reserves{position:absolute;left:50%;transform:translateX(-50%);width:min(94%,800px);font-size:clamp(14px,2.4dvh,23px)}
+.warHud{top:var(--top)}
+.warHud>div>span{width:37%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.warHud>div>span:last-child{text-align:right}
+.warHud .pause{font-size:1em;padding:.35em .72em}
+.powerBar{margin-top:.34em;position:relative;background:linear-gradient(#ff7160,#ab191b);border:2px solid #061733;border-radius:.55em;padding:.18em .75em;box-shadow:0 3px #081730}
+.powerBar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#48ccff,#0768c9);transition:width .22s}
+.powerBar strong{position:relative;font-weight:400}
+.powerBar em{position:absolute;left:50%;transform:translateX(-50%)}
+.arena{position:absolute;inset:24% 4% 29%;max-width:950px;margin:auto}
+.arena svg{width:100%;height:100%;overflow:visible;pointer-events:none;position:absolute;z-index:2;stroke-width:.7;filter:drop-shadow(0 1px 3px #ffa028)}
+.fighter{position:absolute;transform:translate(-50%,-50%);text-align:center;--s:min(13vw,9dvh);font-size:clamp(10px,1.6dvh,15px);width:min(18vw,120px)}
+.fighter>span{display:block;background:#08599b;border-radius:.36em;padding:.15em;white-space:nowrap}
+.foe>span{background:#a82c21}
+.foe .art{transform:scaleX(-1);filter:sepia(.7) saturate(4) hue-rotate(313deg)}
+.fighter>i:not(.art){display:block;background:#041424;height:5px;border:1px solid #05172a}
+.fighter u{display:block;height:100%;background:#56eaff}
+.foe u{background:#ff7164}
+.marked{outline:2px solid #ffdc49;border-radius:.35em;z-index:3}
+.marked:before{content:'▼';position:absolute;bottom:100%;left:40%;color:#ffdc49;font-size:1.6em}
+.reserves{bottom:max(1.5%,var(--safe))}
+.drop{width:30%;border:1px solid #9deafa;background:#0b396999;border-radius:.55em;font-size:1.45em;height:clamp(32px,5.6dvh,52px)}
+.supply{background:#081b33e8;padding:.35em;border-radius:.7em;margin-top:.35em}
+.supply span{width:23%;text-align:center;color:#ffda58}
+.reserve{width:24%;--s:min(9vw,6dvh);border:2px solid transparent;border-radius:.46em;font-size:.88em;padding:.22em 0}
+.reserve .art{display:block;margin:auto}
+.reserve[aria-pressed=true]{border-color:#ffdc55;background:#19578c}
+@media(max-width:500px){
+ .fighter span{font-size:0}.fighter b{font-size:12px}
+ .myFive small,.rivalFive small{font-size:.75em}
+ .arena{inset:19% 2% 26%}
+}
+@media(max-height:500px){
+ .arena{inset:28% 6% 33%}
+ .reserve .art{display:inline-block}
+ .fighter span{font-size:0}.fighter b{font-size:10px}
+ .fighter{--s:7dvh;width:8vw}
 }

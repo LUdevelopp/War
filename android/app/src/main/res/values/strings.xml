@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Front d’Acier</string>
-    <string name="title_activity_main">Front d’Acier</string>
+    <string name="app_name">Shadow War</string>
+    <string name="title_activity_main">Shadow War</string>
     <string name="package_name">com.frontdacier.game</string>
     <string name="custom_url_scheme">com.frontdacier.game</string>
 </resources>

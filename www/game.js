@@ -50,7 +50,7 @@ function home(){
  <aside class="side right">${tile(6,ready?t('Gratuit'):t('Caisse'),'crate','','chest '+(ready?'free':''))}${tile(7,t('Trophées'),'trophies')}</aside>
  <div class="fronts">${act('<i></i>Valmont','city','worldBtn cityBtn')}${act('<i></i>'+t('Multijoueur'),'world','worldBtn')}</div>
  <nav class="dock">${[t('Base'),t('Armée'),t('Carte'),t('Boutique')].map((t,i)=>act(art(i+8)+'<span>'+t+'</span>'+(i===3&&p.dailyAt<=Date.now()?'<b class="dailyDot"></b>':''),['base','army','map','shop'][i],i?'':'active')).join('')}${act(art(15)+'<span>'+t('COMBATTRE')+'</span>','brief '+Math.min(5,p.cleared),'fight')}</nav>`
- animateBase()
+ game.querySelector('.scene').dataset.camp=p.baseIndex
 }
 function escapeName(){return (p.name||t('Commandant')).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
 function show(title,html,close='close'){
@@ -105,7 +105,7 @@ function command(id){
   p[arg]=!p[arg];save();preferences();home();options();panel.querySelector('section').scrollTop=top;return
  }
  case 'replay':intro(true);return
- case 'help':show(t('Comment jouer'),'<p>'+t('Améliorez vos bâtiments avec l’or et les billets. Lancez une bataille depuis la carte.')+'</p><p>'+t('Choisissez une unité, puis touchez une des trois routes. L’énergie revient avec le temps. Les unités se battent sur leur route et attaquent le QG adverse au bout.')+'</p><p>'+t('Détruisez le QG rouge en 90 secondes. À la fin du temps, le meilleur pourcentage de vie gagne. Une égalité favorise le défenseur.')+'</p>'+act(t('Compris'),'close'));return
+ case 'help':show(t('Comment jouer'),'<p>'+formationHelp()+'</p><p>'+tr('À Valmont et en duel, choisis une unité puis une route.','In Valmont and duels, choose a unit and a lane.','En Valmont y en duelos, elige una unidad y una ruta.')+'</p>'+act(t('Compris'),'close'));return
  case 'army':upgradeView(1);return
  case 'upgrade':upgradeView(i);return
  case 'buy':
@@ -139,10 +139,12 @@ function command(id){
  case 'movieSettings':cinema('settings');return
  case 'trophies':show(t('Trophées'),row(7,(p.wins+p.cityWins)+' '+t('victoires'),p.cleared+' / 6 '+t('secteurs sous contrôle'))+row(12,p.deploy+' '+t('unités déployées'),upgrades()+' '+t('améliorations'))+'<div class="extras">'+act(orderTabs()[3],'missions 3')+act(t('Classement'),'refresh 0')+'</div>');return
  case 'map':campaign();return
- case 'brief':if(i>p.cleared)return;selected=i;show(sectors[i],row(10,t('Secteur')+' '+(i+1)+' / 6',t('Détruisez le QG rouge en 90 s.'))+'<p>'+t('Choisissez une unité puis touchez une route pour la déployer. Avantage de 50 % sur la cible indiquée.')+'</p><p>'+units.map((u,j)=>u+' → '+units[(j+2)%3]).join('<br>')+'</p><p class="balance">'+t('Victoire')+'　'+art(1)+' '+fmt(prize(i))+'　'+art(2)+' '+fmt(prize(i))+'</p>'+act(t('Au combat !'),'start'));return
- case 'start':panel.close();start(false);return
- case 'pick':battle.pick=i;cards();return
- case 'lane':deploy(i);return
+ case 'brief':if(i>p.cleared)return;selected=i;briefSquad();return
+ case 'cycle':squad[i]=(squad[i]+1)%3;p.squad=[...squad];save();briefSquad();return
+ case 'focus':if(battle?.formation)markTarget(i);return
+ case 'start':panel.close();formationBattle();return
+ case 'pick':battle.pick=i;if(battle.formation)reserveCards();else cards();return
+ case 'lane':if(battle.formation)reinforce(i);else deploy(i);return
  case 'pause':if(battle.online)return netAction('matchMenu');battle.paused=true;show(t('Pause'),'<p>'+(battle.city?cityName():sectors[selected])+'</p>'+act(t('Reprendre'),'resume')+act(t('Abandonner'),'quit','action dark'),'resume');return
  case 'resume':panel.close();battle.paused=false;battle.last=performance.now();return
  case 'quit':battle=null;break
@@ -158,6 +160,7 @@ document.addEventListener('click',e=>{
 panel.oncancel=e=>{e.preventDefault();command(panel.querySelector('.title button').dataset.do)}
 panel.onclick=e=>{if(e.target===panel)command(panel.querySelector('.title button').dataset.do)}
 setInterval(()=>{if(!battle&&p.crate<=Date.now()&&game.querySelector('.chest:not(.free)'))home()},1000)
+const squad=p.squad||[0,1,2,1,0]
 preferences();home();intro()
 
 function start(online=false,city=false){
@@ -216,15 +219,6 @@ function update(dt){
  b.elapsed+=dt
  b.energy=Math.min(10,b.energy+dt*.88)
  if(b.city)siegeTick(b)
- else if(b.elapsed>=b.next){
-  // Les secteurs avancés réagissent aux percées et opposent une unité adaptée.
-  const threat=b.army.filter(u=>!u.team).sort((a,b)=>b.x-a.x)[0]
-  const react=threat&&b.wave>0&&Math.random()<.25+.09*selected
-  const lane=react?threat.lane:b.wave===0?1:Math.floor(Math.random()*3)
-  const type=react&&selected>0?(threat.type+1)%3:b.wave===0?0:Math.floor(Math.random()*Math.min(3,2+selected))
-  spawn(1,lane,type)
-  b.next+=5.1-.37*selected;b.wave++
- }
  for(const u of b.army){
   if(u.hp<=0)continue
   if(b.city&&u.team){
@@ -284,19 +278,7 @@ function frame(now){
   while(dt>0){update(Math.min(.04,dt));dt-=.04}
   draw()
   if(b.city&&(b.hp[0]<=0||b.kills===assault.length||b.elapsed>=75))return endSiege(b,b.hp[0]>0&&b.kills===assault.length)
-  if(!b.city&&(Math.min(...b.hp)<=0||b.elapsed>=90)){
-   const won=b.hp[0]/b.max[0]>b.hp[1]/b.max[1]
-   const reward=prize(selected)
-   recordMission(b,won)
-   p.deploy+=b.used
-   if(won){p.wins++;p.cleared=Math.max(p.cleared,selected+1);p.cash+=reward;p.gold+=reward}
-   battle=null;save();home()
-   tone(won?450:260,.6,.1,won?1050:65)
-   show(won?(selected===5?t('Campagne remportée !'):t('Victoire !')):t('Défaite'),row(won?7:9,sectors[selected],won?t('Secteur libéré · +40 XP'):t('Renforcez votre armée et réessayez.'))+
-   (won?'<p class="balance">+'+fmt(reward)+' '+art(1)+'　+'+fmt(reward)+' '+art(2)+'</p>':'<p></p>')+
-   (won&&selected<5?act(t('Secteur suivant'),'brief '+(selected+1)):act(t('Rejouer'),'start'))+act(t('Base'),'close','action dark'))
-   return
-  }
+
  }
  b.last=now;requestAnimationFrame(frame)
 }
@@ -316,3 +298,15 @@ document.addEventListener('keydown',e=>{
  }
  if(action){e.preventDefault();tone();command(action)}
 })
+
+function settleCampaign(b,won){
+   const reward=prize(selected)
+   recordMission(b,won)
+   p.deploy+=b.used
+   if(won){p.wins++;p.cleared=Math.max(p.cleared,selected+1);p.cash+=reward;p.gold+=reward}
+   battle=null;save();home()
+   tone(won?450:260,.6,.1,won?1050:65)
+   show(won?(selected===5?t('Campagne remportée !'):t('Victoire !')):t('Défaite'),row(won?7:9,sectors[selected],won?t('Secteur libéré · +40 XP'):t('Renforcez votre armée et réessayez.'))+
+   (won?'<p class="balance">+'+fmt(reward)+' '+art(1)+'　+'+fmt(reward)+' '+art(2)+'</p>':'<p></p>')+
+   (won&&selected<5?act(t('Secteur suivant'),'brief '+(selected+1)):act(t('Rejouer'),'start'))+act(t('Base'),'close','action dark'))
+}

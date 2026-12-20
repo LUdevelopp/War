@@ -29,15 +29,15 @@ function trainingMenu(){
  trainingLevels().map((name,i)=>trainingUnlocked(i)?act(name+' · '+[2400,3600,4800][i]+' '+t('PV')+' · '+art(1)+'+'+Math.round([60,120,220][i]*coinMul()),'train '+i):act('🔒 '+name+' · '+tr('Caserne niveau ','Barracks level ','Cuartel nivel ')+(i===1?2:4),'upgrade 1','action dark')).join('')+
  act(t('Règles'),'guide','link'))
 }
-const mode0=b=>b.mode==='front'?(b.level<5?2000+b.level*500:4500+(b.level-5)*600):b.mode==='raid'?3200:2800
+const mode0=b=>b.mode==='front'?(b.level<5?2000+b.level*500:4500+(b.level-5)*600):b.mode==='raid'?3200:b.mode==='dept'||b.mode==='revenge'?3400:2800
 function startStrike(mode='training',data){
  const online=mode==='online',level=online?1:(data||0)
  const b=battle={strike:true,online,mode,level,phase:'ready',paused:false,auto:false,last:performance.now(),elapsed:0,turn:0,energy:energyMax(),mult:1,used:0,
-  blue:3600,red:online?3600:mode==='front'?(level<5?2000+level*500:4500+(level-5)*600):mode==='raid'?3200:mode==='defend'?2800:[2400,3600,4800][level],foeDmg:mode==='training'?[120,180,260][level]:mode==='front'?100+level*25:170,foeRate:mode==='training'?[4,3.5,3][level]:Math.max(2.6,4-level*.15),shields:startShields(),luck:0,dry:0,loot:0,delay:0,retaliate:4,target:1,
+  blue:3600,red:online?3600:mode==='front'?(level<5?2000+level*500:4500+(level-5)*600):mode==='raid'?3200:mode==='defend'?2800:mode==='dept'||mode==='revenge'?3400:[2400,3600,4800][level],foeDmg:mode==='training'?[120,180,260][level]:mode==='front'?100+level*25:170,foeRate:mode==='training'?[4,3.5,3][level]:Math.max(2.6,4-level*.15),shields:startShields(),luck:0,dry:0,loot:0,delay:0,retaliate:4,target:1,
   maxTime:mode==='training'||online?90:180,wave:1,waves:mode==='training'||online?1:3,foeTurn:0,enemyGuard:0,foeName:online?clean(data.opponent):'',countdown:data?.countdown||0}
  const team=(foe,i,name)=>`<button class="columnUnit ${foe?'hostile':'blueTeam'}" ${foe?'data-do="aim '+i+'"':'disabled'} style="--row:${i}">
  <span>${name}<small></small></span>${foe?aircraft(i):art([14,13,12][i])}<i class="dome">${shieldIcon}</i></button>`
- const heading=b.heading=online?b.foeName:mode==='front'?(level<5?'🛡️ ':'⚔️ ')+frontNames()[level%5]:mode==='raid'?'🏴‍☠️ '+tr('Raid','Raid','Incursión')+' · '+rivalNames[level%rivalNames.length]:mode==='defend'?'🚨 '+tr('Défense de la base','Base defense','Defensa de la base'):tr('Entraînement','Training','Entrenamiento')+' · '+trainingLevels()[level]
+ const heading=b.heading=online?b.foeName:mode==='front'?(level<5?'🛡️ ':'⚔️ ')+frontNames()[level%5]:mode==='raid'?'🏴‍☠️ '+tr('Raid','Raid','Incursión')+' · '+rivalNames[level%rivalNames.length]:mode==='defend'?'🚨 '+tr('Défense de la base','Base defense','Defensa de la base'):mode==='dept'?'⚔️ '+mapRegions()[p.map.region]+' · '+deptNames[level]:mode==='revenge'?'⚔️ '+tr('Revanche','Revenge','Revancha')+' · '+deptNames[level]:tr('Entraînement','Training','Entrenamiento')+' · '+trainingLevels()[level]
  game.innerHTML=`<div class="operation"><div class="snowfield">
  <div class="opsTop"><button class="pause" data-do="pause" aria-label="${online?t('Multijoueur'):t('Pause')}"></button><div>${heading}<small id="opTime"></small></div><div class="battery"></div></div>
  <div class="tug"><div><strong></strong><span></span><strong></strong></div><div><i></i></div></div>
@@ -278,7 +278,7 @@ function strikeFrame(b,now){
    if(!b.online&&(!b.red||!b.blue||b.elapsed>=b.maxTime)){
     const won=b.red===0&&b.blue>0
     if(won)p.cash+=b.loot
-    b.mode==='training'?settleTraining(b,won):settleRival(b,won)
+    b.mode==='training'?settleTraining(b,won):b.mode==='dept'||b.mode==='revenge'?settleDept(b,won):settleRival(b,won)
     return
    }
   }

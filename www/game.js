@@ -1,6 +1,6 @@
 const game=document.querySelector('#game'), panel=document.querySelector('#panel'), toast=document.querySelector('#toast')
 const key='front-dacier-v1'
-const initial={baseIndex:0,merit:0,dailyAt:0,lang:'fr',name:'',gold:150,cash:100,gem:5,hero:0,fort:1,armor:0,cityWins:0,titans:0,heroesWon:0,valor:0,pass:[],seasonPass:null,prologue:false,lv:[0,0,0,0],works:null,front:0,medals:0,raidAt:0,defendAt:0,flipDay:0,flips:3,flipped:[],chat:null,giftDay:0,domination:0,wins:0,onlineWins:0,onlineLosses:0,trainingWins:0,cleared:0,deploy:0,claimed:[],mail:true,crate:0,sound:true,volume:65,music:0,vibrate:true,ambience:true,notify:false,intro:true,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false,health:false}
+const initial={baseIndex:0,merit:0,dailyAt:0,lang:'fr',name:'',gold:150,cash:100,gem:5,hero:0,fort:1,armor:0,cityWins:0,titans:0,heroesWon:0,valor:0,pass:[],seasonPass:null,prologue:false,lv:[0,0,0,0],works:null,front:0,medals:0,raidAt:0,defendAt:0,flipDay:0,flips:3,flipped:[],chat:null,giftDay:0,domination:0,team:null,map:null,wins:0,onlineWins:0,onlineLosses:0,trainingWins:0,cleared:0,deploy:0,claimed:[],mail:true,crate:0,sound:true,volume:65,music:0,vibrate:true,ambience:true,notify:false,intro:true,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false,health:false}
 let p={...initial},battle=null,ctx,timer,selected=0,baseVideo
 try{
  const saved=JSON.parse(localStorage.getItem(key))
@@ -37,7 +37,7 @@ function tone(hz=420,d=.09,v=.045,end=hz*1.35){
  o.connect(g);g.connect(ctx.destination);o.start();o.stop(t+d)
 }
 const badge=n=>n?`<b class="badge">${n}</b>`:''
-function home(){
+function baseHome(){
  document.body.append(toast)
  let ready=p.crate<=Date.now(),count=pendingOrders()
  const tile=(i,t,id,b='',cls='')=>act(art(i)+'<span>'+t+'</span>'+badge(b),id,'tile '+cls)
@@ -54,6 +54,7 @@ function home(){
  game.querySelector('.scene').dataset.camp=p.baseIndex
  livingBase()
 }
+function home(){mapHome()}
 // The base menu background is a silent looping film of the same artwork:
 // turret scanning, soldiers on patrol, flag waving. One persistent element
 // is moved into each freshly rendered scene so the loop never restarts.
@@ -137,6 +138,15 @@ function command(id){
  if(p.works){say(tr('Travaux déjà en cours sur ','Works already running on ','Ya hay obras en ')+buildings[p.works.i]);return}p[currency]-=price(i);startWorks(i);return
  case 'speed':speedWorks();return
  case 'rivals':rivalsHub();return
+ case 'maphome':panel.close();home();return
+ case 'basehome':panel.close();baseHome();return
+ case 'region':regionView(i);return
+ case 'dept':deptBattle(i);return
+ case 'team':teamView();return
+ case 'jointeam':joinTeam(i);return
+ case 'createteam':createTeam();return
+ case 'revenge':revengeBattle();return
+ case 'news':command('journal');return
  case 'front':if(i!==(p.front||0)){say('🔒');return}panel.close();startStrike('front',i);return
  case 'raid':if((p.raidAt||0)>Date.now()){say('⏱ '+Math.ceil((p.raidAt-Date.now())/60000)+' min');return}panel.close();startStrike('raid',Math.floor(Math.random()*rivalNames.length));return
  case 'defend':panel.close();startStrike('defend',0);return

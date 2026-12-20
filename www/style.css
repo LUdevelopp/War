@@ -807,3 +807,24 @@ dialog.siegeMenu,dialog.ordersPanel,dialog.rankings{width:min(94vw,39em);font-si
 .reel.back:before,.reel.back:after{display:none}
 .reel .cardBack{font-size:min(3.4dvh,1.5rem)}
 .flipCard .cardBack{font-size:1.35rem}
+.mapScene{position:absolute;inset:0;background:linear-gradient(#0a1c38aa,transparent 30%,transparent 72%,#04101fcc),url(art/world.webp) center/cover}
+.mapTop{position:absolute;top:calc(var(--top) + 7.2rem);left:var(--edge);right:var(--edge);display:flex;gap:1.2rem;z-index:2}
+.mapCard{flex:1;display:grid;place-items:center;gap:.3rem;padding:1rem .5rem;border-radius:1.2rem;background:linear-gradient(#274b7ae8,#12263fe8);border:.18rem solid #7fb6e8;color:#fff;font-size:1.45rem;font-weight:800;box-shadow:0 .4rem .8rem #0008}
+.mapCard img{width:5.2rem;height:5.2rem}
+.mapCard .podium{font-size:3.6rem}
+.worldMap{position:absolute;inset:24% 2% 24%}
+.regionPin{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;gap:.1rem;padding:.8rem 1rem;border-radius:1.2rem;background:#12263fd9;border:.2rem solid #5a7aa8;color:#cfe4ff;font-size:1.35rem}
+.regionPin span{font-size:2.6rem;color:#8fa8c4}
+.regionPin.now{border-color:#ffd050;background:#2e2108e6;color:#fff;box-shadow:0 0 2.4rem #ffb62888}
+.regionPin.now span{color:#ffd050}
+.regionPin.done{border-color:#52bd12;color:#b7f59a}
+.regionPin b{color:#ffd050}
+.versus{position:absolute;left:var(--edge);right:var(--edge);bottom:calc(17.5rem + var(--safe));display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.6rem;border-radius:1.2rem;background:linear-gradient(90deg,#123a6be8,#3a1230e8);color:#fff;font-size:1.7rem;z-index:2}
+.versus div{display:grid;place-items:center;font-size:2.4rem}
+.versus div b{font-size:1.35rem}
+.versus strong{font-size:2.8rem;background:#0a1830;padding:.4rem 2rem;border-radius:.8rem}
+.deptGrid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+.dept{display:grid;place-items:center;gap:.4rem;padding:1.2rem;border-radius:1.2rem;background:#12263f;border:.22rem solid #5a7aa8;font-size:1.6rem}
+.dept span{font-size:3.4rem}
+.dept.mine{background:#1d4d2b}
+.dockIcon{font-size:2.6rem}

@@ -90,3 +90,91 @@ function crateOpen(){
  tone(300,.5,.09,900);setTimeout(()=>tone(620,.6,.09,1240),650)
  stage.querySelector('#crateCollect').onclick=()=>{stage.remove();buzz(40)}
 }
+// --- Carte du monde : régions, départements, équipes -----------------------
+const mapRegions=()=>[tr('Valmont','Valmont','Valmont'),tr('Alpina','Alpina','Alpina'),tr('Sierra','Sierra','Sierra'),tr('Boréal','Boreal','Boreal'),tr('Côte d’Azur','Azure Coast','Costa Azul'),tr('Désert d’Or','Golden Desert','Desierto de Oro')]
+const deptNames=['Nord','Est','Sud','Ouest']
+const teamList=()=>[{name:'AZUR',color:'#2f7fe0',icon:'🛡️'},{name:'SOLAR',color:'#e0a02f',icon:'☀️'},{name:'ONYX',color:'#3a3f4a',icon:'🌑'},{name:'Versailles Patriots',color:'#7a3fd1',icon:'🏰'},{name:'Tricolori Regiment',color:'#d13f3f',icon:'⭐'}]
+function mapInit(){
+ if(p.map)return
+ p.map={region:0,attackDay:0,revenge:null,owners:mapRegions().map((_,r)=>[0,1,2,3].map(d=>(r+d)%5))}
+ if(!p.team)p.team={name:'AZUR',color:'#2f7fe0',icon:'🛡️'}
+ save()
+}
+const myTeamIndex=()=>Math.max(0,teamList().findIndex(t=>t.name===p.team?.name))
+const regionScore=r=>p.map.owners[r].filter(o=>o===myTeamIndex()).length
+function mapHome(){
+ mapInit();document.body.append(toast)
+ const r=p.map.region,score=regionScore(r)
+ const pins=[[24,30],[52,22],[76,34],[34,55],[62,58],[82,72]]
+ const money=(i,n,t)=>act(art(i)+fmt(n)+'<span class="plus">+</span>','shop '+t,'money')
+ game.innerHTML=`<div class="mapScene">
+ <header>${act(`<div class="avatar">${art(0)}<span class="level">${level()}</span></div><div class="name">${escapeName()}<span class="xp"><i style="width:${xp()%100}%"></i></span></div>`,'profile','player')}
+ <div class="wallet">${money(1,p.gold,1)}${money(2,p.cash,2)}${money(3,p.gem,3)}<button aria-label="${t('Réglages')}" class="gear" data-do="settings">${gear}</button></div></header>
+ <div class="mapTop">
+  ${act('<img src="art/pass.webp" alt=""><span>'+tr('Passe de combat','Combat Pass','Pase de combate')+'</span>'+badge(passClaimable()),'pass','mapCard passCard')}
+  ${act('<span class="podium">🏆</span><span>'+tr('Classements','Rankings','Clasificaciones')+'</span>','ranking','mapCard')}
+  ${act('<span class="podium">🎁</span><span>'+tr('Offre spéciale','Special offer','Oferta especial')+'</span>','shop','mapCard')}
+ </div>
+ <div class="worldMap">${mapRegions().map((name,i)=>`<button data-do="region ${i}" class="regionPin ${i===r?'now':i<r?'done':''}" style="left:${pins[i][0]}%;top:${pins[i][1]}%"><span>${i<r?'✓':i===r?'★':'🔒'}</span><small>${name}</small><b>${regionScore(i)}/4</b></button>`).join('')}</div>
+ <div class="versus"><div>${p.team.icon}<b>${clean(p.team.name)}</b></div><strong>${score} - ${4-score}</strong><div>${teamList()[(myTeamIndex()+1)%5].icon}<b>${teamList()[(myTeamIndex()+1)%5].name}</b></div></div>
+ <div class="fronts">${act('<i></i>'+tr('Entraînement','Training','Entrenamiento'),'training','worldBtn cityBtn')}${act('<i></i>'+tr('Fronts','Fronts','Frentes'),'rivals','worldBtn frontsBtn')}${act('<i></i>'+t('Multijoueur'),'world','worldBtn')}</div>
+ <nav class="dock">${act(art(8)+'<span>BASE</span>','basehome','active')}${act('<span class="dockIcon">'+p.team.icon+'</span><span>'+tr('GROUPE','GROUP','GRUPO')+'</span>','team')}${act('<span class="dockIcon">📻</span><span>'+tr('NOUVELLES','NEWS','NOTICIAS')+'</span>'+badge(pendingOrders()),'missions')}${act('<span class="dockIcon">💬</span><span>'+tr('TCHAT','CHAT','CHAT')+'</span>','chat')}${act(art(15)+'<span>'+t('COMBATTRE')+'</span>','region '+r,'fight')}</nav></div>`
+ baseVideo?.pause()
+}
+function regionView(r){
+ mapInit()
+ if(r>p.map.region){say('🔒 '+tr('Conquiers d’abord la région actuelle','Conquer the current region first','Conquista primero la región actual'));return}
+ const today=localDay(),canAttack=p.map.attackDay!==today
+ show('🗺️ '+mapRegions()[r],
+ '<p>'+tr('Chaque département appartient à une équipe. Tu peux attaquer un département par jour. Conquiers les 4 pour passer à la région suivante !','Each department belongs to a team. You can attack one department per day. Conquer all 4 to move to the next region!','Cada departamento pertenece a un equipo. Puedes atacar uno por día. ¡Conquista los 4 para pasar a la siguiente región!')+'</p>'+
+ (p.map.revenge?act('⚔️ '+tr('Revanche !','Revenge!','¡Revancha!')+' '+teamList()[p.map.revenge.team].name,'revenge'):'')+
+ '<div class="deptGrid">'+p.map.owners[r].map((owner,d)=>{
+  const mine=owner===myTeamIndex(),team=teamList()[owner]
+  return `<div class="dept ${mine?'mine':''}" style="border-color:${team.color}"><span>${team.icon}</span><b>${deptNames[d]}</b><small>${team.name}</small>${mine?'<strong>✓ '+tr('À toi','Yours','Tuyo')+'</strong>':act('⚔️ '+tr('Attaquer','Attack','Atacar')+(canAttack?'':' · '+tr('demain','tomorrow','mañana')),'dept '+d,canAttack?'action':'action dark')}</div>`
+ }).join('')+'</div>'+
+ act(tr('Retour à la carte','Back to map','Volver al mapa'),'maphome','action dark'))
+}
+function deptBattle(d){
+ mapInit()
+ if(p.map.attackDay===localDay()){say(tr('Attaque du jour déjà utilisée','Daily attack already used','Ataque diario ya usado'));return}
+ p.map.attackDay=localDay();p.map.pendingDept=d;save();panel.close()
+ startStrike('dept',d)
+}
+function revengeBattle(){
+ if(!p.map?.revenge)return
+ panel.close();startStrike('revenge',p.map.revenge.dept)
+}
+function settleDept(b,won){
+ const r=p.map.region,d=b.level
+ p.deploy+=b.used;let reward=0
+ if(b.mode==='revenge'){
+  if(won){p.map.owners[r][d]=myTeamIndex();reward=200;p.medals=(p.medals||0)+1}
+  p.map.revenge=null
+ }else if(won){
+  const previous=p.map.owners[r][d]
+  p.map.owners[r][d]=myTeamIndex();reward=Math.round(250*coinMul());p.medals=(p.medals||0)+1;p.domination=(p.domination||0)+50
+  // L'équipe rivale prépare sa revanche pour demain.
+  p.map.revenge={team:previous,dept:d,day:localDay()+1}
+  if(regionScore(r)===4&&r<5){p.map.region=r+1;reward+=500;say('🎉 '+tr('Région conquise !','Region conquered!','¡Región conquistada!'))}
+ }
+ if(won){p.gold+=reward;p.cash+=Math.round(reward/2);passPoints(15)}else passPoints(3)
+ battle=null;save();home();tone(won?450:260,.6,.1,won?1050:65);buzz(won?[60,50,60,50,140]:[180,60,180])
+ show(won?t('Victoire !'):t('Défaite'),row(won?7:9,b.heading,won?tr('Département conquis pour ton équipe !','Department conquered for your team!','¡Departamento conquistado para tu equipo!'):tr('L’équipe rivale garde le département.','The rival team keeps the department.','El equipo rival conserva el departamento.'))+
+ (won?'<p class="balance">+'+fmt(reward)+' '+art(1)+'　🎖️ +1</p>':'<p></p>')+
+ act('🗺️ '+tr('Carte','Map','Mapa'),'maphome')+act(tr('Région','Region','Región'),'region '+p.map.region,'action dark'))
+}
+function teamView(){
+ mapInit()
+ show(tr('Groupe','Group','Grupo'),
+ '<p>'+tr('Ton équipe','Your team','Tu equipo')+' : '+p.team.icon+' <b>'+clean(p.team.name)+'</b></p>'+
+ teamList().map((team,i)=>row(7,team.icon+' '+team.name,(120+i*37)+' '+tr('membres','members','miembros'),p.team.name===team.name?'<strong>✓</strong>':act(tr('Rejoindre','Join','Unirse'),'jointeam '+i))).join('')+
+ '<label>'+tr('Créer ton équipe','Create your team','Crea tu equipo')+' <input id="teamName" maxlength="18" placeholder="'+tr('Nom de l’équipe','Team name','Nombre del equipo')+'"></label>'+
+ act('🏰 '+tr('Créer','Create','Crear'),'createteam')+
+ act('💬 '+tr('Chat d’alliance','Alliance chat','Chat de alianza'),'chat','link'))
+}
+function joinTeam(i){p.team={...teamList()[i]};save();teamView();say(p.team.icon+' '+p.team.name)}
+function createTeam(){
+ const name=panel.querySelector('#teamName').value.trim()
+ if(name.length<3){say(tr('Nom trop court','Name too short','Nombre demasiado corto'));return}
+ p.team={name,color:'#ffd050',icon:'🏰'};save();teamView();say('🏰 '+name)
+}

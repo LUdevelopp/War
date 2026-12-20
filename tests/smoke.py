@@ -38,6 +38,7 @@ with sync_playwright() as pw:
         assert page.locator('html').get_attribute('lang')==lang
         assert page.inner_text('.fight')==fight
         assert page.evaluate('p.name==="Alpha" && p.cleared===2 && p.lv[0]===3 && p.gold===4550')
+        click('basehome')
         for action in ['base','profile','settings','missions','mail','crate','shop','army','trophies','training','upgrade 2','pass']:
             click(action)
             assert 'undefined' not in page.inner_text('dialog')

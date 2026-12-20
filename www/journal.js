@@ -1,5 +1,7 @@
 // Newest release first. Its version is also the one shown in settings and at startup.
 const releases=[
+ {version:'3.4.0',icon:13,title:['Valmont en vertical','Valmont in vertical','Valmont en vertical'],
+  note:['Nouvelle cinématique verticale de 24 secondes : les troupes entrent dans Valmont, dialogues, explosions et tirs. Touchez le haut-parleur pour le son.','New 24-second vertical cinematic: troops enter Valmont, with dialogue, explosions and gunfire. Tap the speaker for sound.','Nueva cinemática vertical de 24 segundos: las tropas entran en Valmont, con diálogos, explosiones y disparos. Toca el altavoz para el sonido.']},
  {version:'3.3.0',icon:15,title:['Front polaire','Polar front','Frente polar'],
   note:['Trois cartes par attaque. Maintiens le bouton pour activer le mode automatique.','Three cards per attack. Hold to turn on auto mode.','Tres cartas por ataque. Mantén pulsado para activar el modo automático.']},
  {version:'3.2.0',icon:15,title:['Shadow War','Shadow War','Shadow War'],

@@ -1,4 +1,4 @@
-// Prologue. Keep the action inside the central safe area, including in portrait.
+// Prologue. Vertical 9:16 film (24 s): full screen in portrait, centred in landscape.
 function cinema(destination){
  panel.close()
  const stage=document.createElement('div')
@@ -10,10 +10,14 @@ function cinema(destination){
  const video=stage.querySelector('video')
  video.volume=p.volume/100
  const subtitle=stage.querySelector('.subtitles')
+ // Subtitles follow the spoken French dialogue, one cue every four seconds.
  const cues=[
-  ['VALMONT　/　03:17',tr('Alerte rouge','Red alert','Alerta roja'),tr('Les blindés ont franchi le pont Est.','Armor has crossed the East Bridge.','Los blindados han cruzado el puente este.')],
-  ['02　/　TITAN',tr('Ils sont en ville','They’re inside','Ya están aquí'),tr('Le char de tête se dirige vers la tour.','The lead tank is heading for the tower.','El primer tanque se dirige a la torre.')],
-  ['03　/　VALMONT',tr('Tenez la ligne !','Hold the line!','¡Resistid!'),tr('Commandant, les trois accès sont à vous.','Commander, the three approaches are yours.','Comandante, defiende los tres accesos.')]
+  [0,'VALMONT　/　03:17',tr('Alerte rouge','Red alert','Alerta roja'),tr('Valmont est sous le feu ! Prenez position et tenez la ligne !','Valmont is under fire! Take position and hold the line!','¡Valmont está bajo fuego! ¡Tomad posiciones y mantened la línea!')],
+  [4,'02　/　DÉPLOIEMENT',tr('Chars en position !','Tanks in position!','¡Tanques en posición!'),tr('Derrière les sacs de sable, vite !','Behind the sandbags, quickly!','¡Detrás de los sacos de arena, rápido!')],
+  [8,'03　/　PONT EST',tr('Ils arrivent !','They are coming!','¡Ya vienen!'),tr('Les blindés franchissent le pont Est.','Enemy armor is crossing the East Bridge.','Los blindados cruzan el puente este.')],
+  [12,'04　/　FEU À VOLONTÉ',tr('Feu à volonté !','Fire at will!','¡Fuego a discreción!'),tr('Ne les laissez pas passer !','Do not let them through!','¡No dejéis que pasen!')],
+  [16,'05　/　RENFORTS',tr('On tient bon !','We are holding!','¡Aguantamos!'),tr('Les renforts arrivent !','Reinforcements are coming!','¡Llegan los refuerzos!')],
+  [20,'06　/　VALMONT',tr('Valmont ne tombera pas','Valmont will not fall','Valmont no caerá'),tr('Pas ce soir.','Not tonight.','No esta noche.')]
  ]
  let stopped=false,scene=-1
  const end=()=>{
@@ -22,7 +26,7 @@ function cinema(destination){
   document.removeEventListener('visibilitychange',visibility)
   stage.remove();game.inert=false
   document.removeEventListener('keydown',keys,true)
-  if(destination==='launch'){p.prologue=true;p.film31=true;save();journalOnLaunch()}
+  if(destination==='launch'){p.prologue=true;p.film31=true;p.film34=true;save();journalOnLaunch()}
   else command(destination)
   document.dispatchEvent(new Event('introEnd'))
  }
@@ -47,14 +51,16 @@ function cinema(destination){
  video.onplaying=()=>clearTimeout(timeout)
  video.ontimeupdate=()=>{
   const seconds=video.currentTime
-  const i=seconds<2.6?0:seconds<5.3?1:2
+  let i=0
+  cues.forEach((cue,j)=>{if(seconds>=cue[0])i=j})
   if(scene!==i){
    scene=i
-   cues[i].forEach((label,j)=>subtitle.children[j].textContent=label)
+   cues[i].slice(1).forEach((label,j)=>subtitle.children[j].textContent=label)
    if(!p.reduce)subtitle.animate([{opacity:0},{opacity:1}],{duration:280})
   }
-  stage.lastElementChild.style.width=seconds*100/8.5+'%'
+  stage.lastElementChild.style.width=seconds*100/(video.duration||24)+'%'
  }
+ video.onseeked=video.ontimeupdate
  video.ontimeupdate()
  video.src='art/valmont.mp4'
  video.play().catch(()=>{

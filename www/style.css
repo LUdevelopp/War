@@ -556,10 +556,13 @@ dialog.siegeMenu,dialog.ordersPanel,dialog.rankings{width:min(94vw,39em);font-si
 .lab .upgradeFoot{display:flex;justify-content:center;align-items:center;gap:.38em;flex-wrap:wrap}
 .lab .upgradeFoot small{width:100%}
 .lab .upgradeFoot button{font-size:.92em;padding-inline:.57em}
-.film video{width:100%;height:100%;object-fit:cover}
+.film video{width:min(100vw,56.25dvh);height:100%;object-fit:cover;display:block;margin:0 auto}
+@media(min-aspect-ratio:1/1){
+ .film .subtitles{left:50%;right:auto;transform:translateX(-50%);width:min(94vw,calc(56.25dvh - 3rem))}
+}
 @media(max-aspect-ratio:1/1){
  #intro.film{background:#040d1d}
- .film video{object-fit:cover;height:61%;position:absolute;top:14%;left:0}
+ .film video{width:100%;height:100%;position:absolute;top:0;left:0}
  .film .subtitles{bottom:6%;font-size:clamp(14px,2.1dvh,20px)}
  .film .subtitles strong{font-size:clamp(25px,8.5vw,46px)}
 }

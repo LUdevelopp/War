@@ -1,8 +1,22 @@
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
-import base64, re
+import base64, re, hashlib, json
 root=Path('www')
 html=(root/'index.html').read_text()
+# Fingerprint the whole web release, excluding the generated identifiers themselves.
+worker=(root/'sw.js').read_text().split('\n',2)[2]
+html=re.sub(r'(<meta name="game-build" content=")[^"]+',r'\g<1>pending',html)
+files=sorted(path.relative_to(root).as_posix() for path in root.rglob('*')
+             if path.is_file() and path.suffix in {'.html','.css','.js','.webmanifest','.webp','.png','.woff2'}
+             and path.name!='sw.js')
+digest=hashlib.sha256(worker.encode())
+for file in files:
+ data=html.encode() if file=='index.html' else (root/file).read_bytes()
+ digest.update(file.encode()+hashlib.sha256(data).digest())
+build=digest.hexdigest()[:20]
+html=html.replace('name="game-build" content="pending"',f'name="game-build" content="{build}"')
+(root/'index.html').write_text(html)
+(root/'sw.js').write_text(f"const build='{build}'\nconst files={json.dumps(files)}\n"+worker)
 css=(root/'style.css').read_text()
 html=re.sub(r'<link rel="(manifest|apple-touch-icon|icon)".*?>','',html)
 def embed(m):

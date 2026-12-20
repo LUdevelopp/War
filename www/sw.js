@@ -1,17 +1,33 @@
-const version='acier-v2.0.0'
-const files=['./','index.html','app.webmanifest','style.css','game.js','languages.js','intro.js','options.js','online.js','art/dawn.webp','art/dawn-mobile.webp','art/world.webp','art/base.webp','art/map.webp','art/portrait.webp','art/front.webp','art/icons.webp','art/icon.png','art/game.woff2']
+const build='b81b848b61224ed5700f'
+const files=["app.webmanifest", "art/base.webp", "art/dawn-mobile.webp", "art/dawn.webp", "art/front.webp", "art/game.woff2", "art/icon.png", "art/icons.webp", "art/map.webp", "art/portrait.webp", "art/world.webp", "game.js", "index.html", "intro.js", "languages.js", "online.js", "options.js", "style.css", "updates.js"]
+const version='acier-v2-'+build
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version)
- await cache.addAll(files.map(file=>new Request(file,{cache:'reload'})))
+ // Download a whole release before replacing the running version.
+ const entries=await Promise.all(files.map(async file=>{
+  const response=await fetch(file+'?build='+build,{cache:'no-store'})
+  if(!response.ok)throw Error('Missing '+file)
+  if(file==='index.html' && !(await response.clone().text()).includes('name="game-build" content="'+build+'"')){
+   throw Error('Deployment in progress')
+  }
+  return [file,response]
+ }))
+ await Promise.all(entries.map(([file,response])=>cache.put(file,response)))
  await self.skipWaiting()
 })()))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  const keys=await caches.keys()
- await Promise.all(keys.filter(k=>k.startsWith('acier-')&&k!==version).map(k=>caches.delete(k)))
+ await Promise.all(keys.filter(k=>k.startsWith('acier-v')&&k!==version).map(k=>caches.delete(k)))
  await self.clients.claim()
 })()))
+self.addEventListener('message',event=>{
+ if(event.data==='game-build')event.source?.postMessage({gameBuild:build})
+})
 self.addEventListener('fetch',event=>{
  const request=event.request
  if(request.method!=='GET'||!request.url.startsWith(self.registration.scope))return
- event.respondWith(caches.open(version).then(cache=>cache.match(request)).then(hit=>hit||fetch(request)))
+ const url=new URL(request.url)
+ const path=url.pathname.slice(new URL(self.registration.scope).pathname.length)||'index.html'
+ if(!files.includes(path))return
+ event.respondWith(caches.open(version).then(cache=>cache.match(path)).then(hit=>hit||fetch(request)))
 })

@@ -138,7 +138,6 @@ panel.oncancel=e=>{e.preventDefault();command(panel.querySelector('.title button
 panel.onclick=e=>{if(e.target===panel)command(panel.querySelector('.title button').dataset.do)}
 setInterval(()=>{if(!battle&&p.crate<=Date.now()&&game.querySelector('.chest:not(.free)'))home()},1000)
 preferences();home();intro()
-if(!window.Capacitor&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker?.register('./sw.js').catch(()=>{})
 
 function start(online=false){
  const max=online?[450,450]:[hq(p.lv[0]),300+selected*90]

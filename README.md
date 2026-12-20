@@ -2,7 +2,9 @@
 
 **[Jouer à Front d’Acier](https://ludevelopp.github.io/War/)**
 
-## Front d’Acier 2.0
+## Front d’Acier 2.0.1
+
+Avant chaque publication sur GitHub Pages, lancez `python3 bundle.py`. Ce script calcule la version du cache et prépare le ZIP hors ligne. Publiez ensemble les fichiers du dossier www et Front-Acier-PC.zip.
 
 ### Multijoueur en ligne
 
@@ -42,7 +44,7 @@ Campagne solo. Déployez vos unités sur trois routes et détruisez le QG rouge.
 
 - Sur ordinateur, exécutez `python3 bundle.py` puis ouvrez Front-Acier.html dans un navigateur moderne.
 - Sur le Web, servez le contenu de www à la racine d’un site HTTPS. Pour un essai local, utilisez `python3 -m http.server 3000 --directory www` et ouvrez http://localhost:3000.
-- Depuis le site HTTPS, utilisez Partager puis Sur l’écran d’accueil sur iPhone, ou Installer l’application dans Chrome sur Android. Une première visite en ligne permet la mise en cache. Modifiez la version dans sw.js à chaque nouvelle livraison.
+- Depuis le site HTTPS, utilisez Partager puis Sur l’écran d’accueil sur iPhone, ou Installer l’application dans Chrome sur Android. Une première visite en ligne permet la mise en cache. À chaque ouverture, retour au premier plan ou reconnexion, le jeu vérifie la version disponible. Une mise à jour prête s’applique à la base une fois les menus fermés. Une partie en cours se poursuit. Les fichiers autonomes et les applications natives sont distribués séparément.
 - La progression solo est locale à chaque navigateur et installation. Effacer les données du site ou désinstaller l’application peut supprimer la partie. Les batailles interrompues ne sont pas sauvegardées.
 
 ### Assemblage Windows

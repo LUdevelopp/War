@@ -1,7 +1,7 @@
 const game=document.querySelector('#game'), panel=document.querySelector('#panel'), toast=document.querySelector('#toast')
 const key='front-dacier-v1'
 const initial={baseIndex:0,merit:0,dailyAt:0,lang:'fr',name:'',gold:650,cash:500,gem:5,hero:0,fort:1,armor:0,cityWins:0,titans:0,heroesWon:0,valor:0,pass:[],prologue:false,lv:[1,1,1,1],wins:0,cleared:0,deploy:0,claimed:[],mail:true,crate:0,sound:true,volume:65,music:0,intro:true,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false,health:false}
-let p={...initial},battle=null,ctx,timer,selected=0
+let p={...initial},battle=null,ctx,timer,selected=0,baseVideo
 try{
  const saved=JSON.parse(localStorage.getItem(key))
  if(saved&&!saved.lang&&saved.name==='Commandant')saved.name=''
@@ -51,7 +51,26 @@ function home(){
  <div class="fronts">${act('<i></i>Valmont','city','worldBtn cityBtn')}${act('<i></i>'+t('Multijoueur'),'world','worldBtn')}</div>
  <nav class="dock">${[t('Base'),t('Armée'),t('Carte'),t('Boutique')].map((t,i)=>act(art(i+8)+'<span>'+t+'</span>'+(i===3&&p.dailyAt<=Date.now()?'<b class="dailyDot"></b>':''),['base','army','map','shop'][i],i?'':'active')).join('')}${act(art(15)+'<span>'+t('COMBATTRE')+'</span>','brief '+Math.min(5,p.cleared),'fight')}</nav>`
  game.querySelector('.scene').dataset.camp=p.baseIndex
+ livingBase()
 }
+// The base menu background is a silent looping film of the same artwork:
+// turret scanning, soldiers on patrol, flag waving. One persistent element
+// is moved into each freshly rendered scene so the loop never restarts.
+function livingBase(){
+ const scene=game.querySelector('.scene')
+ if(!scene||p.reduce){baseVideo?.pause();return}
+ const src=matchMedia('(max-aspect-ratio:4/5)').matches?'art/base-live.mp4':'art/base-live-wide.mp4'
+ if(!baseVideo){
+  baseVideo=document.createElement('video')
+  baseVideo.className='baseLive'
+  baseVideo.muted=true;baseVideo.loop=true;baseVideo.playsInline=true;baseVideo.preload='auto'
+  baseVideo.setAttribute('aria-hidden','true')
+ }
+ if(baseVideo.dataset.source!==src){baseVideo.dataset.source=src;baseVideo.src=src}
+ scene.prepend(baseVideo)
+ if(!document.hidden&&!panel.open)baseVideo.play().catch(()=>{})
+}
+matchMedia('(max-aspect-ratio:4/5)').addEventListener?.('change',livingBase)
 function escapeName(){return (p.name||t('Commandant')).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
 function show(title,html,close='close'){
  document.body.append(toast);toast.classList.remove('show')
@@ -158,7 +177,13 @@ document.addEventListener('click',e=>{
 })
 panel.oncancel=e=>{e.preventDefault();command(panel.querySelector('.title button').dataset.do)}
 panel.onclick=e=>{if(e.target===panel)command(panel.querySelector('.title button').dataset.do)}
-setInterval(()=>{if(!battle&&p.crate<=Date.now()&&game.querySelector('.chest:not(.free)'))home()},1000)
+setInterval(()=>{
+ if(baseVideo){
+  if(!baseVideo.isConnected||document.hidden||panel.open||p.reduce)baseVideo.pause()
+  else if(baseVideo.paused)baseVideo.play().catch(()=>{})
+ }
+ if(!battle&&p.crate<=Date.now()&&game.querySelector('.chest:not(.free)'))home()
+},1000)
 
 preferences();home();intro()
 

@@ -7,7 +7,7 @@ import subprocess
 import sys
 import tempfile
 import threading
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, Error
 
 class Static(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
@@ -32,7 +32,11 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
             js.write(f'\nwindow.releaseNumber={number}\n')
         subprocess.run([sys.executable,'bundle.py'],cwd=tmp,check=True)
     def resume():
-        page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        try:
+            page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        except Error:
+            pass  # The living-base film fetch can trigger the update check
+            # first, so the page may already be reloading into the new build.
     page.goto(f'http://localhost:{server.server_port}/www/')
     page.wait_for_function('navigator.serviceWorker.controller !== null')
     page.locator('#intro button:first-of-type').tap()

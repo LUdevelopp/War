@@ -1,5 +1,7 @@
 // Newest release first. Its version is also the one shown in settings and at startup.
 const releases=[
+ {version:'3.6.0',icon:8,title:['Base vivante','Living base','Base viva'],
+  note:['Le menu prend vie : la tourelle du char pivote, les soldats patrouillent et le drapeau ondule sur la base.','The menu comes alive: the tank turret scans, soldiers patrol and the flag waves over the base.','El menú cobra vida: la torreta del tanque gira, los soldados patrullan y la bandera ondea sobre la base.']},
  {version:'3.5.0',icon:14,title:['Ciel de feu','Skyfire','Cielo de fuego'],
   note:['Trois cartes en campagne, à Valmont et en duel. Vise le +25 % et évite les boucliers bleus.','Three cards in campaign, Valmont and duels. Aim for +25% and avoid blue shields.','Tres cartas en campaña, Valmont y duelos. Apunta al +25 % y evita los escudos azules.']},
  {version:'3.4.0',icon:13,title:['Valmont en vertical','Valmont in vertical','Valmont en vertical'],

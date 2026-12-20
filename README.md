@@ -2,9 +2,11 @@
 
 **[Jouer à Shadow War](https://ludevelopp.github.io/War/)**
 
-## Shadow War 3.5.0 · Ciel de feu
+## Shadow War 3.6.0 · Base vivante
 
-Au premier démarrage de cette version, la nouvelle cinématique verticale de Valmont dure 24 secondes : les troupes et les chars entrent dans la ville enneigée pour la défendre, avec dialogues en français, explosions et tirs. Touchez le haut-parleur pour le son. Réduire les animations désactive le démarrage automatique.
+Le fond du menu de la base est désormais animé en boucle : la tourelle du char pivote, les soldats patrouillent et discutent, le drapeau ondule, les nuages dérivent. L'animation se met en pause pendant les batailles et les menus, et « Réduire les animations » la désactive.
+
+Au premier démarrage, la cinématique verticale de Valmont dure 24 secondes : les troupes et les chars entrent dans la ville enneigée pour la défendre, avec dialogues en français, explosions et tirs. Touchez le haut-parleur pour le son.
 
 Les victoires solo à partir de cette version rapportent chacune une étoile. Utilisez les étoiles ou les ressources habituelles pour améliorer les bâtiments. Après vingt améliorations, ouvrez Base puis choisissez le prochain camp. Alpina, Sierra et Boréal utilisent le même plan de camp avec des ambiances différentes. Chaque transfert conserve les gains de puissance et ouvre six niveaux locaux pour chaque bâtiment. Les duels restent à niveau égal.
 

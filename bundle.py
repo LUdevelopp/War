@@ -29,6 +29,9 @@ def inline(m):
  script=(root/m.group(1)).read_text()
  if m.group(1)=='cinema.js':
   script=script.replace('art/valmont.mp4','data:video/mp4;base64,'+base64.b64encode((root/'art/valmont.mp4').read_bytes()).decode())
+ if m.group(1)=='game.js':
+  for film in ('art/base-live.mp4','art/base-live-wide.mp4'):
+   script=script.replace(film,'data:video/mp4;base64,'+base64.b64encode((root/film).read_bytes()).decode())
  if m.group(1)=='intro.js':
   script=script.replace("const files=['base','portrait','icons','front','world','map','dawn','dawn-mobile']", "const files=[];done=1").replace('done/files.length','1')
  return '<script>'+script+'</script>'

@@ -46,6 +46,24 @@ const crateGold=()=>p.lv[0]>=6?300:150
 const dmgMul=(lv=p.lv[1])=>1+baseBonus()/100+[0,.06,.12,.18,.24,.3,.4][lv]
 const trainingUnlocked=i=>i===0||p.lv[1]>=(i===1?2:4)
 const energyMax=(lv=p.lv[2])=>50+[0,5,10,15,20,25,35][lv]
+// One energy pool for every mode: it refills by 1 every 30 s up to the maximum,
+// cards and refills can push it above. Battles also recharge it while they run.
+function energyNow(){
+ const max=energyMax(),now=Date.now()
+ if(p.wEn==null){p.wEn=max;p.wEnAt=now}
+ if(p.wEn<max){const gain=Math.floor((now-p.wEnAt)/30000);if(gain>0){p.wEn=Math.min(max,p.wEn+gain);p.wEnAt+=gain*30000}}
+ else p.wEnAt=now
+ return p.wEn
+}
+const refillCost=200,refillGain=50
+function energyRefill(){
+ if(p.cash<refillCost){say(tr('Pas assez de billets','Not enough cash','No hay billetes suficientes')+' · '+refillCost);return false}
+ energyNow();p.cash-=refillCost;p.wEn+=refillGain
+ if(battle?.strike&&!battle.online)battle.energy+=refillGain
+ save();tone(600,.3,.07,1200);buzz([30,30])
+ say('⚡ +'+refillGain+' · −'+refillCost+' '+tr('billets','cash','billetes'))
+ return true
+}
 const energyRegen=()=>1.6*[1,1,1.2,1.2,1.4,1.4,2][p.lv[2]]
 const raidMul=(lv=p.lv[3])=>1+[0,.1,.1,.25,.25,.4,.6][lv]
 const startShields=()=>[0,0,1,1,2,2,3][p.lv[3]]
@@ -62,7 +80,11 @@ function startWorks(i){
 function finishWorks(){
  if(!p.works)return
  const i=p.works.i;p.works=null;p.lv[i]++;save()
- if(!battle&&!warScreen){home();setTimeout(()=>celebrate(i),60)}
+ if(!battle&&!warScreen){
+  // Celebrate unless another menu (shop, pass…) is open: the toast is enough there.
+  const free=!panel.open||panel.matches('.lab')
+  home();if(free)setTimeout(()=>celebrate(i),60)
+ }
  tone(520,.6,.1,1040);buzz([60,50,60,50,140])
  if(document.hidden&&typeof notify==='function')notify('✅ '+buildings[i]+' · '+t('Niveau')+' '+p.lv[i],perks()[i][p.lv[i]-1])
  say('✅ '+buildings[i]+' · '+t('Niveau')+' '+p.lv[i]+' — 🔓 '+perks()[i][p.lv[i]-1])

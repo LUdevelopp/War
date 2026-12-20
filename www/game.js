@@ -107,6 +107,7 @@ function command(id){
  switch(a){
  case 'close':panel.close();return
  case 'war':return warCommand(arg)
+ case 'refill':if(energyRefill()){if(wf)paintFight();else if(battle?.strike)paintStrike(battle)}return
  case 'clans':case 'clanForm':case 'crest':case 'findClan':case 'found':case 'joinClan':case 'copyClan':case 'leaveClan':case 'depart':return clanAction(a,arg)
  case 'events':return events()
  case 'eventClaim':return eventClaim(i)
@@ -184,7 +185,7 @@ function command(id){
  case 'burst':case 'scope':case 'claimStrike':droneAction(a,i);return
  case 'pause':if(battle.online)return netAction('matchMenu');battle.paused=true;battle.hold=0;show(t('Pause'),'<p>'+battle.heading+'</p>'+act(t('Reprendre'),'resume')+act(t('Abandonner'),'quit','action dark'),'resume');return
  case 'resume':panel.close();battle.paused=false;battle.last=performance.now();return
- case 'quit':battle=null;break
+ case 'quit':battle=null;save();break
  default:return netAction(a,arg)
  }
  save();panel.close();home()

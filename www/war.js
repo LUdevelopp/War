@@ -4,6 +4,8 @@ const WAR_DAY=86400000,WAR_SECTORS=11
 const allyNames=['Joseph','Laurent','Anton','Maëlle','Yanis','Inès','Hugo','Lina']
 const foeNames=['Ernest','Sebastian','Viktor','Olga','Bruno','Ivana','Kurt','Nadia']
 const sectorPos=[[18,16],[50,11],[82,17],[30,33],[66,31],[14,50],[50,49],[86,50],[30,68],[70,67],[50,85]]
+const nearSectors=i=>sectorPos.map((q,j)=>j!==i&&Math.hypot(q[0]-sectorPos[i][0],(q[1]-sectorPos[i][1])*1.6)<42?j:-1).filter(j=>j>=0)
+const canAttack=(w,i)=>w.sectors[i].owner==='blue'||!w.sectors.some(s=>s.owner==='blue')||nearSectors(i).some(j=>w.sectors[j].owner==='blue')
 const warCards=()=>[tr('Billets','Cash','Billetes'),tr('Soins','Medkit','Botiquín'),tr('Bouclier','Shield','Escudo'),tr('Trèfle','Clover','Trébol'),tr('Domination','Domination','Dominación')]
 const warDeck=[0,0,0,1,1,2,2,3,3,4,4,4]
 const warMults=[1,2,3,5,10]
@@ -27,13 +29,7 @@ function newWar(){
 const warDay=w=>Math.min(7,1+Math.floor((Math.min(Date.now(),w.end)-w.start)/WAR_DAY))
 const ownerOf=s=>s.blue>s.red?'blue':s.red>s.blue?'red':s.blue?s.owner:'grey'
 const warCount=(w,side)=>w.sectors.filter(s=>s.owner===side).length
-function warEnergy(){
- const max=energyMax(),now=Date.now()
- if(p.wEn==null){p.wEn=max;p.wEnAt=now}
- if(p.wEn<max){const gain=Math.floor((now-p.wEnAt)/30000);if(gain>0){p.wEn=Math.min(max,p.wEn+gain);p.wEnAt+=gain*30000}}
- else p.wEnAt=now
- return p.wEn
-}
+const warEnergy=()=>energyNow()
 function feedPush(w,entry){w.feed.unshift({t:Date.now(),...entry});w.feed.length=Math.min(w.feed.length,40)}
 // Other players act every 20 minutes while the war runs; each day the team holding more sectors wins it.
 function warTick(){
@@ -61,7 +57,7 @@ function warTick(){
 }
 function topBar(shields){
  return `<div class="wTop"><span>⭐ ${level()}</span><span class="wCash">${art(2)} <b>${fmt(p.cash)}</b></span><span>${art(1)} ${fmt(p.gold)}</span>
- <span class="wEnergy">⚡ <b>${Math.floor(warEnergy())}</b>/${energyMax()}</span><span>${shieldIcon} ${shields}</span></div>`
+ <span class="wEnergy" data-do="refill" role="button">⚡ <b>${Math.floor(warEnergy())}</b>/${energyMax()}</span><span>${shieldIcon} ${shields}</span></div>`
 }
 function warHeader(w){
  return `<div class="wHead"><button class="wBack" data-do="war ${wf?'map':'home'}" aria-label="${tr('Retour','Back','Volver')}">↩</button>
@@ -72,7 +68,7 @@ function feedLine(e){
  const text=e.verb==='day'?(e.side==='blue'?tr('Ton équipe remporte le jour ','Your team wins day ','Tu equipo gana el día '):tr('L’ennemi remporte le jour ','The enemy wins day ','El enemigo gana el día '))+e.day
   :e.verb==='gift'?tr('Tu as envoyé 10 ⚡ à ','You sent 10 ⚡ to ','Enviaste 10 ⚡ a ')+e.who
   :e.who+(e.verb==='capture'?tr(' attaque et capture le ',' attacks and captures ',' ataca y captura el '):e.verb==='support'?tr(' soutient le ',' supports ',' apoya el '):e.verb==='blocked'?tr(' est bloqué par un bouclier au ',' is blocked by a shield at ',' es bloqueado por un escudo en el '):tr(' attaque et échoue à capturer le ',' attacks and fails to capture ',' ataca y no captura el '))+name
- return `<li class="${e.side}"><span class="flag">⚑</span><span>${text}</span>${e.b!=null?`<small>${fmt(e.b)} » « ${fmt(e.r)}</small>`:''}</li>`
+ return `<li class="${e.side}"><span class="wFlag">⚑</span><span>${text}</span>${e.b!=null?`<small>${fmt(e.b)} » « ${fmt(e.r)}</small>`:''}</li>`
 }
 function medalBar(w){
  const kinds=[tr('Bronze','Bronze','Bronce'),tr('Argent','Silver','Plata'),tr('Or','Gold','Oro')]
@@ -86,26 +82,28 @@ function warMap(){
  if(Date.now()>=w.end)return warOver()
  panel.close();battle=null;wf=null;warScreen=true
  game.innerHTML=`<div class="warMap">${topBar(w.sectors.reduce((n,s)=>n+s.shield,0))}${warHeader(w)}
- <div class="region">${w.sectors.map((s,i)=>`<button class="sector ${s.owner}" style="--x:${sectorPos[i][0]}%;--y:${sectorPos[i][1]}%" data-do="war sector${i}"><b>${i+1}</b><small>» ${fmt(s.blue)} · ${fmt(s.red)} «</small>${s.shield?'<i>'+shieldIcon+'</i>':''}</button>`).join('')}</div>
+ <div class="region">${w.sectors.map((s,i)=>`<button class="wSec ${s.owner}${canAttack(w,i)?'':' far'}" style="--x:${sectorPos[i][0]}%;--y:${sectorPos[i][1]}%" data-do="war sector${i}"><b>${i+1}</b><small>» ${fmt(s.blue)} · ${fmt(s.red)} «</small>${s.shield?'<i>'+shieldIcon+'</i>':''}</button>`).join('')}</div>
  ${medalBar(w)}
  <ul class="wFeed">${w.feed.slice(0,6).map(feedLine).join('')||'<li>'+tr('La guerre commence !','The war begins!','¡Comienza la guerra!')+'</li>'}</ul>
- ${act('📜 '+tr('Fil de guerre','War feed','Crónica de guerra'),'war feed','link')}</div>`
+ <div class="wLinks">${act('📜 '+tr('Fil de guerre','War feed','Crónica de guerra'),'war feed','link')}${act('💬 '+tr('Tchat d’équipe','Team chat','Chat de equipo'),'war chat','link')}</div></div>`
 }
 function sectorSheet(i){
  const w=p.war,s=w.sectors[i],ours=s.owner==='blue'
  show(['SECTEUR ','SECTOR ','SECTOR '][['fr','en','es'].indexOf(p.lang)]+(i+1),
  `<div class="sheet ${s.owner}"><div class="dom"><b>» ${fmt(s.blue)}</b><div><i style="width:${100*s.blue/(s.blue+s.red||2)}%"></i></div><b>${fmt(s.red)} «</b></div>
  <p>${s.owner==='grey'?tr('Secteur neutre','Neutral sector','Sector neutral'):ours?tr('Tenu par ton équipe','Held by your team','En manos de tu equipo'):tr('Tenu par l’ennemi','Held by the enemy','En manos del enemigo')} · ${tr('Ta part','Your share','Tu parte')} » ${fmt(s.me)}</p></div>`+
- act(ours?'🛡️ '+tr('SOUTENIR','SUPPORT','APOYAR'):'⚔️ '+tr('ATTAQUER','ATTACK','ATACAR'),'war fight'+i)+act(tr('Fermer','Close','Cerrar'),'close','action dark'))
+ (canAttack(w,i)?act(ours?'🛡️ '+tr('SOUTENIR','SUPPORT','APOYAR'):'⚔️ '+tr('ATTAQUER','ATTACK','ATACAR'),'war fight'+i):'<p class="wLocked">🔒 '+tr('Trop loin : capture d’abord un secteur voisin','Too far: first capture a neighbouring sector','Demasiado lejos: captura primero un sector vecino')+'</p>')+act(tr('Fermer','Close','Cerrar'),'close','action dark'))
 }
 function warFeed(){
  show(tr('Fil de guerre','War feed','Crónica de guerra'),medalBar(p.war)+'<ul class="wFeed full">'+p.war.feed.map(feedLine).join('')+'</ul>')
 }
+const warPrize=w=>w.wins>=4?[1000+w.wins*150,10]:[250+w.wins*100,0]
 function warOver(){
- const w=p.war,won=w.wins>=4
- warScreen=false
+ const w=p.war,won=w.wins>=4,[gold,gem]=warPrize(w)
+ warScreen=false;wf=null
+ if(!w.paid){w.paid=true;p.gold+=gold;p.gem+=gem;p.medals=(p.medals||0)+(won?3:0);save()}
  show(won?tr('Guerre gagnée !','War won!','¡Guerra ganada!'):tr('Guerre terminée','War over','Guerra terminada'),
- '<p>'+tr('Jours gagnés','Days won','Días ganados')+' : '+w.wins+'/7</p>'+medalBar(w)+act(tr('Nouvelle guerre','New war','Nueva guerra'),'war new'))
+ '<p>'+tr('Jours gagnés','Days won','Días ganados')+' : '+w.wins+'/7</p><p class="balance">+'+fmt(gold)+' '+art(1)+(gem?'　+'+gem+' '+art(3):'')+(won?'　🎖️ +3':'')+'</p>'+medalBar(w)+act(tr('Nouvelle guerre','New war','Nueva guerra'),'war new'))
 }
 // Sector battle: three cards per attack, matching symbols pay more.
 function warFight(i){
@@ -115,10 +113,10 @@ function warFight(i){
  const plate=(red,name,score,portrait)=>`<div class="rig ${red?'red':'blue'}"><div class="tag">${portrait}<span>${name}<small>${red?'« ':'» '}<b>${fmt(score)}</b></small></span></div>${art(13)}</div>`
  game.innerHTML=`<div class="warFight">${topBar(s.shield)}${warHeader(w)}
  <div class="dom big"><b class="bScore">» ${fmt(s.blue)}</b><span>${['SECTEUR ','SECTOR ','SECTOR '][['fr','en','es'].indexOf(p.lang)]}${i+1}</span><b class="rScore">${fmt(s.red)} «</b><div class="domBar"><i></i><u>▼</u></div></div>
- <div class="snowField"><i class="track t1"></i><i class="track t2"></i><span class="flagPole">🚩</span><span class="hedge">✕</span><span class="hedge h2">✕</span><span class="snowman">⛄</span>
+ <div class="snowField"><i class="wTrack t1"></i><i class="wTrack t2"></i><span class="flagPole">🚩</span><span class="hedge">✕</span><span class="hedge h2">✕</span><span class="snowman">⛄</span>
  ${plate(false,escapeName(),s.me,art(0))}${plate(true,s.rName,s.red,'<i class="foeFace">'+s.rName[0]+'</i>')}
  <div class="wGain"></div><div class="captured"></div></div>
- <div class="wCards">${[0,1,2].map(n=>`<div class="wCard" style="--n:${n}"><div class="inner"><div class="face back"><b>SHADOW<br>WAR</b></div><div class="face front"></div></div></div>`).join('')}</div>
+ <div class="wCards">${[0,1,2].map(n=>`<div class="wCard" style="--n:${n}"><div class="inner"><div class="face wBackFace"><b>SHADOW<br>WAR</b></div><div class="face wFrontFace"></div></div></div>`).join('')}</div>
  <div class="wControls"><button class="luckBtn" data-do="war luck" aria-label="${warCards()[3]}">${cloverIcon}<small>${w.luck}/50</small></button>
  <button class="wAttack"></button><button class="wMult" data-do="war mult"></button></div></div>`
  const btn=game.querySelector('.wAttack')
@@ -158,7 +156,7 @@ function warAttack(){
  game.querySelector('.wGain').classList.remove('show')
  cards.forEach((el,n)=>{
   el.classList.remove('open','match')
-  el.querySelector('.front').innerHTML=warArt(wf.cards[n])+'<small>'+warCards()[wf.cards[n]]+'</small>'
+  el.querySelector('.wFrontFace').innerHTML=warArt(wf.cards[n])+'<small>'+warCards()[wf.cards[n]]+'</small>'
   setTimeout(()=>{if(!wf)return;el.classList.add('open');tone(380+n*150,.12,.04,620+n*150);buzz(12)},p.reduce?0:120+n*260)
  })
  paintFight()
@@ -261,9 +259,30 @@ function giftSent(name){
  pick.classList.add('chosen')
  for(let k=0;k<6;k++){const z=document.createElement('i');z.className='zap';z.textContent='⚡';z.style.setProperty('--k',k);pick.append(z)}
  tone(600,.4,.08,1200);buzz([30,30,30])
- feedPush(p.war,{side:'blue',verb:'gift',who:name});save()
- panel.querySelector('p').innerHTML='<strong>'+tr('Tu as envoyé 10 ⚡ à ','You sent 10 ⚡ to ','Enviaste 10 ⚡ a ')+name+'</strong>'
+ feedPush(p.war,{side:'blue',verb:'gift',who:name});p.merit++;save()
+ panel.querySelector('p').innerHTML='<strong>'+tr('Tu as envoyé 10 ⚡ à ','You sent 10 ⚡ to ','Enviaste 10 ⚡ a ')+name+'</strong><br>'+tr('Merci ! +1 ★ de construction','Thanks! +1 ★ construction star','¡Gracias! +1 ★ de construcción')
  panel.querySelector('.giftRow+p').insertAdjacentHTML('afterend',act(tr('CONTINUER','CONTINUE','CONTINUAR'),'war continue'))
+}
+const teamLines=()=>{const w=p.war,weak=w.sectors.map((s,i)=>[s,i]).filter(([s])=>s.owner!=='blue').sort((a,b)=>a[0].red-b[0].red)[0]
+ return [tr('Je tiens la ligne, envoyez des boucliers !','Holding the line, send shields!','¡Aguanto la línea, enviad escudos!'),
+ weak?tr('Le SECTEUR '+(weak[1]+1)+' est faible, on y va ensemble ?','SECTOR '+(weak[1]+1)+' is weak, shall we go together?','El SECTOR '+(weak[1]+1)+' está débil, ¿vamos juntos?'):tr('On tient tout, bravo !','We hold everything, well done!','¡Lo tenemos todo, bravo!'),
+ tr('Gardez votre énergie pour ce soir.','Save your energy for tonight.','Guardad energía para esta noche.'),
+ tr('Merci pour le cadeau ⚡ !','Thanks for the ⚡ gift!','¡Gracias por el regalo ⚡!'),
+ tr('Ils attaquent au centre, soutenez le 7 !','They hit the centre, support 7!','Atacan el centro, ¡apoyad el 7!')]}
+function teamChat(){
+ const w=p.war
+ if(!w.chat)w.chat=teamLines().slice(0,3).map((text,k)=>({from:allyNames[k],text}))
+ show(tr('Tchat d’équipe','Team chat','Chat de equipo'),
+ '<div class="chatBox">'+w.chat.slice(-14).map(m=>'<div class="'+(m.me?'me':'')+'"><b>'+clean(m.from)+'</b> '+String(m.text).replace(/[<>]/g,'')+'</div>').join('')+'</div>'+
+ '<label><input id="warText" maxlength="80" placeholder="'+tr('Message à l’équipe…','Message your team…','Mensaje al equipo…')+'"></label>'+act(tr('Envoyer','Send','Enviar'),'war say'))
+ const box=panel.querySelector('.chatBox');box.scrollTop=box.scrollHeight
+}
+function teamSay(){
+ const w=p.war,text=panel.querySelector('#warText')?.value.trim()
+ if(!text)return
+ w.chat.push({from:p.name||t('Commandant'),text,me:true})
+ const lines=teamLines();w.chat.push({from:allyNames[Math.floor(Math.random()*8)],text:lines[Math.floor(Math.random()*lines.length)]})
+ w.chat=w.chat.slice(-30);save();teamChat()
 }
 function warCommand(arg){
  const w=p.war
@@ -271,11 +290,13 @@ function warCommand(arg){
  if(arg==='map'||arg==='open')return warMap()
  if(arg==='new'){newWar();return warMap()}
  if(arg==='feed')return warFeed()
+ if(arg==='chat')return teamChat()
+ if(arg==='say')return teamSay()
  if(arg==='continue'){panel.close();return}
  if(arg==='luck')return say(tr('Trèfles : ','Clovers: ','Tréboles: ')+w.luck+'/50 · '+tr('pleine, la jauge lance une frappe aérienne','when full it calls an air strike','llena, lanza un ataque aéreo'))
  if(arg==='mult'){if(wf?.phase==='ready'){wf.mult=warMults[(warMults.indexOf(wf.mult)+1)%warMults.length];paintFight()}return}
  if(arg.startsWith('sector'))return sectorSheet(Number(arg.slice(6)))
- if(arg.startsWith('fight'))return warFight(Number(arg.slice(5)))
+ if(arg.startsWith('fight')){const i=Number(arg.slice(5));if(!canAttack(w,i))return say('🔒');return warFight(i)}
  if(arg.startsWith('gift-'))return giftSent(arg.slice(5))
  if(arg.startsWith('medal')){
   const k=Number(arg.slice(5))

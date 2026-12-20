@@ -10,7 +10,7 @@ with sync_playwright() as pw:
  page.on('pageerror',lambda e: errors.append(str(e)))
  page.route('**/*',lambda r:r.abort())
  page.route('https://test.invalid/**',lambda r:r.fulfill(path=root/'www'/(urlparse(r.request.url).path.strip('/') or 'index.html')))
- page.add_init_script("""if(!localStorage.getItem('front-dacier-v1'))localStorage.setItem('front-dacier-v1',JSON.stringify({intro:false,sound:false,gold:12500,cash:100,gem:150}))""")
+ page.add_init_script("""if(!localStorage.getItem('front-dacier-v1'))localStorage.setItem('front-dacier-v1',JSON.stringify({intro:false,sound:false,gold:12500,cash:100,gem:150,coached:true}))""")
  page.goto('https://test.invalid/')
  page.locator('.newsFoot button').click()
  page.set_default_timeout(6000)
@@ -25,10 +25,10 @@ with sync_playwright() as pw:
   tap('boost')
   assert page.evaluate('battle.mult===2')
   # Three identical cash cards: ×9 combo, paid at once and merged on screen.
-  cash=page.evaluate("p.cash")
+  cash=page.evaluate("p.cash");energy=page.evaluate("battle.energy")
   page.evaluate("Math.random=()=>0.67;strikeTap(battle)")
   page.wait_for_function('battle.phase!=="spin"')
-  assert page.evaluate(f'p.cash==={cash}+2*9*2 && battle.pts===Math.round(2*dmgMul()) && battle.energy<50'),page.evaluate('[p.cash,battle.pts]')
+  assert page.evaluate(f'p.cash==={cash}+2*9*2 && battle.pts===Math.round(2*dmgMul()) && battle.energy<{energy}'),page.evaluate('[p.cash,battle.pts]')
   assert page.locator('.reel.merged').count()==3
   assert '+36' in page.inner_text('.gain')
   page.wait_for_function('battle.phase==="ready"')
@@ -76,6 +76,19 @@ with sync_playwright() as pw:
  page.wait_for_selector('dialog[open]')
  assert page.evaluate('p.trainingWins===0')
  tap('close')
+ # First battle tutorial: five tips, a forced pair on the first attack.
+ page.evaluate("Math.random=()=>0.4;p.coached=false;command('train 0')")
+ page.wait_for_selector('.coach')
+ assert '1/5' in page.inner_text('.coach')
+ page.evaluate('strikeTap(battle)')
+ page.wait_for_function('battle.phase!=="spin"')
+ assert page.evaluate('battle.cards.join()==="3,3,0"&&document.querySelectorAll(".reel.merged").length===2')
+ assert '2/5' in page.inner_text('.coach')
+ for n in range(4):
+  page.wait_for_function('battle.phase==="ready"')
+  page.evaluate('battle.dry=0;strikeTap(battle)');page.wait_for_function('battle.phase!=="spin"')
+ assert page.evaluate('p.coached') and page.locator('.coach').count()==0
+ page.evaluate("command('quit')")
  # Hold for auto, tap to stop.
  page.evaluate("command('train 0')")
  page.wait_for_selector('.frontRace')

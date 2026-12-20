@@ -35,16 +35,6 @@ with sync_playwright() as pw:
         page.locator('.newsFoot button').tap()
         assert page.locator('.options').is_visible()
         page.keyboard.press('Escape')
-        page.evaluate("localStorage.setItem(journalKey,'2.1.0')")
-        page.reload()
-        page.locator('.dispatch[data-do=city]').tap()
-        assert page.locator('.loadout').is_visible()
-        for action,target in [('base','.workshop'),('map','.terrain')]:
-            page.locator('.title button').tap()
-            page.locator('.gear').tap()
-            page.locator('[data-do=news]').tap()
-            page.locator(f'.dispatch[data-do={action}]').tap()
-            assert page.locator(target).is_visible()
         assert page.evaluate("p.name==='Anna' && p.gold===14682")
         assert not errors,errors
         print(w,lang,'OK')

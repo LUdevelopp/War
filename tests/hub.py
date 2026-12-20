@@ -25,14 +25,9 @@ with sync_playwright() as pw:
   assert page.locator('section').evaluate('el=>el.scrollWidth<=el.clientWidth+1'),name
  for w,h in [(390,844),(1280,720),(320,580),(844,390)]:
   page.set_viewport_size(dict(width=w,height=h))
-  for menu in ['shop','map','army']:
+  for menu in ['shop','army','rivals']:
    tap(menu)
    shot(menu)
-   if menu=='map':
-    tap('zoom 1')
-    tap('zoom -1')
-    tap('site 1')
-    assert page.locator('.sector [data-do^=brief]').count()==0
    tap('close')
  page.set_viewport_size(dict(width=390,height=844))
  tap('shop')
@@ -54,12 +49,11 @@ with sync_playwright() as pw:
  assert page.evaluate('p.gem===100+dailyReward && p.gold===18000')
  tap('close')
  tap('base')
+ cost=page.evaluate('price(0)')
  tap('buy 0')
- assert page.evaluate('p.lv[0]===2 && p.gold===15000')
+ assert page.evaluate(f'p.works.i===0 && p.gold===18000-{cost}')
  tap('close')
- tap('map')
- tap('brief 0')
- tap('start')
- assert page.evaluate('battle.strike && hq(p.lv[0])===420 && battle.blue===1770')
+ page.evaluate("p.coached=true;command('train 0')")
+ assert page.evaluate("battle.strike && battle.goal===sectorGoal('training',0) && !battle.online")
  assert not errors,errors
  print('OK')

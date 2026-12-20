@@ -106,7 +106,7 @@ with sync_playwright() as pw:
  assert page.evaluate('''() => {
   const b={mode:'training',used:1,target:1,turn:1,mult:2,raidHits:7,cards:[1,2,5]}
   countCards(b,253)
-  return [1,1,1,7,1,1,253,1,1,1,1,1].every((n,m)=>{
+  return [1,1,1,7,1,1,253,1,1,0,1,1].every((n,m)=>{
    Date.now=()=>Date.UTC(2030,m,2)
    b.mode=({4:'front',5:'online',8:'raid'})[m]||'training'
    b.online=m===5

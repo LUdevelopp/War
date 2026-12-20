@@ -36,7 +36,7 @@ function trainingMenu(){
 }
 function startStrike(mode='training',data){
  const online=mode==='online',level=online?1:(data||0)
- const b=battle={strike:true,online,mode,level,phase:'ready',paused:false,auto:false,last:performance.now(),elapsed:0,turn:0,energy:energyMax(),mult:1,used:0,
+ const b=battle={strike:true,online,mode,level,phase:'ready',paused:false,auto:false,last:performance.now(),elapsed:0,turn:0,energy:online?energyMax():energyNow(),mult:1,used:0,
   blue:3600,red:3600,foeRate:mode==='training'?[4,3.5,3][level]:Math.max(2.6,4-level*.15),shields:startShields(),luck:0,dry:0,loot:0,delay:0,retaliate:4,target:1,
   goal:online?0:sectorGoal(mode,level),pts:0,ally:0,foe:0,
   maxTime:mode==='training'||online?90:180,wave:1,waves:mode==='training'||online?1:3,foeTurn:0,enemyGuard:0,foeName:online?clean(data.opponent):'',countdown:data?.countdown||0}
@@ -45,7 +45,7 @@ function startStrike(mode='training',data){
  <span>${name}<small></small></span>${foe?aircraft(i):art([14,13,12][i])}<i class="dome">${shieldIcon}</i></button>`
  const heading=b.heading=online?b.foeName:mode==='front'?(level<5?'🛡️ ':'⚔️ ')+frontNames()[level%5]:mode==='raid'?'🏴‍☠️ '+tr('Raid','Raid','Incursión')+' · '+rivalNames[level%rivalNames.length]:mode==='defend'?'🚨 '+tr('Défense de la base','Base defense','Defensa de la base'):tr('Entraînement','Training','Entrenamiento')+' · '+trainingLevels()[level]
  game.innerHTML=`<div class="operation${online?'':' frontRace'}"><div class="snowfield">
- <div class="opsTop"><button class="pause" data-do="pause" aria-label="${online?t('Multijoueur'):t('Pause')}"></button><div>${heading}<small id="opTime"></small></div><div class="battery"></div></div>
+ <div class="opsTop"><button class="pause" data-do="pause" aria-label="${online?t('Multijoueur'):t('Pause')}"></button><div>${heading}<small id="opTime"></small></div><div class="battery"${online?'':' data-do="refill" role="button"'}></div></div>
  <div class="tug"><div><strong></strong><span></span><strong></strong></div><div><i></i></div></div>
  <div class="sides">${['Vega',online?clean(world?.name||t('Commandant')):escapeName(),'Atlas'].map((name,i)=>team(false,i,name)).join('')}
  ${aircraftNames().map((name,i)=>team(true,i,name)).join('')}</div>
@@ -68,8 +68,23 @@ function startStrike(mode='training',data){
  trigger.onclick=()=>{if(!held)strikeTap(b);held=false}
  b.beginAuto=()=>{held=true;b.auto=true;strikeTap(b,true)}
  wearSkins();readyLog(b)
+ if(!online&&!p.coached){b.coach=0;coach(b)}
  paintStrike(b)
  requestAnimationFrame(now=>strikeFrame(b,now))
+}
+// First solo battle: five short tips, one after each attack.
+const coachTips=()=>[
+ tr('Touche Attaquer : 3 cartes se retournent.','Tap Attack: 3 cards flip.','Toca Atacar: se giran 3 cartas.'),
+ tr('2 cartes identiques fusionnent et paient ×2,5. Avec 3 cartes identiques, c’est ×9 !','2 matching cards merge and pay ×2.5. 3 matching cards pay ×9!','2 cartas iguales se fusionan y pagan ×2,5. ¡3 iguales pagan ×9!'),
+ tr('Le bouton ×N à droite multiplie le coût en énergie et tous les gains.','The ×N button on the right multiplies the energy cost and every gain.','El botón ×N de la derecha multiplica el coste de energía y todas las ganancias.'),
+ tr('Les trèfles remplissent la jauge : à 6, attaque bonus. Les boucliers bloquent l’ennemi.','Clovers fill the gauge: at 6, bonus attack. Shields block the enemy.','Los tréboles llenan el indicador: a 6, ataque extra. Los escudos bloquean al enemigo.'),
+ tr('Atteins l’objectif ≫ avant l’ennemi. Maintiens Attaquer pour le mode auto. Touche ⚡ pour recharger avec des billets.','Reach the ≫ goal before the enemy. Hold Attack for auto. Tap ⚡ to refill with cash.','Alcanza el objetivo ≫ antes que el enemigo. Mantén Atacar para el modo automático. Toca ⚡ para recargar con billetes.')]
+function coach(b){
+ let el=game.querySelector('.coach')
+ if(b.coach>=coachTips().length){el?.remove();p.coached=true;save();return}
+ if(!el){el=document.createElement('div');el.className='coach';el.setAttribute('role','status');game.querySelector('.console').append(el)}
+ el.innerHTML='<b>'+(b.coach+1)+'/'+coachTips().length+'</b> '+coachTips()[b.coach]
+ if(!p.reduce)el.animate([{opacity:0,transform:'translate(-50%,8px)'},{opacity:1,transform:'translate(-50%,0)'}],{duration:260})
 }
 function strikeLog(text){game.querySelector('.dispatchLog').textContent=text}
 function readyLog(b){
@@ -126,6 +141,7 @@ function paintStrike(b){
  trigger.disabled=!!b.countdown||blocked||(!b.auto&&b.phase!=='ready')
  game.querySelector('.boost').disabled=b.phase!=='ready'
  trigger.innerHTML=(blocked?shieldText():b.auto?tr('Arrêter','Stop','Parar'):strikeTitle())+'<small>'+(blocked?'':b.auto?'AUTO':tr('Maintenir pour Auto','Hold for Auto','Mantén para Auto'))+'</small>'
+ if(!b.online){p.wEn=b.energy;p.wEnAt=Date.now()}
  if(b.online&&b.phase==='receipt')game.querySelector('.raidStatus').textContent=tr('Collecte automatique','Auto collect','Recogida automática')+' · '+Math.max(0,Math.ceil(b.collectIn))+' s'
 }
 function strikeTap(b,automatic=false){
@@ -141,6 +157,7 @@ function strikeTap(b,automatic=false){
  b.target=b.turn%3
  b.cards=Array.from({length:3},()=>[0,0,0,1,1,2,2,3,3,4,5,6][Math.floor(Math.random()*12)])
  if(b.dry>=6)b.cards=[0,0,0]
+ if(b.coach===0)b.cards=[3,3,0]
  spinCards(b)
 }
 function spinCards(b){
@@ -172,6 +189,7 @@ function mergeCards(b){
  for(const g of groups){
   if(g.length<2)continue
   const anchor=g.length===3?1:g[0],to=reels[anchor].getBoundingClientRect()
+  tone(g.length===3?660:520,g.length===3?.4:.2,.06,g.length===3?1320:900);buzz(g.length===3?[30,30,60]:20)
   g.forEach((i,k)=>{
    reels[i].classList.add('merged')
    if(i===anchor||p.reduce)return
@@ -204,6 +222,7 @@ function resolveStrike(b){
  tone(160,.35,.08,35);buzz(Math.min(60,20+pts))
  strikeLog(new Set(b.cards).size===1?tr('Triple !','Triple!','¡Triple!'):new Set(b.cards).size===2?tr('Paire','Pair','Pareja'):'')
  b.phase='impact';b.delay=.44
+ if(b.coach!=null&&!p.coached){b.coach++;coach(b)}
  if(bonus&&teamPts(b)<b.goal){
   b.phase='arming';b.delay=.64;b.dry=0;b.hold=0;b.auto=false
  }

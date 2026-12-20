@@ -34,7 +34,9 @@ with sync_playwright() as pw:
   page.screenshot(path=shots/f'base{w}.jpg')
   return page
  def click(page,id):
-  page.locator(f'[data-do="{id}"]:visible').last.click()
+  # Buttons in an open menu win over the ones behind it.
+  inside=page.locator(f'dialog[open] [data-do="{id}"]:visible')
+  (inside if inside.count() else page.locator(f'[data-do="{id}"]:visible')).last.click()
  a=player(1280,720)
  d=player(390,844)
  for page,name,alliance in [(a,'QA26Ax17',0),(d,'QA26Bx17',1)]:

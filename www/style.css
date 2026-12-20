@@ -1037,7 +1037,8 @@ dialog.hub.passPanel{
 .markBar u{display:block;height:100%;background:linear-gradient(90deg,#ffd24a,#ffef9c);transition:width 1s linear}
 /* Construction site in the building panel. */
 .diagram{position:relative}
-.constructing>.art{filter:grayscale(1) brightness(.75);-webkit-mask:linear-gradient(0deg,#000 calc(var(--done)*100%),#0007 calc(var(--done)*100%))}
+.constructing>.art{filter:grayscale(1) brightness(.7) opacity(.75)}
+.constructing .built{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;clip-path:inset(calc((1 - var(--done))*100%) 0 0 0);transition:clip-path 1s linear}
 .constructing .scaffold{position:absolute;inset:12% 18%;border:3px solid #c98b3b;background:repeating-linear-gradient(45deg,transparent 0 12px,#c98b3b88 12px 15px),repeating-linear-gradient(-45deg,transparent 0 12px,#c98b3b55 12px 15px);clip-path:inset(0 0 calc(var(--done)*100%) 0);transition:clip-path 1s linear}
 .constructing .hammer{position:absolute;font-style:normal;font-size:2.4em;left:20%;top:30%;animation:hammerHit .55s ease-in-out infinite;transform-origin:80% 80%}
 .constructing .hammer.two{left:auto;right:18%;top:55%;animation-delay:-.27s}
@@ -1066,11 +1067,11 @@ dialog.hub.passPanel{
 .wCrest{display:grid;place-items:center;width:2.4em;height:2.6em;font-size:1.3em;clip-path:polygon(50% 0,100% 15%,92% 75%,50% 100%,8% 75%,0 15%)}
 .blueCrest{background:linear-gradient(#5fb8ff,#0d4fae)}.redCrest{background:linear-gradient(#ff7a6a,#a3132a)}
 .region{position:relative;flex:1;margin:.3em .6em;border-radius:1em;border:2px solid #9cc3e6;background:radial-gradient(ellipse at 50% 40%,#ffffff,#dbe9f5 55%,#a9c3da),repeating-linear-gradient(120deg,transparent 0 30px,#ffffff55 30px 34px);box-shadow:inset 0 0 30px #5d84a8;min-height:12em}
-.sector{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:22%;aspect-ratio:1.15;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);display:grid;place-content:center;color:#fff;text-shadow:0 1px 2px #000;border:0;padding:0}
-.sector b{font-size:1.5em;text-align:center}.sector small{font-size:.7em;white-space:nowrap}
-.sector.blue{background:linear-gradient(#4fb0ff,#0c56b8)}.sector.red{background:linear-gradient(#ff6f5e,#a8172e)}.sector.grey{background:linear-gradient(#b8c2cc,#6b7886)}
-.sector i{position:absolute;top:8%;right:22%}.sector i svg{width:1.1em}
-.sector:active{filter:brightness(1.3)}
+.wSec{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:22%;aspect-ratio:1.15;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);display:grid;place-content:center;color:#fff;text-shadow:0 1px 2px #000;border:0;padding:0}
+.wSec b{font-size:1.5em;text-align:center}.wSec small{font-size:.7em;white-space:nowrap}
+.wSec.blue{background:linear-gradient(#4fb0ff,#0c56b8)}.wSec.red{background:linear-gradient(#ff6f5e,#a8172e)}.wSec.grey{background:linear-gradient(#b8c2cc,#6b7886)}
+.wSec i{position:absolute;top:8%;right:22%}.wSec i svg{width:1.1em}
+.wSec:active{filter:brightness(1.3)}
 .wMedals{display:flex;align-items:center;gap:.5em;margin:.2em .6em;padding:.4em .6em;background:#0b1830;border:1px solid #d9b04a88;border-radius:.6em}
 .wMedals>div{flex:1}
 .wProg{position:relative;height:.6em;margin:.5em .4em .2em;border-radius:1em;background:#26364f}.wProg i{display:block;height:100%;border-radius:1em;background:linear-gradient(90deg,#ffd24a,#ffefa0)}
@@ -1080,7 +1081,7 @@ dialog.hub.passPanel{
 .wFeed{list-style:none;margin:.2em .6em;padding:0;display:grid;gap:.25em;font-size:.82em}
 .wFeed li{display:flex;align-items:center;gap:.5em;padding:.3em .5em;border-radius:.4em;background:#0f2240}
 .wFeed li small{margin-left:auto;white-space:nowrap;color:#cfe3ff}
-.wFeed .flag{font-size:1.2em}.wFeed .blue .flag{color:#4fb0ff}.wFeed .red .flag{color:#ff5d5d}
+.wFeed .wFlag{font-size:1.2em}.wFeed .blue .wFlag{color:#4fb0ff}.wFeed .red .wFlag{color:#ff5d5d}
 .wFeed.full{max-height:55dvh;overflow:auto}
 .warMap .link{margin:.2em auto .6em}
 .sheet .dom{display:flex;align-items:center;gap:.5em}.sheet .dom>div{flex:1;height:.8em;border-radius:1em;background:#d3283c;overflow:hidden}.sheet .dom i{display:block;height:100%;background:#2b8fff}
@@ -1091,8 +1092,8 @@ dialog.hub.passPanel{
 .domBar i{display:block;height:100%;border-radius:1em 0 0 1em;background:linear-gradient(#6fd0ff,#0b6fd6);transition:width .5s cubic-bezier(.3,1.4,.6,1)}
 .domBar u{position:absolute;left:50%;top:-1.05em;transform:translateX(-50%);text-decoration:none;font-size:.8em}
 .snowField{position:relative;flex:1.1;min-height:9em;margin-top:.4em;background:linear-gradient(#0a1a3399,transparent 25%),url(art/snow.webp) center/cover;perspective:600px;overflow:hidden}
-.track{position:absolute;width:22%;height:140%;left:25%;top:-20%;transform:rotateX(55deg) rotate(18deg);background:repeating-linear-gradient(#8aa5bd66 0 6px,transparent 6px 14px);opacity:.6}
-.track.t2{left:58%;transform:rotateX(55deg) rotate(-14deg)}
+.wTrack{position:absolute;width:22%;height:140%;left:25%;top:-20%;transform:rotateX(55deg) rotate(18deg);background:repeating-linear-gradient(#8aa5bd66 0 6px,transparent 6px 14px);opacity:.6}
+.wTrack.t2{left:58%;transform:rotateX(55deg) rotate(-14deg)}
 .flagPole{position:absolute;left:50%;top:12%;font-size:2.4em;transform:translateX(-50%);animation:flutter 1.4s ease-in-out infinite alternate}
 @keyframes flutter{to{transform:translateX(-50%) skewX(-6deg)}}
 .hedge{position:absolute;left:22%;top:18%;font-size:1.8em;color:#3c3f45;font-weight:bold}.hedge.h2{left:72%;top:26%}
@@ -1125,11 +1126,11 @@ dialog.hub.passPanel{
 .face:before,.face:after{content:'';position:absolute;left:0;right:0;height:12%;background:radial-gradient(circle at 10% 100%,#fff 30%,transparent 31%) 0 0/22% 100%,linear-gradient(#fff,#e6f3ff);pointer-events:none}
 .face:before{top:0;clip-path:polygon(0 0,100% 0,100% 60%,85% 100%,70% 55%,52% 95%,35% 50%,18% 90%,0 60%)}
 .face:after{bottom:0;transform:rotate(180deg);clip-path:polygon(0 0,100% 0,100% 60%,80% 95%,60% 55%,40% 100%,20% 50%,0 70%)}
-.back{background:radial-gradient(ellipse at 50% 45%,#47b4ff,#0a4f9e 75%),repeating-radial-gradient(circle,#ffffff14 0 3px,transparent 3px 14px)}
-.back b{font-size:1.5em;line-height:1;text-align:center;font-weight:900;color:#eaf4ff;text-shadow:0 3px 0 #06305e,0 0 10px #0006;letter-spacing:.03em}
-.front{transform:rotateY(180deg);background:radial-gradient(ellipse at 50% 45%,#5cc0ff,#0c5aae 75%)}
-.front svg,.front .art{width:62%;height:auto;--s:62%;aspect-ratio:1;filter:drop-shadow(0 4px 3px #0007)}
-.front small{position:absolute;bottom:13%;font-weight:bold;font-size:.8em}
+.wBackFace{background:radial-gradient(ellipse at 50% 45%,#47b4ff,#0a4f9e 75%),repeating-radial-gradient(circle,#ffffff14 0 3px,transparent 3px 14px)}
+.wBackFace b{font-size:1.5em;line-height:1;text-align:center;font-weight:900;color:#eaf4ff;text-shadow:0 3px 0 #06305e,0 0 10px #0006;letter-spacing:.03em}
+.wFrontFace{transform:rotateY(180deg);background:radial-gradient(ellipse at 50% 45%,#5cc0ff,#0c5aae 75%)}
+.wFrontFace svg,.wFrontFace .art{width:62%;height:auto;--s:62%;aspect-ratio:1;filter:drop-shadow(0 4px 3px #0007)}
+.wFrontFace small{position:absolute;bottom:13%;font-weight:bold;font-size:.8em}
 .wCard.match .face{border-color:#ffd24a;box-shadow:0 0 0 2px #a8770b,0 0 18px #ffd24a}
 .wControls{display:flex;align-items:stretch;gap:3%;padding:.3em 4% max(.8em,env(safe-area-inset-bottom))}
 .luckBtn{width:20%;border-radius:.7em;background:linear-gradient(#5fae86,#2f6b51);border:2px solid #b9f5d6;display:grid;place-items:center;color:#fff;padding:.2em}
@@ -1149,3 +1150,11 @@ dialog.hub.passPanel{
 .still .wCard .inner,.still .zap{transition:none;animation:none}
 .giftPick:disabled{filter:none;opacity:.55}.giftPick.chosen:disabled{opacity:1}
 @keyframes hammerHit{0%,100%{transform:rotate(0)}40%{transform:rotate(-14deg) translateY(-12%)}60%{transform:rotate(8deg)}}
+.coach{position:absolute;z-index:5;left:50%;bottom:calc(22% + .6em);transform:translateX(-50%);width:88%;padding:.55em .8em;border-radius:.7em;background:#fff8d8;color:#2a2108;border:2px solid #e8b53a;box-shadow:0 4px 12px #0008;font-size:.92em;line-height:1.25;pointer-events:none;text-align:center}
+.coach:after{content:'';position:absolute;left:50%;bottom:-.6em;margin-left:-.6em;border:.6em solid transparent;border-top-color:#e8b53a;border-bottom:0}
+.coach b{display:inline-block;margin-right:.3em;padding:0 .45em;border-radius:1em;background:#e8b53a;color:#fff}
+.wSec.far{filter:saturate(.6) brightness(.85)}
+.sheet+.wLocked,.wLocked{color:#ffd96a;text-align:center}
+.wLinks{display:flex;justify-content:center;gap:1em;margin:.2em auto .6em}
+/* On wide screens the war keeps its portrait layout, centred. */
+.warMap,.warFight{left:0;right:0;margin-inline:auto;width:min(100%,62dvh);box-shadow:0 0 0 100vmax #060e1c}

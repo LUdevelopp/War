@@ -105,17 +105,18 @@ const regionScore=r=>p.map.owners[r].filter(o=>o===myTeamIndex()).length
 function mapHome(){
  mapInit();document.body.append(toast)
  const r=p.map.region,score=regionScore(r)
- const pins=[[18,26],[50,30],[78,28],[24,58],[54,56],[82,68]]
+ const pins=[[62,52],[30,30],[76,30],[24,66],[82,66],[46,80]]
  const money=(i,n,t)=>act(art(i)+fmt(n)+'<span class="plus">+</span>','shop '+t,'money')
  game.innerHTML=`<div class="mapScene">
  <header>${act(`<div class="avatar">${art(0)}<span class="level">${level()}</span></div><div class="name">${escapeName()}<span class="xp"><i style="width:${xp()%100}%"></i></span></div>`,'profile','player')}
  <div class="wallet">${money(1,p.gold,1)}${money(2,p.cash,2)}${money(3,p.gem,3)}<button aria-label="${t('Réglages')}" class="gear" data-do="settings">${gear}</button></div></header>
+ ${act('<span>'+tr('OFFRE SPÉCIALE','SPECIAL OFFER','OFERTA ESPECIAL')+'</span><b>'+tr('OBTENIR','GET IT','OBTENER')+'</b>','shop','offerBanner')}
  <div class="mapTop">
   ${act('<img src="art/pass.webp" alt=""><span>'+tr('Passe de combat','Combat Pass','Pase de combate')+'</span>'+badge(passClaimable()),'pass','mapCard passCard')}
   ${act('<span class="podium">🏆</span><span>'+tr('Classements','Rankings','Clasificaciones')+'</span>','ranking','mapCard')}
-  ${act('<span class="podium">🎁</span><span>'+tr('Offre spéciale','Special offer','Oferta especial')+'</span>','shop','mapCard')}
+  ${act('<span class="podium">🎖️</span><span>'+tr('Médailles','Medals','Medallas')+' · '+(p.medals||0)+'</span>','rivals','mapCard')}
  </div>
- <div class="worldMap">${mapRegions().map((name,i)=>`<button data-do="region ${i}" class="regionPin ${i===r?'now':i<r?'done':''}" style="left:${pins[i][0]}%;top:${pins[i][1]}%"><span>${i<r?'✓':i===r?'★':'🔒'}</span><small>${name}</small><b>${regionScore(i)}/4</b></button>`).join('')}</div>
+ <div class="worldMap">${mapRegions().map((name,i)=>`<button data-do="region ${i}" class="regionPin ${i===r?'now':i<r?'done':''}" style="left:${pins[i][0]}%;top:${pins[i][1]}%"><span class="compass">${i<r?'✓':'✦'}</span><small>${name}</small><b>${regionScore(i)}/4</b></button>`).join('')}</div>
  <div class="versus"><div>${p.team.icon}<b>${clean(p.team.name)}</b></div><strong>${score} - ${4-score}</strong><div>${teamList()[(myTeamIndex()+1)%5].icon}<b>${teamList()[(myTeamIndex()+1)%5].name}</b></div></div>
  <div class="fronts">${act('<i></i>'+tr('Entraînement','Training','Entrenamiento'),'training','worldBtn cityBtn')}${act('<i></i>'+tr('Fronts','Fronts','Frentes'),'rivals','worldBtn frontsBtn')}${act('<i></i>'+t('Multijoueur'),'world','worldBtn')}</div>
  <nav class="dock">${act(art(8)+'<span>BASE</span>','basehome','active')}${act('<span class="dockIcon">'+p.team.icon+'</span><span>'+tr('GROUPE','GROUP','GRUPO')+'</span>','team')}${act('<span class="dockIcon">📻</span><span>'+tr('NOUVELLES','NEWS','NOTICIAS')+'</span>'+badge(pendingOrders()),'missions')}${act('<span class="dockIcon">💬</span><span>'+tr('TCHAT','CHAT','CHAT')+'</span>','chat')}${act(art(15)+'<span>'+t('COMBATTRE')+'</span>','region '+r,'fight')}</nav></div>`

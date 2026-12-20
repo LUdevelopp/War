@@ -1,6 +1,6 @@
 const game=document.querySelector('#game'), panel=document.querySelector('#panel'), toast=document.querySelector('#toast')
 const key='front-dacier-v1'
-const initial={baseIndex:0,merit:0,dailyAt:0,lang:'fr',name:'',gold:150,cash:100,gem:5,hero:0,fort:1,armor:0,cityWins:0,titans:0,heroesWon:0,valor:0,pass:[],seasonPass:null,prologue:false,lv:[0,0,0,0],works:null,front:0,medals:0,raidAt:0,defendAt:0,flipDay:0,flips:3,flipped:[],chat:null,giftDay:0,domination:0,team:null,map:null,wins:0,onlineWins:0,onlineLosses:0,trainingWins:0,cleared:0,deploy:0,claimed:[],mail:true,crate:0,sound:true,volume:65,music:0,vibrate:true,ambience:true,notify:false,intro:true,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false,health:false}
+const initial={baseIndex:0,merit:0,dailyAt:0,lang:'fr',name:'',gold:150,cash:100,gem:5,hero:0,fort:1,armor:0,cityWins:0,titans:0,heroesWon:0,valor:0,pass:[],seasonPass:null,prologue:false,lv:[0,0,0,0],works:null,front:0,medals:0,raidAt:0,defendAt:0,flipDay:0,flips:3,flipped:[],chat:null,giftDay:0,domination:0,wins:0,onlineWins:0,onlineLosses:0,trainingWins:0,cleared:0,deploy:0,claimed:[],mail:true,crate:0,sound:true,volume:65,music:0,vibrate:true,ambience:true,notify:false,intro:true,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false,health:false}
 let p={...initial},battle=null,ctx,timer,selected=0,baseVideo
 try{
  const saved=JSON.parse(localStorage.getItem(key))
@@ -37,7 +37,7 @@ function tone(hz=420,d=.09,v=.045,end=hz*1.35){
  o.connect(g);g.connect(ctx.destination);o.start();o.stop(t+d)
 }
 const badge=n=>n?`<b class="badge">${n}</b>`:''
-function baseHome(){
+function home(){
  document.body.append(toast)
  let ready=p.crate<=Date.now(),count=pendingOrders()
  const tile=(i,t,id,b='',cls='')=>act(art(i)+'<span>'+t+'</span>'+badge(b),id,'tile '+cls)
@@ -45,14 +45,15 @@ function baseHome(){
  const marker=(i,x,y)=>p.works?.i===i?`<button data-do="upgrade ${i}" class="marker works" style="--left:${x}%;--ypos:${y}%"><span class="worker">👷</span> ${buildings[i]} ${levelIcon(p.lv[i])}→${levelIcon(p.lv[i]+1)} · <b>${fmtTime(workLeft())}</b></button>`:`<button data-do="upgrade ${i}" class="marker ${p.lv[i]>=6?'max':p.lv[i]?'':'unbuilt'}" style="--left:${x}%;--ypos:${y}%">${levelIcon(p.lv[i])} ${buildings[i]}${p.lv[i]?' · '+p.lv[i]:''}${p.lv[i]<6?'<i class="up"></i>':' ✓'}</button>`
  game.innerHTML=`<div class="scene" style="background-image:linear-gradient(#1241764f,transparent 19%,transparent 78%,#04142588),url(${basePoster()})">${marker(1,19,35)}${marker(0,50,26)}${marker(2,82,31)}</div>
  <header>${act(`<div class="avatar">${art(0)}<span class="level">${level()}</span></div><div class="name">${escapeName()}<span class="xp"><i style="width:${xp()%100}%"></i></span></div>`,'profile','player')}
- <div class="wallet">${money(1,p.gold,1)}${money(2,p.cash,2)}${money(3,p.gem,3)}<button aria-label="${t('Réglages')}" class="gear hudGear" data-do="settings"><img src="art/hud-options.webp" alt="Options"></button></div></header>
- ${act('🗺️ '+tr('Carte','Map','Mapa'),'maphome','backMap')}<aside class="side">${tile(4,t('Missions'),'missions',count)}${tile(5,t('Courrier'),'mail',p.mail?1:0)}</aside>
+ <div class="wallet">${money(1,p.gold,1)}${money(2,p.cash,2)}${money(3,p.gem,3)}<button aria-label="${t('Réglages')}" class="gear" data-do="settings">${gear}</button></div></header>
+ <aside class="side">${tile(4,t('Missions'),'missions',count)}${tile(5,t('Courrier'),'mail',p.mail?1:0)}</aside>
  <aside class="side right">${tile(6,ready?t('Gratuit'):t('Caisse'),'crate','','chest '+(ready?'free':''))}${tile(7,t('Trophées'),'trophies')}</aside>
- <nav class="dock hudDock">${act('<img src="art/hud-base.webp" alt="BASE">','basehome')}${act('<img src="art/hud-groupe.webp" alt="GROUPE">','team')}${act('<img src="art/hud-nouvelles.webp" alt="NOUVELLES">'+badge(count),'missions')}${act('<img src="art/hud-tchat.webp" alt="TCHAT">','chat')}</nav>`
+ ${act('<img src="art/pass.webp" alt=""><span>'+tr('Passe','Pass','Pase')+'</span>'+badge(passClaimable()),'pass','passBtn')}
+ <div class="fronts">${act('<i></i>'+tr('Entraînement','Training','Entrenamiento'),'training','worldBtn cityBtn')}${act('<i></i>'+tr('Fronts','Fronts','Frentes')+(p.defendAt&&p.defendAt<=Date.now()?' 🚨':''),'rivals','worldBtn frontsBtn')}${act('<i></i>'+t('Multijoueur'),'world','worldBtn')}</div>
+ <nav class="dock">${[t('Base'),t('Armée'),t('Carte'),t('Boutique')].map((t,i)=>act(art(i+8)+'<span>'+t+'</span>'+(i===3&&p.dailyAt<=Date.now()?'<b class="dailyDot"></b>':''),['base','army','world','shop'][i],i?'':'active')).join('')}${act(art(15)+'<span>'+t('COMBATTRE')+'</span>','world','fight')}</nav>`
  game.querySelector('.scene').dataset.camp=p.baseIndex
  livingBase()
 }
-function home(){mapHome()}
 // The base menu background is a silent looping film of the same artwork:
 // turret scanning, soldiers on patrol, flag waving. One persistent element
 // is moved into each freshly rendered scene so the loop never restarts.
@@ -103,7 +104,7 @@ document.addEventListener('fullscreenchange',()=>{
 function command(id){
  const [a,arg]=id.split(' '),i=Number(arg),lv=p.lv[i],currency='gold'
  switch(a){
- case 'close':if(panel.open)panel.close();return
+ case 'close':panel.close();return
  case 'advance':case 'merit':campAction(a,i);return
  case 'base':upgradeView(0);return
  case 'site':focusSite(i);return
@@ -136,18 +137,9 @@ function command(id){
  if(p.works){say(tr('Travaux déjà en cours sur ','Works already running on ','Ya hay obras en ')+buildings[p.works.i]);return}p[currency]-=price(i);startWorks(i);return
  case 'speed':speedWorks();return
  case 'rivals':rivalsHub();return
- case 'maphome':if(panel.open)panel.close();home();return
- case 'basehome':if(panel.open)panel.close();baseHome();return
- case 'region':regionView(i);return
- case 'dept':deptBattle(i);return
- case 'team':teamView();return
- case 'jointeam':joinTeam(i);return
- case 'createteam':createTeam();return
- case 'revenge':revengeBattle();return
- case 'news':command('journal');return
- case 'front':if(i!==(p.front||0)){say('🔒');return}if(panel.open)panel.close();startStrike('front',i);return
- case 'raid':if((p.raidAt||0)>Date.now()){say('⏱ '+Math.ceil((p.raidAt-Date.now())/60000)+' min');return}if(panel.open)panel.close();startStrike('raid',Math.floor(Math.random()*rivalNames.length));return
- case 'defend':if(panel.open)panel.close();startStrike('defend',0);return
+ case 'front':if(i!==(p.front||0)){say('🔒');return}panel.close();startStrike('front',i);return
+ case 'raid':if((p.raidAt||0)>Date.now()){say('⏱ '+Math.ceil((p.raidAt-Date.now())/60000)+' min');return}panel.close();startStrike('raid',Math.floor(Math.random()*rivalNames.length));return
+ case 'defend':panel.close();startStrike('defend',0);return
  case 'flip':flipView();return
  case 'flipcard':flipCard(i);return
  case 'chat':chatView();return
@@ -172,16 +164,16 @@ function command(id){
  case 'movieSettings':cinema('settings');return
  case 'trophies':show(t('Trophées'),row(7,p.onlineWins+' '+tr('victoires en ligne','online wins','victorias en línea'),p.trainingWins+' '+tr('victoires en entraînement','training wins','victorias en entrenamiento'))+row(12,p.deploy+' '+tr('assauts','strikes','asaltos'),upgrades()+' '+t('améliorations'))+'<div class="extras">'+act(orderTabs()[3],'missions 3')+act(t('Classement'),'refresh 0')+'</div>');return
  case 'training':trainingMenu();return
- case 'train':if(!trainingUnlocked(i)){say(tr('Construis la Caserne au niveau ','Build the Barracks to level ','Construye el Cuartel al nivel ')+(i===1?2:4));return}if(panel.open)panel.close();startStrike('training',i);return
+ case 'train':if(!trainingUnlocked(i)){say(tr('Construis la Caserne au niveau ','Build the Barracks to level ','Construye el Cuartel al nivel ')+(i===1?2:4));return}panel.close();startStrike('training',i);return
  case 'aim':selectAir(battle,i);return
  case 'boost':if(battle?.strike&&battle.phase==='ready'){battle.mult=({1:2,2:5,5:10,10:50,50:1})[battle.mult];paintStrike(battle)}return
  case 'burst':case 'scope':case 'claimStrike':droneAction(a,i);return
  case 'pause':if(battle.online)return netAction('matchMenu');battle.paused=true;battle.hold=0;show(t('Pause'),'<p>'+tr('Entraînement','Training','Entrenamiento')+'</p>'+act(t('Reprendre'),'resume')+act(t('Abandonner'),'quit','action dark'),'resume');return
- case 'resume':if(panel.open)panel.close();battle.paused=false;battle.last=performance.now();return
+ case 'resume':panel.close();battle.paused=false;battle.last=performance.now();return
  case 'quit':battle=null;break
  default:return netAction(a,arg)
  }
- save();if(panel.open)panel.close();home()
+ save();panel.close();home()
 }
 document.addEventListener('click',e=>{
  const button=e.target.closest('[data-do]')
@@ -195,7 +187,7 @@ setInterval(()=>{
   if(!baseVideo.isConnected||document.hidden||panel.open||p.reduce)baseVideo.pause()
   else if(baseVideo.paused)baseVideo.play().catch(()=>{})
  }
- if(!battle&&p.crate<=Date.now()&&game.querySelector('.chest:not(.free)'))baseHome()
+ if(!battle&&p.crate<=Date.now()&&game.querySelector('.chest:not(.free)'))home()
 },1000)
 
 preferences();home();intro()

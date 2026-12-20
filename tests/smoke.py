@@ -34,9 +34,9 @@ with sync_playwright() as pw:
         assert page.locator('[aria-pressed=true]').get_attribute('lang') == lang
         assert page.locator('section').evaluate('el=>el.scrollWidth<=el.clientWidth')
         page.reload()
-        page.wait_for_selector('.fight')
+        page.wait_for_selector('.hudDock')
         assert page.locator('html').get_attribute('lang')==lang
-        assert page.inner_text('.fight')==fight
+        assert page.locator('.hudDock img').count()==4
         assert page.evaluate('p.name==="Alpha" && p.cleared===2 && p.lv[0]===3 && p.gold===4550')
         click('basehome')
         for action in ['base','profile','settings','missions','mail','crate','shop','army','trophies','training','upgrade 2','pass']:
@@ -45,7 +45,7 @@ with sync_playwright() as pw:
             if action=='settings':click('help')
             click('close')
         page.reload()
-        page.wait_for_selector('.fight')
+        page.wait_for_selector('.hudDock')
         click('training')
         page.wait_for_selector('[data-do="train 1"]')
         page.keyboard.press('Enter')

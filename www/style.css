@@ -897,3 +897,8 @@ dialog{border:.24rem solid #ffd05088;box-shadow:0 1.2rem 3.5rem #000d,inset 0 .1
 .offerBanner{background:linear-gradient(90deg,#16263f,#4a3408 72%,#a8760e);border:.26rem solid #e8b23e;color:#ffd94d;text-shadow:0 .14rem .2rem #000}
 .mapCard{border:.26rem solid #e8b23e;background:linear-gradient(160deg,#2a4d7e,#12263f)}
 .versus{border:.26rem solid #e8b23e}
+@media (orientation:landscape){
+ .hudDock img{height:8.5rem;width:auto;margin:auto}
+ .mapScene .fronts{bottom:calc(17rem + var(--safe))}
+ .versus{bottom:calc(11.5rem + var(--safe))}
+}

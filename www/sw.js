@@ -1,5 +1,5 @@
-const build='bb99df2583c474afb478'
-const files=["aircraft.js", "app.webmanifest", "art/base-live-wide.mp4", "art/base-live.mp4", "art/base.webp", "art/city.webp", "art/dawn-mobile.webp", "art/dawn.webp", "art/drone.webp", "art/front.webp", "art/game.woff2", "art/heroes.webp", "art/icon.png", "art/icons.webp", "art/invasion.webp", "art/journal.webp", "art/map.webp", "art/packs.webp", "art/portrait.webp", "art/snow.webp", "art/valmont.mp4", "art/world.webp", "camp.js", "cinema.js", "game.js", "hub.js", "index.html", "intro.js", "journal.js", "languages.js", "online.js", "options.js", "orders.js", "shop.js", "siege.js", "strike.js", "style.css", "updates.js"]
+const build='aba4cde62767a7892ae7'
+const files=["aircraft.js", "app.webmanifest", "art/base-live-wide.mp4", "art/base-live.mp4", "art/base.webp", "art/city.webp", "art/dawn-mobile.webp", "art/dawn.webp", "art/drone.webp", "art/front.webp", "art/game.woff2", "art/heroes.webp", "art/icon.png", "art/icons.webp", "art/invasion.webp", "art/journal.webp", "art/map.webp", "art/packs.webp", "art/portrait.webp", "art/snow.webp", "art/valmont.mp4", "art/world.webp", "camp.js", "cinema.js", "game.js", "hub.js", "index.html", "intro.js", "journal.js", "languages.js", "life.js", "online.js", "options.js", "orders.js", "shop.js", "siege.js", "strike.js", "style.css", "updates.js"]
 const version='acier-v2-'+build
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version)

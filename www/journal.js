@@ -1,5 +1,7 @@
 // Newest release first. Its version is also the one shown in settings and at startup.
 const releases=[
+ {version:'3.7.0',icon:15,title:['Jour, nuit et saisons','Day, night and seasons','Día, noche y estaciones'],
+  note:['La base vit au rythme de ton heure : aube, jour, crépuscule et nuit étoilée, météo changeante (pluie, neige, brouillard, orage), patrouilles, hélicoptère… et la base se décore pour Noël, Halloween et Pâques.','The base follows your local time: dawn, day, dusk and starry night, changing weather (rain, snow, fog, storms), patrols, a helicopter… and the base dresses up for Christmas, Halloween and Easter.','La base sigue tu hora local: amanecer, día, atardecer y noche estrellada, clima cambiante (lluvia, nieve, niebla, tormentas), patrullas, un helicóptero… y la base se decora para Navidad, Halloween y Pascua.']},
  {version:'3.6.0',icon:8,title:['Base vivante','Living base','Base viva'],
   note:['Le menu prend vie : la tourelle du char pivote, les soldats patrouillent et le drapeau ondule sur la base.','The menu comes alive: the tank turret scans, soldiers patrol and the flag waves over the base.','El menú cobra vida: la torreta del tanque gira, los soldados patrullan y la bandera ondea sobre la base.']},
  {version:'3.5.0',icon:14,title:['Ciel de feu','Skyfire','Cielo de fuego'],

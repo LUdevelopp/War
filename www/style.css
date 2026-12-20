@@ -10,11 +10,22 @@ button:active{scale:.95}
 button:disabled{cursor:default;filter:grayscale(.7) brightness(.75)}
 .art{display:inline-block;width:var(--s,4rem);height:var(--s,4rem);flex:none;background:url(art/icons.webp) var(--x) var(--y)/400% 400% no-repeat;vertical-align:middle;filter:drop-shadow(0 .14rem .08rem #06132380);pointer-events:none}
 .scene{position:absolute;inset:0;background:linear-gradient(#1241764f,transparent 19%,transparent 78%,#04142588),url(art/base.webp) center/100% 100%}
-.baseLive{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.scene:after{content:'';position:absolute;inset:0;background:linear-gradient(#1241764f,transparent 19%,transparent 78%,#04142588);pointer-events:none}
-.scene .marker{z-index:1}
-.scene[data-camp="1"] .baseLive{filter:sepia(.38) hue-rotate(-16deg) saturate(1.25)}
-.scene[data-camp="2"] .baseLive{filter:hue-rotate(16deg) brightness(.84) saturate(.85)}
+.scene{--grade:saturate(1);--camp:saturate(1)}
+.scene[data-phase="dawn"]{--grade:brightness(.9) sepia(.32) hue-rotate(-12deg) saturate(1.12)}
+.scene[data-phase="dusk"]{--grade:brightness(.82) sepia(.42) hue-rotate(-18deg) saturate(1.2)}
+.scene[data-phase="night"]{--grade:brightness(.52) saturate(.68) hue-rotate(14deg)}
+.scene[data-weather="rain"] .baseLive,.scene[data-weather="storm"] .baseLive{--grade:brightness(.78) saturate(.8)}
+.scene[data-phase="night"][data-weather="rain"] .baseLive,.scene[data-phase="night"][data-weather="storm"] .baseLive{--grade:brightness(.44) saturate(.6) hue-rotate(14deg)}
+.scene[data-camp="1"]{--camp:sepia(.38) hue-rotate(-16deg) saturate(1.25)}
+.scene[data-camp="2"]{--camp:hue-rotate(16deg) brightness(.84) saturate(.85)}
+.baseLive{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;filter:var(--grade) var(--camp);transition:filter 1.6s}
+.scene:after{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(#1241764f,transparent 19%,transparent 78%,#04142588);pointer-events:none}
+.scene[data-phase="night"]:after{background:linear-gradient(#04102acc,transparent 30%,transparent 68%,#020a24e6)}
+.scene[data-phase="dusk"]:after{background:linear-gradient(#5a24084d,transparent 34%,transparent 70%,#1c0d2acc)}
+.scene[data-phase="dawn"]:after{background:linear-gradient(#7a3a1040,transparent 32%,transparent 72%,#101c3ccc)}
+.lifeCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.lifeChip{position:absolute;z-index:3;left:var(--edge);bottom:calc(8.4rem + var(--safe));padding:.42rem .8rem;border-radius:2rem;background:#0a1e38b8;border:.12rem solid #ffffff38;font-size:1.25rem;letter-spacing:.02em;pointer-events:none;backdrop-filter:blur(3px)}
+.scene .marker{z-index:3}
 header,.money,.wallet,.player,.dock,.marker,.fight,.gear,.side,.tile,.action,.battleHud,.division,.cards,.energy,.target{display:flex;align-items:center;justify-content:center}
 header{position:absolute;top:var(--top);left:var(--edge);right:var(--edge);justify-content:space-between;align-items:flex-start}
 .player,.money,.gear,.marker{background:linear-gradient(#263e5aec,#101f35ed);box-shadow:inset 0 .13rem #ffffff46,0 .22rem .2rem #05132960;border:.18rem solid #0b1c31;border-radius:1rem}
@@ -139,6 +150,7 @@ input{background:#06172b;width:60%;padding:.4em;border-radius:.4em;user-select:t
  .marker:nth-child(2){top:32%}
  .marker:last-child{left:83%;top:43%}
  .dock{height:calc(8.7rem + var(--safe));padding-right:var(--edge)}
+ .lifeChip{bottom:calc(9.4rem + var(--safe));font-size:1.35rem}
  .dock .fight{width:24rem;font-size:2.56rem;bottom:calc(10.3rem + var(--safe));right:calc(50% - 12rem)}
  .dock>button{padding-bottom:.95rem;--s:6.25rem}
  .division{display:block;padding:.68rem}

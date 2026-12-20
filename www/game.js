@@ -58,7 +58,9 @@ function home(){
 // is moved into each freshly rendered scene so the loop never restarts.
 function livingBase(){
  const scene=game.querySelector('.scene')
- if(!scene||p.reduce){baseVideo?.pause();return}
+ if(!scene){baseVideo?.pause();return}
+ lifeAttach(scene)
+ if(p.reduce){baseVideo?.pause();return}
  const src=matchMedia('(max-aspect-ratio:4/5)').matches?'art/base-live.mp4':'art/base-live-wide.mp4'
  if(!baseVideo){
   baseVideo=document.createElement('video')

@@ -3,20 +3,20 @@ function hub(title,html,mode){
  panel.className='hub '+mode
 }
 function upgradeView(i){
- const lv=p.lv[i],next=Math.min(6,lv+1),currency=i?2:1,canPay=(i?p.cash:p.gold)>=price(i)
+ const lv=p.lv[i],next=Math.min(6,lv+1),currency=1,canPay=p.gold>=price(i)
  const names=[buildings[0],...units],icons=[8,12,13,14]
  function meter(label,value,max){
   const before=value(lv),after=value(next)
   return `<div class="meter"><div>${t(label)} <span>${before}${lv<6?' <strong>+'+(after-before)+'</strong>':''}</span></div>
    <div class="track"><i style="width:${100*after/max}%"></i><b style="width:${100*before/max}%"></b></div></div>`
  }
- const tabs=names.map((n,j)=>`<button data-do="upgrade ${j}" aria-pressed="${i===j}">${art(icons[j])}<span>${n}<small>${t('Niv.')} ${p.lv[j]} / 6</small></span></button>`).join('')
+ const tabs=names.map((n,j)=>`<button data-do="upgrade ${j}" aria-pressed="${i===j}">${art(icons[j])}<span>${n}<small>${p.lv[j]?t('Niv.')+' '+p.lv[j]+' / 6':tr('À construire','To build','Por construir')}</small></span></button>`).join('')
  const preview=i?meter('Points de vie',l=>stat(life[i-1],l+baseBonus()),stat(life[i-1],6+baseBonus()))+meter('Dégâts',l=>stat(power[i-1],l+baseBonus()),stat(power[i-1],6+baseBonus())):meter('Points de vie',hq,hq(6))
  const caption=i?tr('Chaque niveau augmente les dégâts des cartes en entraînement.','Every level increases card damage in training.','Cada nivel aumenta el daño de cartas en entrenamiento.'):t('Résiste aux attaques ennemies')
- const upgrade=lv===6?'<strong>'+t('Niveau maximum atteint')+'</strong>':act((canPay?t('Améliorer'):t('Boutique'))+' '+art(currency)+' '+fmt(price(i)),canPay?'buy '+i:'shop '+currency)
- hub(t('Améliorations'),wallet()+baseOverview()+`<div class="workshop">
+ const upgrade=lv===6?'<strong>'+t('Niveau maximum atteint')+'</strong>':act((lv?tr('Améliorer','Upgrade','Mejorar'):tr('Construire','Build','Construir'))+' '+art(currency)+' '+fmt(price(i)),'buy '+i)
+ hub(tr('Construire la base','Build your base','Construye tu base'),wallet()+baseOverview()+`<div class="workshop">
  <div class="roster">${tabs}</div>
- <div class="blueprint"><div class="diagram">${art(icons[i])}<span>${t('Niv.')} ${lv}${lv<6?' → '+next:''}</span></div>
+ <div class="blueprint"><div class="diagram">${art(icons[i])}<span>${lv?t('Niv.')+' '+lv:tr('Terrain vide','Empty plot','Terreno vacío')}${lv<6?' → '+next:''}</span></div>
  <h2>${buildings[i]}</h2><small>${caption}</small>
  ${preview}
  <div class="upgradeFoot">${lv<6&&!canPay&&p.merit<meritPrice(i)?'<small>'+t('Ressources insuffisantes')+'</small>':''}${upgrade}

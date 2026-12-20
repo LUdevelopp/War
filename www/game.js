@@ -1,6 +1,6 @@
 const game=document.querySelector('#game'), panel=document.querySelector('#panel'), toast=document.querySelector('#toast')
 const key='front-dacier-v1'
-const initial={baseIndex:0,merit:0,dailyAt:0,lang:'fr',name:'',gold:650,cash:500,gem:5,hero:0,fort:1,armor:0,cityWins:0,titans:0,heroesWon:0,valor:0,pass:[],seasonPass:null,prologue:false,lv:[1,1,1,1],wins:0,onlineWins:0,onlineLosses:0,trainingWins:0,cleared:0,deploy:0,claimed:[],mail:true,crate:0,sound:true,volume:65,music:0,vibrate:true,ambience:true,notify:false,intro:true,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false,health:false}
+const initial={baseIndex:0,merit:0,dailyAt:0,lang:'fr',name:'',gold:150,cash:100,gem:5,hero:0,fort:1,armor:0,cityWins:0,titans:0,heroesWon:0,valor:0,pass:[],seasonPass:null,prologue:false,lv:[0,0,0,0],wins:0,onlineWins:0,onlineLosses:0,trainingWins:0,cleared:0,deploy:0,claimed:[],mail:true,crate:0,sound:true,volume:65,music:0,vibrate:true,ambience:true,notify:false,intro:true,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false,health:false}
 let p={...initial},battle=null,ctx,timer,selected=0,baseVideo
 try{
  const saved=JSON.parse(localStorage.getItem(key))
@@ -23,7 +23,7 @@ function act(label,id,cls='action'){return `<button class="${cls}" data-do="${id
 const fmt=n=>n.toLocaleString(p.lang)
 const level=()=>1+Math.floor(xp()/100)
 const xp=()=>40+(p.onlineWins+p.trainingWins)*40+upgrades()*20
-const upgrades=()=>20*p.baseIndex+baseSteps()
+const upgrades=()=>24*p.baseIndex+baseSteps()
 const missions=()=>[[t('Récupérez votre première caisse'),+!!p.crate,1],[t('Améliorez un bâtiment'),upgrades(),1],[tr('Lance 10 assauts','Launch 10 strikes','Lanza 10 asaltos'),p.deploy,10],[tr('Remporte 3 batailles','Win 3 battles','Gana 3 batallas'),p.onlineWins+p.trainingWins,3],[tr('Gagne 5 duels en ligne','Win 5 online duels','Gana 5 duelos en línea'),p.onlineWins,5]]
 function save(){try{localStorage.setItem(key,JSON.stringify(p))}catch{say(t('Sauvegarde locale indisponible'))}}
 function say(s){clearTimeout(timer);(panel.open?panel:document.body).append(toast);toast.textContent=s;toast.classList.add('show');timer=setTimeout(()=>toast.classList.remove('show'),2100)}
@@ -42,8 +42,8 @@ function home(){
  let ready=p.crate<=Date.now(),count=pendingOrders()
  const tile=(i,t,id,b='',cls='')=>act(art(i)+'<span>'+t+'</span>'+badge(b),id,'tile '+cls)
  const money=(i,n,t)=>act(art(i)+fmt(n)+'<span class="plus">+</span>','shop '+t,'money')
- const marker=(i,x,y)=>`<button data-do="upgrade ${i}" class="marker ${p.lv[i]>=6?'max':''}" style="--left:${x}%;--ypos:${y}%">${buildings[i]}${p.lv[i]<6?'<i class="up"></i>':' ✓'}</button>`
- game.innerHTML=`<div class="scene">${marker(1,19,35)}${marker(0,50,26)}${marker(2,82,31)}</div>
+ const marker=(i,x,y)=>`<button data-do="upgrade ${i}" class="marker ${p.lv[i]>=6?'max':p.lv[i]?'':'unbuilt'}" style="--left:${x}%;--ypos:${y}%">${p.lv[i]?buildings[i]+' · '+p.lv[i]:'🔨 '+buildings[i]}${p.lv[i]<6?'<i class="up"></i>':' ✓'}</button>`
+ game.innerHTML=`<div class="scene" style="background-image:linear-gradient(#1241764f,transparent 19%,transparent 78%,#04142588),url(${basePoster()})">${marker(1,19,35)}${marker(0,50,26)}${marker(2,82,31)}</div>
  <header>${act(`<div class="avatar">${art(0)}<span class="level">${level()}</span></div><div class="name">${escapeName()}<span class="xp"><i style="width:${xp()%100}%"></i></span></div>`,'profile','player')}
  <div class="wallet">${money(1,p.gold,1)}${money(2,p.cash,2)}${money(3,p.gem,3)}<button aria-label="${t('Réglages')}" class="gear" data-do="settings">${gear}</button></div></header>
  <aside class="side">${tile(4,t('Missions'),'missions',count)}${tile(5,t('Courrier'),'mail',p.mail?1:0)}</aside>
@@ -60,7 +60,7 @@ function home(){
 function livingBase(){
  const scene=game.querySelector('.scene')
  if(!scene||p.reduce){baseVideo?.pause();return}
- const src=matchMedia('(max-aspect-ratio:4/5)').matches?'art/base-live.mp4':'art/base-live-wide.mp4'
+ const src=baseFilm()
  if(!baseVideo){
   baseVideo=document.createElement('video')
   baseVideo.className='baseLive'
@@ -84,7 +84,7 @@ function row(i,name,desc,btn=''){return `<div class="row">${art(i)}<div>${name}<
 const wallet=()=>`<div class="balance">${art(1)} ${fmt(p.gold)}　${art(2)} ${fmt(p.cash)}　${art(3)} ${fmt(p.gem)}</div>`
 const stat=(n,lv)=>Math.round(n*(1+.18*(lv-1)))
 const hq=lv=>350+70*(lv-1+baseBonus())
-const price=i=>p.lv[i]*(i?1800:3000)*(1+p.baseIndex*.25)
+const price=i=>Math.round([50,120,250,450,750,1200][p.lv[i]]*(1+p.baseIndex*.5))
 const prize=n=>n<p.cleared?90+n*25:520+n*160
 function languageMenu(){
  const names={fr:'Français',en:'English',es:'Español'}
@@ -100,7 +100,7 @@ document.addEventListener('fullscreenchange',()=>{
  if(panel.open&&panel.querySelector('fieldset'))command('settings')
 })
 function command(id){
- const [a,arg]=id.split(' '),i=Number(arg),lv=p.lv[i],currency=i?'cash':'gold'
+ const [a,arg]=id.split(' '),i=Number(arg),lv=p.lv[i],currency='gold'
  switch(a){
  case 'close':panel.close();return
  case 'advance':case 'merit':campAction(a,i);return
@@ -131,7 +131,7 @@ function command(id){
  case 'upgrade':upgradeView(i);return
  case 'buy':
  if(lv>=6)return
- if(p[currency]<price(i)){command('shop '+(i?2:1));return say(t('Ressources insuffisantes'))}
+ if(p[currency]<price(i)){command('shop 1');return say(tr('Pas assez de pièces — gagne des combats pour en obtenir !','Not enough coins — win battles to earn more!','No hay monedas suficientes: ¡gana combates para conseguir más!'))}
  p[currency]-=price(i);p.lv[i]++;save();home();upgradeView(i);say(buildings[i]+' · '+t('Niveau')+' '+(lv+1));return
  case 'shop':shop(i);return
  case 'daily':claimDaily();return

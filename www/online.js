@@ -158,7 +158,7 @@ async function sync(r){
    const outcome=data.result===0?'Égalité':data.result===data.side?'Victoire !':'Défaite'
    const cash=data.result===data.side&&data.pilot?data.pilot.loot:0
    dayOrders();p.orders.online=(p.orders.online||0)+1
-   if(data.result===data.side){p.onlineWins++;p.orders.wins++;p.merit++;p.valor+=25;passPoints(25)}
+   if(data.result===data.side){p.onlineWins++;p.orders.wins++;p.merit++;p.valor+=25;p.gold+=150;passPoints(25)}
    else if(data.result===0)passPoints(8)
    else{p.onlineLosses++;passPoints(5)}
    if(cash)p.cash+=cash

@@ -31,6 +31,11 @@ def inline(m):
   script=script.replace('art/valmont.mp4','data:video/mp4;base64,'+base64.b64encode((root/'art/valmont.mp4').read_bytes()).decode())
  if m.group(1)=='pass.js':
   script=script.replace('art/pass.webp','data:image/webp;base64,'+base64.b64encode((root/'art/pass.webp').read_bytes()).decode())
+ if m.group(1)=='camp.js':
+  for film in ('art/base-empty.mp4','art/base-empty-wide.mp4','art/base-building.mp4','art/base-building-wide.mp4','art/base-live.mp4','art/base-live-wide.mp4'):
+   script=script.replace(film,'data:video/mp4;base64,'+base64.b64encode((root/film).read_bytes()).decode())
+  for img in ('art/base-empty.webp','art/base-empty-wide.webp','art/base-building.webp','art/base-building-wide.webp','art/base.webp','art/portrait.webp'):
+   script=script.replace(img,'data:image/webp;base64,'+base64.b64encode((root/img).read_bytes()).decode())
  if m.group(1)=='game.js':
   script=script.replace('art/pass.webp','data:image/webp;base64,'+base64.b64encode((root/'art/pass.webp').read_bytes()).decode())
   for film in ('art/base-live.mp4','art/base-live-wide.mp4'):

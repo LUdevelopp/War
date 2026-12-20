@@ -758,3 +758,4 @@ dialog.siegeMenu,dialog.ordersPanel,dialog.rankings{width:min(94vw,39em);font-si
 .passBtn .badge{position:absolute;top:-.4em;right:-.2em}
 @media(max-width:410px){.passBtn{bottom:calc(12.6rem + var(--safe))}.passBtn img{width:4.3rem;height:4.3rem}}
 .passCard b{text-shadow:0 2px 2px #000a;font-family:system-ui,sans-serif;font-weight:800}
+.marker.unbuilt{border-style:dashed;border-color:#ffd050;background:linear-gradient(#6b4d12e8,#2e2108e8)}

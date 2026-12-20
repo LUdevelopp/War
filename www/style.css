@@ -202,7 +202,7 @@ kbd{display:none}
 }
 #intro{position:fixed;inset:0;overflow:hidden;background:#071932;color:white;text-align:center;text-shadow:var(--stroke);z-index:20}
 .vista{width:max(100vw,177.68dvh);height:max(56.28vw,100dvh);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:url(art/dawn.webp) center/100% 100%}
-.vista canvas{width:100%;height:100%}
+.vista video{width:100%;height:100%;object-fit:cover;display:block}
 #intro:after{content:'';position:absolute;inset:0;background:linear-gradient(#08173270,transparent 42%,transparent 70%,#050f24ef);pointer-events:none}
 .crest,#intro footer,#intro button{position:absolute;z-index:1}
 .crest{top:max(5%,var(--top));left:0;right:0;font-size:min(5vw,3.8dvh);color:#ffd050;letter-spacing:.18em}

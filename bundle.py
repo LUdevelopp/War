@@ -33,6 +33,8 @@ def inline(m):
   for film in ('art/base-live.mp4','art/base-live-wide.mp4'):
    script=script.replace(film,'data:video/mp4;base64,'+base64.b64encode((root/film).read_bytes()).decode())
  if m.group(1)=='intro.js':
+  for film in ('art/dawn-live.mp4','art/dawn-live-wide.mp4'):
+   script=script.replace(film,'data:video/mp4;base64,'+base64.b64encode((root/film).read_bytes()).decode())
   script=script.replace("const files=['base','portrait','icons','front','world','map','dawn','dawn-mobile']", "const files=[];done=1").replace('done/files.length','1')
  return '<script>'+script+'</script>'
 html=re.sub(r'<script src="([a-z]+\.js)"></script>',inline,html)

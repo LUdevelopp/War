@@ -2,7 +2,11 @@
 
 **[Jouer à Shadow War](https://ludevelopp.github.io/War/)**
 
-## Shadow War 3.7.0 · Vibrations et ambiance
+## Shadow War 3.8.0 · Chargement vivant
+
+L'écran de chargement est un film en boucle généré depuis l'illustration de l'aube (portrait et paysage) : soldats du premier plan animés, tirs de char et explosions au loin, sans aucun personnage dessiné par-dessus. « Réduire les animations » garde l'image fixe.
+
+### Vibrations et ambiance (3.7.0)
 
 Le jeu vibre sous les doigts (boutons, départ au combat, impacts, victoire), le menu a ses sons d'ambiance (vent, oiseaux, radio) et la bataille sa rumeur de tirs lointains, générés en direct sans fichier audio. Les notifications, activables dans les Réglages, préviennent quand la récompense quotidienne ou la caisse de ravitaillement est prête. Chaque système a son interrupteur dans les Réglages.
 

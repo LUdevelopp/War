@@ -11,6 +11,7 @@ const shieldIcon='<svg viewBox="0 0 100 100"><path d="M50 6L90 19Q94 69 50 95Q6 
 const cloverIcon='<svg viewBox="0 0 100 100" fill="#9affe4" stroke="#13674e" stroke-width="2"><path d="M48 50Q65 67 34 95" stroke-width="7" fill="none"/>'+[0,90,180,270].map(n=>'<path transform="rotate('+n+' 50 50)" d="M50 50C-8 9 44 -2 50 13C59 -4 108 11 50 50Z"/>').join('')+'</svg>'
 const bolt='<svg viewBox="0 0 100 100"><path d="M56 3L12 59H42L34 97L88 36H58L73 3Z" fill="#ffe457" stroke="#fff9cd" stroke-width="4"/></svg>'
 const advanceIcon='<svg viewBox="0 0 100 100"><path fill="#40edff" stroke="#e0fcff" stroke-width="4" d="M3 16H27L52 50L27 84H3L27 50Z M45 16H69L94 50L69 84H45L69 50Z"/></svg>'
+const cardBack='<div class="cardBack"><span class="cardStar">★</span><b>SHADOW</b><b class="war">WAR</b></div>'
 const symbolArt=i=>[radar,shieldIcon,cloverIcon,art(2),art(6),bolt,advanceIcon][i]
 const cardNames=()=>[tr('Tir','Hit','Tiro'),tr('Bouclier','Shield','Escudo'),tr('Trèfle','Clover','Trébol'),tr('Billets','Cash','Dinero'),tr('Caisse','Crate','Caja'),tr('Énergie','Energy','Energía'),tr('Percée','Push','Avance')]
 const bonusHelp=()=>tr('3 viseurs ou 6 trèfles déclenchent un raid. Vise les trois cercles, puis mitraille entre les boucliers.','3 sights or 6 clovers start a raid. Hit the three circles, then fire between shields.','3 miras o 6 tréboles activan una incursión. Toca los tres círculos y dispara entre escudos.')
@@ -43,7 +44,7 @@ function startStrike(mode='training',data){
  <div class="sides">${['Vega',online?clean(world?.name||t('Commandant')):escapeName(),'Atlas'].map((name,i)=>team(false,i,name)).join('')}
  ${aircraftNames().map((name,i)=>team(true,i,name)).join('')}</div>
  </div><div class="console"><div class="combatReadout"><span></span><span></span><span></span></div>
- <div class="reels">${[0,1,2].map(()=>'<div class="reel">'+radar+'</div>').join('')}</div>
+ <div class="reels">${[0,1,2].map(()=>'<div class="reel back">'+cardBack+'</div>').join('')}</div>
  <div class="dispatchLog" aria-live="polite"></div><div class="firing">
  <div class="luck">${cloverIcon}<small></small></div>
  <button class="trigger"></button>${act('','boost','boost')}</div></div></div>`
@@ -122,9 +123,9 @@ function strikeTap(b,automatic=false){
 function spinCards(b){
  b.phase='spin';b.delay=.73;b.used++;b.opened=0
  game.querySelectorAll('.reel').forEach((el,i)=>{
-  el.className='reel'
+  el.className='reel back'
   if(!p.reduce)el.animate([{transform:'rotateY(0)'},{transform:'rotateY(90deg)',offset:.5},{transform:'rotateY(0) scale(1.05)',offset:.88},{transform:'none'}],{duration:420,delay:i*140})
-  el.innerHTML=radar
+  el.innerHTML=cardBack
  })
  strikeLog(aircraftNames()[b.target]+' · ×'+b.mult)
  tone(320,.2,.04,780);paintStrike(b)

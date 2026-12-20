@@ -1,5 +1,7 @@
 // Newest release first. Its version is also the one shown in settings and at startup.
 const releases=[
+ {version:'4.6.1',icon:15,title:['Dos de cartes SHADOW WAR','SHADOW WAR card backs','Dorso SHADOW WAR'],
+  note:['Le dos des cartes de combat et de ravitaillement porte maintenant le logo du jeu : étoile dorée et SHADOW WAR sur fond bleu nuit.','Combat and supply card backs now carry the game logo: golden star and SHADOW WAR on deep blue.','El dorso de las cartas lleva ahora el logo del juego: estrella dorada y SHADOW WAR sobre azul noche.']},
  {version:'4.6.0',icon:6,title:['Caisse animée et vagues','Animated crate and waves','Caja animada y oleadas'],
   note:['La caisse de ravitaillement s’ouvre en vraie animation : elle tremble, le couvercle saute, les pièces et billets jaillissent et tu récupères ton butin. Les fronts, raids et défenses se jouent en 3 vagues comme les grandes batailles entre nations, et chaque victoire rapporte des points de domination 👑.','The supply crate now opens with a real animation: it shakes, the lid pops, coins and cash burst out and you collect your loot. Fronts, raids and defenses are fought in 3 waves like great nation battles, and every win earns domination points 👑.','La caja de suministros se abre con animación: tiembla, salta la tapa, salen monedas y billetes y recoges tu botín. Frentes, incursiones y defensas se juegan en 3 oleadas y cada victoria da puntos de dominación 👑.']},
  {version:'4.5.0',icon:10,title:['Fronts de guerre','War Fronts','Frentes de guerra'],

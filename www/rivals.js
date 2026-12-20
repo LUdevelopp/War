@@ -45,7 +45,7 @@ function flipView(){
  const rewards=[['🪙',80],['💵',80],['💎',2],['🪙',150],['⭐',1],['💵',150],['🪙',60],['💎',1],['🎁',1]]
  show(tr('Cartes de ravitaillement','Supply flip cards','Cartas de suministros'),
  '<p>'+tr('Retourne 3 cartes par jour pour gagner des fournitures de guerre.','Flip 3 cards a day to win war supplies.','Voltea 3 cartas al día para ganar suministros de guerra.')+' · '+p.flips+' '+tr('restantes','left','restantes')+'</p>'+
- '<div class="flipGrid">'+rewards.map((r,i)=>p.flipped.includes(i)?'<div class="flipCard on">'+r[0]+'<small>+'+r[1]+'</small></div>':act('🃏','flipcard '+i,'flipCard')).join('')+'</div>'+
+ '<div class="flipGrid">'+rewards.map((r,i)=>p.flipped.includes(i)?'<div class="flipCard on">'+r[0]+'<small>+'+r[1]+'</small></div>':act(cardBack,'flipcard '+i,'flipCard')).join('')+'</div>'+
  act(tr('Retour','Back','Volver'),'rivals','action dark'))
 }
 function flipCard(i){

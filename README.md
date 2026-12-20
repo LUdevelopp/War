@@ -2,9 +2,9 @@
 
 **[Jouer à Shadow War](https://ludevelopp.github.io/War/)**
 
-## Shadow War 3.7.0 · Jour, nuit et saisons
+## Shadow War 3.7.1 · Jour, nuit et saisons
 
-Le fond du menu de la base est animé en boucle (tourelle du char, soldats, drapeau, nuages) et suit l'heure locale de l'appareil : aube, jour, crépuscule et nuit étoilée avec lune et fenêtres allumées. La météo change toutes les trois heures selon la saison (pluie, neige, brouillard, orage, pétales de printemps), des patrouilles, une escouade au pas de course, un hélicoptère et une jeep traversent la base, et elle se décore pour Noël (sapin, guirlandes, neige, traîneau), Halloween (citrouilles, chauves-souris, brouillard), Pâques (œufs, lapin, pétales), le Nouvel An et le 14 Juillet (feux d'artifice). Un badge indique l'heure du jour, la météo et l'événement en cours. L'animation se met en pause pendant les batailles et les menus, et « Réduire les animations » la désactive.
+Le fond du menu de la base est animé en boucle (tourelle du char, soldats, drapeau, nuages) et suit l'heure locale de l'appareil : aube, jour, crépuscule et nuit étoilée avec lune et fenêtres allumées. La météo change toutes les trois heures selon la saison (pluie, neige, brouillard, orage, pétales de printemps), et elle se décore pour Noël (sapin, guirlandes, neige), Halloween (citrouilles, chauves-souris, brouillard), Pâques (œufs, pétales), le Nouvel An et le 14 Juillet (feux d'artifice). Un badge indique l'heure du jour, la météo et l'événement en cours. L'animation se met en pause pendant les batailles et les menus, et « Réduire les animations » la désactive.
 
 Au premier démarrage, la cinématique verticale de Valmont dure 24 secondes : les troupes et les chars entrent dans la ville enneigée pour la défendre, avec dialogues en français, explosions et tirs. Touchez le haut-parleur pour le son.
 

@@ -37,15 +37,15 @@ with sync_playwright() as pw:
         assert page.locator('html').get_attribute('lang')==lang
         assert page.inner_text('.fight')==fight
         assert page.evaluate('p.name==="Alpha" && p.cleared===2 && p.lv[0]===3 && p.gold===4550')
-        for action in ['base','profile','settings','missions','mail','crate','shop','army','trophies','map','upgrade 2','brief 2']:
+        for action in ['base','profile','settings','missions','mail','crate','shop','army','trophies','training','upgrade 2','pass']:
             click(action)
             assert 'undefined' not in page.inner_text('dialog')
             if action=='settings':click('help')
             click('close')
         page.reload()
         page.wait_for_selector('.fight')
-        page.keyboard.press('Enter')
-        page.wait_for_selector('[data-do=start]')
+        click('training')
+        page.wait_for_selector('[data-do="train 1"]')
         page.keyboard.press('Enter')
         page.wait_for_selector('.operation')
         for k in ['2','1','3','Space']:

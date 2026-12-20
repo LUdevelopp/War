@@ -1,12 +1,12 @@
 // Daily orders use a UTC day; only finished solo battles advance them.
 function dayOrders(){
  const day=localDay()
- if(p.orders?.day!==day)p.orders={day,units:0,wins:0,city:0,claimed:[]}
+ if(p.orders?.day!==day)p.orders={day,units:0,wins:0,online:0,claimed:[]}
  const d=p.orders,n=12+(day%3)*3
  return [
   [tr('Mobilisation','Mobilization','Movilización')+' · '+tr('assauts','strikes','asaltos'),d.units,n,12,1,180],
-  [tr('Victoires en solo','Solo victories','Victorias en solitario'),d.wins,2+day%2,15,2,220],
-  [cityName(),d.city,1,8,3,3]
+  [tr('Victoires','Victories','Victorias'),d.wins,2+day%2,15,2,220],
+  [tr('Duels en ligne','Online duels','Duelos en línea'),d.online||0,1,8,3,3]
  ]
 }
 function recordMission(b,won){
@@ -14,21 +14,20 @@ function recordMission(b,won){
  p.orders.units+=b.used
  if(won){
   p.merit++;p.orders.wins++
-  if(b.city)p.orders.city++
-  p.valor+=b.city?25:10
-  passPoints(b.city?25:10)
- }else passPoints(3)
+  p.valor+=5
+  passPoints(5)
+ }else passPoints(2)
 }
 const passSteps=[[20,1,250],[50,2,300],[90,3,4],[140,1,450],[210,2,550],[300,3,12]]
 const honors=()=>[
- [tr('Sentinelle','Sentinel','Centinela'),cityName(),p.cityWins,1],
- [tr('Chasseur de Titans','Titan hunter','Cazatitanes'),'Titan',p.titans,5],
- [tr('État-major','High command','Alto mando'),tr('Héros victorieux à Valmont','Winning heroes in Valmont','Héroes victoriosos en Valmont'),[1,2,4].filter(i=>p.heroesWon&i).length,3],
- [tr('Libérateur','Liberator','Libertador'),t('Campagne'),p.cleared,6],
- [tr('Vétéran','Veteran','Veterano'),t('Victoires'),p.wins+p.cityWins,25],
+ [tr('Recrue en ligne','Online rookie','Recluta en línea'),tr('Duels en ligne gagnés','Online duels won','Duelos en línea ganados'),p.onlineWins,1],
+ [tr('Chasseur de duels','Duel hunter','Cazador de duelos'),tr('Duels en ligne gagnés','Online duels won','Duelos en línea ganados'),p.onlineWins,10],
+ [tr('État-major','High command','Alto mando'),tr('Duels en ligne gagnés','Online duels won','Duelos en línea ganados'),p.onlineWins,25],
+ [tr('Instructeur','Instructor','Instructor'),tr('Victoires en entraînement','Training wins','Victorias en entrenamiento'),p.trainingWins,10],
+ [tr('Vétéran','Veteran','Veterano'),t('Victoires'),p.onlineWins+p.trainingWins,25],
  [tr('Architecte','Architect','Arquitecto'),t('améliorations'),upgrades(),12]
 ]
-const orderTabs=()=>[tr('Du jour','Daily','Diarias'),t('Campagne'),tr('Passe de combat','Combat pass','Pase de combate'),tr('Médailles','Medals','Medallas')]
+const orderTabs=()=>[tr('Du jour','Daily','Diarias'),tr('Objectifs','Objectives','Objetivos'),tr('Passe de combat','Combat pass','Pase de combate'),tr('Médailles','Medals','Medallas')]
 function objectives(tab){
  if(tab===0)return dayOrders()
  if(tab===1)return missions().map(([name,n,total],i)=>[name,n,total,[6,9,12,15,10][i],3,[1,2,3,5,10][i]])
@@ -53,9 +52,8 @@ function orders(tab=0){
  }).join('')
  hub(t('Missions'),`<div class="orderHead"><small>VALMONT　/　01</small>${header}</div>
  <div class="orderTabs">${tabs}</div>
- ${tab===2?'<p>'+tr('Chaque victoire rapporte 10 points en campagne et 25 à Valmont.','Each victory earns 10 points in campaign or 25 in Valmont.','Cada victoria otorga 10 puntos en campaña o 25 en Valmont.')+'</p>':''}
  <div class="tasks">${body}</div>
- <div class="extras">${act('Valmont','city')}${act(t('Campagne'),'map','action dark')}</div>`,'ordersPanel')
+ <div class="extras">${act(t('Multijoueur'),'world')}${act(tr('Entraînement','Training','Entrenamiento'),'training','action dark')}</div>`,'ordersPanel')
  panel.dataset.tab=tab;panel.dataset.day=localDay()
 }
 setInterval(()=>{

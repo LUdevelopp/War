@@ -2,7 +2,11 @@
 
 **[Jouer à Shadow War](https://ludevelopp.github.io/War/)**
 
-## Shadow War 3.9.0 · Passe de combat
+## Shadow War 4.0.0 · 100 % en ligne
+
+SHADOW WAR est désormais un jeu 100 % en ligne : les modes Valmont et Campagne ont été retirés. Le cœur du jeu est le duel en ligne (guerre mondiale, territoires d'alliances, duel rapide, duel avec un ami par code, classement), complété par un mode Entraînement contre l'instructeur en trois difficultés (Recrue, Vétéran, Élite), sans classement, pour apprendre les cartes, les boucliers et le raid. Base, armée, boutique, missions, médailles et passe de combat sont conservés ; les points du passe se gagnent surtout en ligne (+25 par victoire).
+
+### Passe de combat (3.9.0)
 
 Le Passe du Commandant : saisons de 28 jours, piste gratuite et piste Premium dorée de 10 paliers chacune (or, billets, gemmes). Les points se gagnent en bataille (victoire campagne +10, Valmont +25, défaite +3) et le Premium se débloque pour 30 gemmes gagnées en jeu, sans argent réel, avec réclamation rétroactive des paliers déjà atteints.
 

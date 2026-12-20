@@ -207,3 +207,5 @@ function t(key) {
  if (p.lang==='fr') return key
  return translations[key][p.lang==='en'?0:1]
 }
+const tr=(fr,en,es)=>localText([fr,en,es])
+const localDay=()=>Math.floor(Date.now()/86400000)

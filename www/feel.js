@@ -14,7 +14,7 @@ document.addEventListener('click',e=>{
  const button=e.target.closest('[data-do]')
  if(!button||button.disabled)return
  const action=button.dataset.do
- if(/^(brief|start|city|online)/.test(action))buzz([35,40,70])
+ if(/^(train|world|quick|find|create)/.test(action))buzz([35,40,70])
  else buzz(10)
 },true)
 

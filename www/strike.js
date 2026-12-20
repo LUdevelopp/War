@@ -21,18 +21,22 @@ function strikeGuide(){
  ['+63 de daño','Bloquea un ataque','+1 para incursión','+3 billetes','+7 billetes','+5 energía','+63 de daño']])
  return '<p>'+strikeHelp()+'</p><div class="airLegend">'+cardNames().map((n,i)=>'<div>'+symbolArt(i)+'<span>'+n+'<small>'+notes[i]+'</small></span></div>').join('')+'</div><p>'+bonusHelp()+'</p><small>'+tr('×1 à ×50 augmente le coût et les dégâts. Les billets sont versés en cas de victoire, jusqu’à 120 par bataille.','×1 to ×50 raises cost and damage. Win to bank up to 120 cash per battle.','×1 a ×50 aumenta el coste y el daño. Gana para cobrar hasta 120 billetes por batalla.')+'</small>'
 }
-function strikeBrief(){
- show(sectors[selected],'<div class="snowBrief">'+tr('Front polaire','Polar front','Frente polar')+' · '+(selected+1)+'</div><p>'+strikeHelp()+'</p><small>'+bonusHelp()+'</small><p class="balance">'+t('Victoire')+'　'+art(1)+fmt(prize(selected))+'　'+art(2)+fmt(prize(selected))+'</p>'+act(t('Au combat !'),'start')+act(t('Règles'),'guide','link'))
+const trainingLevels=()=>[tr('Recrue','Rookie','Recluta'),tr('Vétéran','Veteran','Veterano'),tr('Élite','Elite','Élite')]
+function trainingMenu(){
+ show(tr('Entraînement','Training','Entrenamiento'),
+ '<p>'+tr('Affronte l’instructeur dans les mêmes règles qu’en ligne, sans classement. Parfait pour apprendre les cartes, les boucliers et le raid.','Face the instructor under the same rules as online, unranked. Perfect for learning cards, shields and the raid.','Enfréntate al instructor con las mismas reglas que en línea, sin clasificación. Ideal para aprender las cartas, los escudos y la incursión.')+'</p><p>'+strikeHelp()+'</p>'+
+ trainingLevels().map((name,i)=>act(name+' · '+[2400,3600,4800][i]+' '+t('PV')+' · '+art(1)+'+'+[60,120,220][i],'train '+i)).join('')+
+ act(t('Règles'),'guide','link'))
 }
-function startStrike(mode='campaign',data){
- const city=mode==='city',online=mode==='online'
- const b=battle={strike:true,city,online,phase:'ready',paused:false,auto:false,last:performance.now(),elapsed:0,turn:0,energy:50,mult:1,used:0,
-  blue:online?3600:1350+hq(p.lv[0]),red:online?3600:city?980:strikeLimit(selected),shields:0,luck:0,dry:0,loot:0,delay:0,retaliate:4,target:1,
-  maxTime:city?75:90,foeTurn:0,enemyGuard:0,foeName:online?clean(data.opponent):'',countdown:data?.countdown||0}
+function startStrike(mode='training',data){
+ const online=mode==='online',level=online?1:(data||0)
+ const b=battle={strike:true,online,level,phase:'ready',paused:false,auto:false,last:performance.now(),elapsed:0,turn:0,energy:50,mult:1,used:0,
+  blue:3600,red:online?3600:[2400,3600,4800][level],shields:0,luck:0,dry:0,loot:0,delay:0,retaliate:4,target:1,
+  maxTime:90,foeTurn:0,enemyGuard:0,foeName:online?clean(data.opponent):'',countdown:data?.countdown||0}
  const team=(foe,i,name)=>`<button class="columnUnit ${foe?'hostile':'blueTeam'}" ${foe?'data-do="aim '+i+'"':'disabled'} style="--row:${i}">
  <span>${name}<small></small></span>${foe?aircraft(i):art([14,13,12][i])}<i class="dome">${shieldIcon}</i></button>`
- const heading=online?b.foeName:city?'Valmont':sectors[selected]
- game.innerHTML=`<div class="operation${city?' cityOp':''}"><div class="snowfield">
+ const heading=online?b.foeName:tr('Entraînement','Training','Entrenamiento')+' · '+trainingLevels()[level]
+ game.innerHTML=`<div class="operation"><div class="snowfield">
  <div class="opsTop"><button class="pause" data-do="pause" aria-label="${online?t('Multijoueur'):t('Pause')}"></button><div>${heading}<small id="opTime"></small></div><div class="battery"></div></div>
  <div class="tug"><div><strong></strong><span></span><strong></strong></div><div><i></i></div></div>
  <div class="sides">${['Vega',online?clean(world?.name||t('Commandant')):escapeName(),'Atlas'].map((name,i)=>team(false,i,name)).join('')}
@@ -42,7 +46,6 @@ function startStrike(mode='campaign',data){
  <div class="dispatchLog" aria-live="polite"></div><div class="firing">
  <div class="luck">${cloverIcon}<small></small></div>
  <button class="trigger"></button>${act('','boost','boost')}</div></div></div>`
- if(city)configureSiege(b)
  const trigger=game.querySelector('.trigger')
  let held=false
  trigger.onpointerdown=e=>{
@@ -77,7 +80,7 @@ function paintStrike(b){
  game.querySelector('#opTime').textContent=Math.floor(time/60)+':'+String(time%60).padStart(2,'0')
  game.querySelector('.battery').textContent='⚡ '+Math.floor(b.energy)+'/50'
  game.querySelectorAll('.tug strong').forEach((el,i)=>el.textContent=fmt(i?b.red:b.blue))
- game.querySelector('.tug span').textContent=b.city?tr('Vague ','Wave ','Oleada ')+b.wave+'/3'+(b.wave===3?' · TITAN':''):b.online?tr('Défense','Defense','Defensa')+' ×'+b.enemyGuard:t('Secteur')+' '+(selected+1)
+ game.querySelector('.tug span').textContent=b.online?tr('Défense','Defense','Defensa')+' ×'+b.enemyGuard:tr('Instructeur','Instructor','Instructor')+' · '+trainingLevels()[b.level]
  game.querySelector('.tug i').style.width=100*b.blue/(b.blue+b.red||1)+'%'
  const turn=b.turn-(['spin','arming','impact'].includes(b.phase)?1:0)
  game.querySelectorAll('.columnUnit').forEach((el,j)=>{
@@ -99,7 +102,6 @@ function paintStrike(b){
  trigger.disabled=!!b.countdown||blocked||(!b.auto&&b.phase!=='ready')
  game.querySelector('.boost').disabled=b.phase!=='ready'
  trigger.innerHTML=(blocked?shieldText():b.auto?tr('Arrêter','Stop','Parar'):strikeTitle())+'<small>'+(blocked?'':b.auto?'AUTO':tr('Maintenir pour Auto','Hold for Auto','Mantén para Auto'))+'</small>'
- if(b.city)siegeHud(b)
  if(b.online&&b.phase==='receipt')game.querySelector('.raidStatus').textContent=tr('Collecte automatique','Auto collect','Recogida automática')+' · '+Math.max(0,Math.ceil(b.collectIn))+' s'
 }
 function strikeTap(b,automatic=false){
@@ -245,7 +247,7 @@ function strikeFrame(b,now){
    const old=Math.floor(b.energy)
    if(!b.online){
     b.elapsed+=dt
-    if(!b.city||b.elapsed>b.frozen)b.retaliate-=dt
+    b.retaliate-=dt
     b.energy=Math.min(50,b.energy+dt*1.6)
    }
    if(b.hold>0){b.hold-=dt;if(b.hold<=0)b.beginAuto()}
@@ -258,10 +260,9 @@ function strikeFrame(b,now){
     paintStrike(b)
    }else if(b.phase==='arming'&&b.delay<=0)droneStage(b)
    else if(b.phase==='ready'&&b.auto&&b.delay<=0&&b.energy>=b.mult)strikeTap(b,true)
-   if(b.city&&b.phase!=='bonus')siegeTick(b)
    if(!b.online&&b.retaliate<=0&&b.red>0&&b.phase!=='bonus'){
-    b.retaliate=b.city?(b.weather===2?3.6:3):3.5
-    const damage=b.shields?0:b.city?150+b.wave*45:180+selected*28
+    b.retaliate=[4,3.5,3][b.level]
+    const damage=b.shields?0:[120,180,260][b.level]
     if(b.shields)b.shields--
     b.blue=Math.max(0,b.blue-damage)
     retaliation(b,damage,(b.turn+2)%3)
@@ -271,8 +272,7 @@ function strikeFrame(b,now){
    if(!b.online&&(!b.red||!b.blue||b.elapsed>=b.maxTime)){
     const won=b.red===0&&b.blue>0
     if(won)p.cash+=b.loot
-    if(b.city)endSiege(b,won)
-    else settleCampaign(b,won)
+    settleTraining(b,won)
     return
    }
   }

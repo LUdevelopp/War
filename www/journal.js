@@ -1,5 +1,7 @@
 // Newest release first. Its version is also the one shown in settings and at startup.
 const releases=[
+ {version:'4.0.0',icon:10,title:['100 % en ligne','100% online','100 % en línea'],
+  note:['SHADOW WAR devient un jeu 100 % en ligne : les modes Valmont et Campagne disparaissent. Duel en ligne contre de vrais joueurs pour la guerre mondiale, et nouveau mode Entraînement contre l’instructeur en Recrue, Vétéran ou Élite pour apprendre sans classement. Ta progression, ta base et ton passe sont conservés.','SHADOW WAR is now 100% online: Valmont and Campaign modes are gone. Duel real players for the world war, and train against the instructor on Rookie, Veteran or Elite, unranked. Your progress, base and pass are kept.','SHADOW WAR ahora es 100 % en línea: desaparecen los modos Valmont y Campaña. Duelo contra jugadores reales por la guerra mundial y entrenamiento contra el instructor en Recluta, Veterano o Élite, sin clasificación. Tu progreso, tu base y tu pase se conservan.']},
  {version:'3.9.0',icon:14,title:['Passe de combat','Combat pass','Pase de combate'],
   note:['Le Passe du Commandant arrive : saisons de 28 jours, piste gratuite et piste Premium dorée, 10 paliers de récompenses. Gagne des points en bataille et débloque le Premium avec les gemmes du jeu.','The Commander Pass is here: 28-day seasons, a free track and a golden Premium track, 10 reward tiers. Earn points in battle and unlock Premium with in-game gems.','Llega el Pase del Comandante: temporadas de 28 días, pista gratuita y pista Premium dorada, 10 niveles de recompensas. Gana puntos en batalla y desbloquea el Premium con gemas del juego.']},
  {version:'3.8.0',icon:15,title:['Chargement vivant','Living loading screen','Carga viva'],
@@ -57,10 +59,10 @@ function journalOnLaunch(){
 function journal(history=false,fromSettings=false){
  const latest=releases[0]
  const highlights=[
-  [15,['Attaque bonus','Bonus attack','Ataque extra'],['Drone, hélico ou vaisseau. Attends que le bouclier tombe avant de tirer.','Wait for the shield to drop before firing at any aircraft.','Espera a que caiga el escudo antes de disparar.'],'brief '+Math.min(5,p.cleared)],
+  [15,['Attaque bonus','Bonus attack','Ataque extra'],['Drone, hélico ou vaisseau. Attends que le bouclier tombe avant de tirer.','Wait for the shield to drop before firing at any aircraft.','Espera a que caiga el escudo antes de disparar.'],'training'],
   [8,['Agrandir la base','Expand the base','Amplía la base'],['Monte les quatre bâtiments au niveau 6. Les bonus te suivent dans le prochain camp.','Reach level 6 in all four buildings and keep your bonuses in the next camp.','Sube los cuatro edificios al nivel 6 y conserva las mejoras en la próxima base.'],'base'],
-  [13,['Défendre Valmont','Defend Valmont','Defiende Valmont'],['Trois héros, une tourelle et 75 s pour arrêter Titan.','Three heroes, one turret and 75s to stop Titan.','Tres héroes, una torreta y 75 s para detener a Titán.'],'city'],
-  [10,['Campagne · +1 ★','Campaign · +1 ★','Campaña · +1 ★'],['Chaque victoire solo donne une étoile à dépenser dans la base.','Earn one upgrade star per solo victory.','Gana una estrella de mejora por victoria individual.'],'map'],
+  [13,['Guerre mondiale','World war','Guerra mundial'],['Défie de vrais joueurs, prends leurs territoires pour ton alliance.','Challenge real players and take their territories for your alliance.','Desafía a jugadores reales y conquista territorios para tu alianza.'],'world'],
+  [10,['Entraînement','Training','Entrenamiento'],['Affronte l’instructeur en Recrue, Vétéran ou Élite, sans classement.','Face the instructor on Rookie, Veteran or Elite, unranked.','Enfréntate al instructor en Recluta, Veterano o Élite, sin clasificación.'],'training'],
  ]
  const back=fromSettings?'settings':'close'
  const tabs=[newsTitle(),localText(['Historique','History','Historial'])].map((label,i)=>

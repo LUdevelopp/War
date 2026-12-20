@@ -1,6 +1,6 @@
 const game=document.querySelector('#game'), panel=document.querySelector('#panel'), toast=document.querySelector('#toast')
 const key='front-dacier-v1'
-const initial={baseIndex:0,merit:0,dailyAt:0,lang:'fr',name:'',gold:650,cash:500,gem:5,hero:0,fort:1,armor:0,cityWins:0,titans:0,heroesWon:0,valor:0,pass:[],seasonPass:null,prologue:false,lv:[1,1,1,1],wins:0,cleared:0,deploy:0,claimed:[],mail:true,crate:0,sound:true,volume:65,music:0,vibrate:true,ambience:true,notify:false,intro:true,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false,health:false}
+const initial={baseIndex:0,merit:0,dailyAt:0,lang:'fr',name:'',gold:650,cash:500,gem:5,hero:0,fort:1,armor:0,cityWins:0,titans:0,heroesWon:0,valor:0,pass:[],seasonPass:null,prologue:false,lv:[1,1,1,1],wins:0,onlineWins:0,onlineLosses:0,trainingWins:0,cleared:0,deploy:0,claimed:[],mail:true,crate:0,sound:true,volume:65,music:0,vibrate:true,ambience:true,notify:false,intro:true,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false,health:false}
 let p={...initial},battle=null,ctx,timer,selected=0,baseVideo
 try{
  const saved=JSON.parse(localStorage.getItem(key))
@@ -22,9 +22,9 @@ function art(i){return `<i class="art" style="--x:${i%4*100/3}%;--y:${Math.floor
 function act(label,id,cls='action'){return `<button class="${cls}" data-do="${id}">${label}</button>`}
 const fmt=n=>n.toLocaleString(p.lang)
 const level=()=>1+Math.floor(xp()/100)
-const xp=()=>40+(p.wins+p.cityWins)*40+upgrades()*20
+const xp=()=>40+(p.onlineWins+p.trainingWins)*40+upgrades()*20
 const upgrades=()=>20*p.baseIndex+baseSteps()
-const missions=()=>[[t('Récupérez votre première caisse'),+!!p.crate,1],[t('Améliorez un bâtiment'),upgrades(),1],[tr('Lance 10 assauts','Launch 10 strikes','Lanza 10 asaltos'),p.deploy,10],[t('Remportez 3 batailles'),p.wins,3],[t('Libérez les 6 secteurs'),p.cleared,6]]
+const missions=()=>[[t('Récupérez votre première caisse'),+!!p.crate,1],[t('Améliorez un bâtiment'),upgrades(),1],[tr('Lance 10 assauts','Launch 10 strikes','Lanza 10 asaltos'),p.deploy,10],[tr('Remporte 3 batailles','Win 3 battles','Gana 3 batallas'),p.onlineWins+p.trainingWins,3],[tr('Gagne 5 duels en ligne','Win 5 online duels','Gana 5 duelos en línea'),p.onlineWins,5]]
 function save(){try{localStorage.setItem(key,JSON.stringify(p))}catch{say(t('Sauvegarde locale indisponible'))}}
 function say(s){clearTimeout(timer);(panel.open?panel:document.body).append(toast);toast.textContent=s;toast.classList.add('show');timer=setTimeout(()=>toast.classList.remove('show'),2100)}
 function tone(hz=420,d=.09,v=.045,end=hz*1.35){
@@ -49,8 +49,8 @@ function home(){
  <aside class="side">${tile(4,t('Missions'),'missions',count)}${tile(5,t('Courrier'),'mail',p.mail?1:0)}</aside>
  <aside class="side right">${tile(6,ready?t('Gratuit'):t('Caisse'),'crate','','chest '+(ready?'free':''))}${tile(7,t('Trophées'),'trophies')}</aside>
  ${act('<img src="art/pass.webp" alt=""><span>'+tr('Passe','Pass','Pase')+'</span>'+badge(passClaimable()),'pass','passBtn')}
- <div class="fronts">${act('<i></i>Valmont','city','worldBtn cityBtn')}${act('<i></i>'+t('Multijoueur'),'world','worldBtn')}</div>
- <nav class="dock">${[t('Base'),t('Armée'),t('Carte'),t('Boutique')].map((t,i)=>act(art(i+8)+'<span>'+t+'</span>'+(i===3&&p.dailyAt<=Date.now()?'<b class="dailyDot"></b>':''),['base','army','map','shop'][i],i?'':'active')).join('')}${act(art(15)+'<span>'+t('COMBATTRE')+'</span>','brief '+Math.min(5,p.cleared),'fight')}</nav>`
+ <div class="fronts">${act('<i></i>'+tr('Entraînement','Training','Entrenamiento'),'training','worldBtn cityBtn')}${act('<i></i>'+t('Multijoueur'),'world','worldBtn')}</div>
+ <nav class="dock">${[t('Base'),t('Armée'),t('Carte'),t('Boutique')].map((t,i)=>act(art(i+8)+'<span>'+t+'</span>'+(i===3&&p.dailyAt<=Date.now()?'<b class="dailyDot"></b>':''),['base','army','world','shop'][i],i?'':'active')).join('')}${act(art(15)+'<span>'+t('COMBATTRE')+'</span>','world','fight')}</nav>`
  game.querySelector('.scene').dataset.camp=p.baseIndex
  livingBase()
 }
@@ -94,7 +94,7 @@ function languageMenu(){
 function desktopMenu(){
  if(!matchMedia('(pointer:fine)').matches)return ''
  const full=document.fullscreenEnabled?act(t(document.fullscreenElement?'Quitter le plein écran':'Plein écran'),'fullscreen'):''
- return '<div class="keys">'+t('Clavier')+'<small>'+[t('Entrée · Combattre'),tr('1 / 2 / 3 · Cible ou viseur','1 / 2 / 3 · Target or sight','1 / 2 / 3 · Objetivo o mira'),tr('Q · Pouvoir à Valmont','Q · Valmont power','Q · Poder en Valmont'),t('Espace · Pause ou reprise')].join('<br>')+'</small></div>'+full
+ return '<div class="keys">'+t('Clavier')+'<small>'+[t('Entrée · Combattre'),tr('1 / 2 / 3 · Cible ou viseur','1 / 2 / 3 · Target or sight','1 / 2 / 3 · Objetivo o mira'),t('Espace · Pause ou reprise')].join('<br>')+'</small></div>'+full
 }
 document.addEventListener('fullscreenchange',()=>{
  if(panel.open&&panel.querySelector('fieldset'))command('settings')
@@ -126,7 +126,7 @@ function command(id){
   p[arg]=!p[arg];save();preferences();home();options();panel.querySelector('section').scrollTop=top;return
  }
  case 'replay':intro(true);return
- case 'help':case 'guide':show(t('Comment jouer'),strikeGuide()+act(t('Compris'),a==='guide'?'brief '+selected:'close'),a==='guide'?'brief '+selected:'close');return
+ case 'help':case 'guide':show(t('Comment jouer'),strikeGuide()+act(t('Compris'),'close'),'close');return
  case 'army':upgradeView(1);return
  case 'upgrade':upgradeView(i);return
  case 'buy':
@@ -149,27 +149,14 @@ function command(id){
  case 'passFree':passClaim(0,i);return
  case 'passPremium':passClaim(1,i);return
  case 'passBuy':passBuy();return
- case 'city':defenseMenu();return
- case 'hero':p.hero=i;save();defenseMenu(true);return
- case 'fort':p.fort=i;save();defenseMenu(true);return
- case 'armor':{
-  const price=750*(p.armor+1)
-  if(p.armor>=3)return
-  if(p.gold<price)return say(t('Ressources insuffisantes'))
-  p.gold-=price;p.armor++;save();home();defenseMenu(true);return
- }
- case 'defend':panel.close();startStrike('city');return
- case 'power':usePower();return
- case 'movie':cinema('city');return
  case 'movieSettings':cinema('settings');return
- case 'trophies':show(t('Trophées'),row(7,(p.wins+p.cityWins)+' '+t('victoires'),p.cleared+' / 6 '+t('secteurs sous contrôle'))+row(12,p.deploy+' '+tr('assauts','strikes','asaltos'),upgrades()+' '+t('améliorations'))+'<div class="extras">'+act(orderTabs()[3],'missions 3')+act(t('Classement'),'refresh 0')+'</div>');return
- case 'map':campaign();return
- case 'brief':if(i>p.cleared)return;selected=i;strikeBrief();return
- case 'start':panel.close();startStrike();return
+ case 'trophies':show(t('Trophées'),row(7,p.onlineWins+' '+tr('victoires en ligne','online wins','victorias en línea'),p.trainingWins+' '+tr('victoires en entraînement','training wins','victorias en entrenamiento'))+row(12,p.deploy+' '+tr('assauts','strikes','asaltos'),upgrades()+' '+t('améliorations'))+'<div class="extras">'+act(orderTabs()[3],'missions 3')+act(t('Classement'),'refresh 0')+'</div>');return
+ case 'training':trainingMenu();return
+ case 'train':panel.close();startStrike('training',i);return
  case 'aim':selectAir(battle,i);return
  case 'boost':if(battle?.strike&&battle.phase==='ready'){battle.mult=({1:2,2:5,5:10,10:50,50:1})[battle.mult];paintStrike(battle)}return
  case 'burst':case 'scope':case 'claimStrike':droneAction(a,i);return
- case 'pause':if(battle.online)return netAction('matchMenu');battle.paused=true;battle.hold=0;show(t('Pause'),'<p>'+(battle.city?cityName():sectors[selected])+'</p>'+act(t('Reprendre'),'resume')+act(t('Abandonner'),'quit','action dark'),'resume');return
+ case 'pause':if(battle.online)return netAction('matchMenu');battle.paused=true;battle.hold=0;show(t('Pause'),'<p>'+tr('Entraînement','Training','Entrenamiento')+'</p>'+act(t('Reprendre'),'resume')+act(t('Abandonner'),'quit','action dark'),'resume');return
  case 'resume':panel.close();battle.paused=false;battle.last=performance.now();return
  case 'quit':battle=null;break
  default:return netAction(a,arg)
@@ -200,12 +187,11 @@ document.addEventListener('keydown',e=>{
  let action
  if(panel.open){
   if(e.code==='Space'&&battle?.paused)action='resume'
-  else if(e.code==='Enter'&&panel.querySelector('[data-do="start"]')&&!e.target.matches('section button'))action='start'
+  else if(e.code==='Enter'&&panel.querySelector('[data-do="train 1"]')&&!e.target.matches('section button'))action='train 1'
  }else if(!battle){
-  if(e.code==='Enter'&&!e.target.matches('button'))action='brief '+Math.min(5,p.cleared)
+  if(e.code==='Enter'&&!e.target.matches('button'))action='world'
  }else{
-  if(e.code==='KeyQ'&&battle.city)action='power'
-  else {
+  {
    if(['Space','Escape'].includes(e.code))action='pause'
    else if(e.code==='Enter'&&!e.target.matches('button')){
     e.preventDefault()
@@ -219,14 +205,14 @@ document.addEventListener('keydown',e=>{
  if(action){e.preventDefault();tone();command(action)}
 })
 
-function settleCampaign(b,won){
-   const reward=prize(selected)
+function settleTraining(b,won){
+   const reward=[60,120,220][b.level]
    recordMission(b,won)
    p.deploy+=b.used
-   if(won){p.wins++;p.cleared=Math.max(p.cleared,selected+1);p.cash+=reward;p.gold+=reward}
+   if(won){p.trainingWins++;p.cash+=reward;p.gold+=reward}
    battle=null;save();home()
    tone(won?450:260,.6,.1,won?1050:65);buzz(won?[60,50,60,50,140]:[180,60,180])
-   show(won?(selected===5?t('Campagne remportée !'):t('Victoire !')):t('Défaite'),row(won?7:9,sectors[selected],won?t('Secteur libéré · +40 XP'):t('Renforcez votre armée et réessayez.'))+
+   show(won?t('Victoire !'):t('Défaite'),row(won?7:9,tr('Entraînement','Training','Entrenamiento')+' · '+trainingLevels()[b.level],won?tr('Bien joué, Commandant !','Well played, Commander!','¡Bien jugado, Comandante!'):tr('Renforcez votre armée et réessayez.','Strengthen your army and try again.','Refuerza tu ejército e inténtalo de nuevo.'))+
    (won?'<p class="balance">+'+fmt(reward)+' '+art(1)+'　+'+fmt(reward+b.loot)+' '+art(2)+'</p>':'<p></p>')+
-   (won&&selected<5?act(t('Secteur suivant'),'brief '+(selected+1)):act(t('Rejouer'),'start'))+act(t('Base'),'close','action dark'))
+   act(tr('Rejouer','Play again','Jugar otra vez'),'train '+b.level)+act(t('Multijoueur'),'world')+act(t('Base'),'close','action dark'))
 }

@@ -157,7 +157,12 @@ async function sync(r){
   else if(data.result!==null){
    const outcome=data.result===0?'Égalité':data.result===data.side?'Victoire !':'Défaite'
    const cash=data.result===data.side&&data.pilot?data.pilot.loot:0
-   if(cash){p.cash+=cash;save()}
+   dayOrders();p.orders.online=(p.orders.online||0)+1
+   if(data.result===data.side){p.onlineWins++;p.orders.wins++;p.merit++;p.valor+=25;passPoints(25)}
+   else if(data.result===0)passPoints(8)
+   else{p.onlineLosses++;passPoints(5)}
+   if(cash)p.cash+=cash
+   save()
    disconnect()
    show(t(outcome),(cash?'<p class="balance">+'+cash+art(2)+'</p>':'')+row(10,t(regions[data.zone]),t('Adversaire')+' · '+clean(data.opponent))+'<div class="extras">'+act(t('Guerre mondiale'),'world')+act(t('Base'),'close','action dark')+'</div>')
    return

@@ -1,5 +1,5 @@
 // Combat pass: 28-day seasons, a free track and a premium (gold) track.
-// Season points come from battles: 10 campaign win, 25 Valmont win, 3 defeat.
+// Season points: online win 25, draw 8, online defeat 5, training win 5, training defeat 2.
 // Premium is unlocked with gems earned in game — no real money — and every
 // premium reward already passed becomes claimable at once.
 const PASS_DAYS=28,PASS_PRICE=30
@@ -47,7 +47,7 @@ function passView(){
   <span class="passPoints">★ ${sp.points} ${tr('points','points','puntos')}${next?' · '+tr('prochain palier à','next tier at','siguiente nivel a')+' '+next:''}</span></div>
  </div>
  <div class="passTabs"><span class="on">${tr('RÉCOMPENSES','REWARDS','RECOMPENSAS')}</span><span>${tr('GRATUIT','FREE','GRATIS')} · ${tr('PREMIUM','PREMIUM','PREMIUM')}</span></div>
- <p class="passHow">${tr('Gagne des points en bataille : victoire en campagne +10, victoire à Valmont +25, défaite +3.','Earn points in battle: campaign win +10, Valmont win +25, defeat +3.','Gana puntos en batalla: victoria en campaña +10, en Valmont +25, derrota +3.')}</p>
+ <p class="passHow">${tr('Gagne des points en bataille : victoire en ligne +25, défaite en ligne +5, victoire en entraînement +5.','Earn points in battle: online win +25, online defeat +5, training win +5.','Gana puntos en batalla: victoria en línea +25, derrota en línea +5, victoria en entrenamiento +5.')}</p>
  <div class="passTrack">${rows}</div>
  ${sp.owned?`<div class="passBanner owned">★ ${tr('Passe Premium actif — bonne chasse, Commandant !','Premium pass active — good hunting, Commander!','Pase Premium activo. ¡Buena caza, Comandante!')}</div>`
  :`<div class="passBanner"><div>${tr('Débloque l’accès à des','Unlock access to','Desbloquea el acceso a')}<strong>${tr('RÉCOMPENSES EXCLUSIVES','EXCLUSIVE REWARDS','RECOMPENSAS EXCLUSIVAS')}</strong></div>

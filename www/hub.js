@@ -20,6 +20,7 @@ function upgradeView(i){
  <div class="blueprint"><div class="diagram">${art(icons[i])}<span>${lv?t('Niv.')+' '+lv:tr('Terrain vide','Empty plot','Terreno vacío')}${lv<6?' → '+next:''}</span></div>
  <h2>${buildings[i]}</h2><small>${caption}</small>
  ${preview}
+ <div class="evolution">${[0,1,2,3,4,5,6].map(n=>`<span class="${n===lv?'now':n<lv?'done':''}" title="${t('Niveau')} ${n}">${levelIcon(n)}<small>${n}</small></span>`).join('<i>›</i>')}</div>
  <div class="perks">${perks()[i].map((perk,n)=>`<div class="${n<lv?'on':n===lv?'next':''}"><span>${n<lv?'✓':n===lv?'🔓':'🔒'} ${t('Niv.')} ${n+1}</span>${perk}</div>`).join('')}</div>
  <div class="upgradeFoot">${lv<6&&!canPay&&p.merit<meritPrice(i)?'<small>'+t('Ressources insuffisantes')+'</small>':''}${upgrade}
  ${lv<6&&!p.works?`<button class="action stars" data-do="merit ${i}" ${p.merit<meritPrice(i)?'disabled':''}>${t('Améliorer')} ★ ${meritPrice(i)}</button>`:''}</div>

@@ -42,7 +42,7 @@ function home(){
  let ready=p.crate<=Date.now(),count=pendingOrders()
  const tile=(i,t,id,b='',cls='')=>act(art(i)+'<span>'+t+'</span>'+badge(b),id,'tile '+cls)
  const money=(i,n,t)=>act(art(i)+fmt(n)+'<span class="plus">+</span>','shop '+t,'money')
- const marker=(i,x,y)=>p.works?.i===i?`<button data-do="upgrade ${i}" class="marker works" style="--left:${x}%;--ypos:${y}%">🚧 ${buildings[i]} · <b>${fmtTime(workLeft())}</b></button>`:`<button data-do="upgrade ${i}" class="marker ${p.lv[i]>=6?'max':p.lv[i]?'':'unbuilt'}" style="--left:${x}%;--ypos:${y}%">${p.lv[i]?buildings[i]+' · '+p.lv[i]:'🔨 '+buildings[i]}${p.lv[i]<6?'<i class="up"></i>':' ✓'}</button>`
+ const marker=(i,x,y)=>p.works?.i===i?`<button data-do="upgrade ${i}" class="marker works" style="--left:${x}%;--ypos:${y}%"><span class="worker">👷</span> ${buildings[i]} ${levelIcon(p.lv[i])}→${levelIcon(p.lv[i]+1)} · <b>${fmtTime(workLeft())}</b></button>`:`<button data-do="upgrade ${i}" class="marker ${p.lv[i]>=6?'max':p.lv[i]?'':'unbuilt'}" style="--left:${x}%;--ypos:${y}%">${levelIcon(p.lv[i])} ${buildings[i]}${p.lv[i]?' · '+p.lv[i]:''}${p.lv[i]<6?'<i class="up"></i>':' ✓'}</button>`
  game.innerHTML=`<div class="scene" style="background-image:linear-gradient(#1241764f,transparent 19%,transparent 78%,#04142588),url(${basePoster()})">${marker(1,19,35)}${marker(0,50,26)}${marker(2,82,31)}</div>
  <header>${act(`<div class="avatar">${art(0)}<span class="level">${level()}</span></div><div class="name">${escapeName()}<span class="xp"><i style="width:${xp()%100}%"></i></span></div>`,'profile','player')}
  <div class="wallet">${money(1,p.gold,1)}${money(2,p.cash,2)}${money(3,p.gem,3)}<button aria-label="${t('Réglages')}" class="gear" data-do="settings">${gear}</button></div></header>
@@ -61,6 +61,8 @@ function livingBase(){
  const scene=game.querySelector('.scene')
  if(!scene||p.reduce){baseVideo?.pause();return}
  const src=baseFilm()
+ scene.classList.toggle('kenburns',!src&&!p.reduce)
+ if(!src){baseVideo?.pause();baseVideo?.remove();return}
  if(!baseVideo){
   baseVideo=document.createElement('video')
   baseVideo.className='baseLive'

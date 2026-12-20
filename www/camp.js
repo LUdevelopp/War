@@ -2,9 +2,10 @@ const camps=['Alpina','Sierra','Boréal']
 const baseBonus=()=>p.baseIndex*5
 const complete=()=>p.lv.every(n=>n===6)
 const baseSteps=()=>p.lv.reduce((n,v)=>n+v,0)
-const baseStage=()=>p.works?1:baseSteps()<4?0:baseSteps()<14?1:2
-const baseFilm=()=>{const wide=!matchMedia('(max-aspect-ratio:4/5)').matches;return ['art/base-empty','art/base-building','art/base-live'][baseStage()]+(wide?'-wide':'')+'.mp4'}
-const basePoster=()=>{const wide=!matchMedia('(max-aspect-ratio:4/5)').matches;const stage=baseStage();return stage===2?(wide?'art/base.webp':'art/portrait.webp'):['art/base-empty','art/base-building'][stage]+(wide?'-wide':'')+'.webp'}
+const baseStage=()=>{const n=baseSteps()+(p.works?1:0);return n<2?0:n<6?1:n<12?2:n<20?3:4}
+const baseFilm=()=>{const wide=!matchMedia('(max-aspect-ratio:4/5)').matches;const stage=baseStage();return stage===4?'art/base-live'+(wide?'-wide':'')+'.mp4':stage===1||stage===3?null:['art/base-empty','art/base-frames','art/base-building','art/base-almost'][stage]+(wide?'-wide':'')+'.mp4'}
+const basePoster=()=>{const wide=!matchMedia('(max-aspect-ratio:4/5)').matches;const stage=baseStage();return stage===4?(wide?'art/base.webp':'art/portrait.webp'):['art/base-empty','art/base-frames','art/base-building','art/base-almost'][stage]+(wide?'-wide':'')+'.webp'}
+const levelIcon=lv=>['🔨','⛺','🏠','🏢','🏰','⭐','👑'][lv]
 const meritPrice=i=>p.lv[i]+1+p.baseIndex
 function baseOverview(){
  const n=baseSteps(),next=camps[p.baseIndex+1]

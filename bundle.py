@@ -34,7 +34,7 @@ def inline(m):
  if m.group(1)=='camp.js':
   for film in ('art/base-empty.mp4','art/base-empty-wide.mp4','art/base-building.mp4','art/base-building-wide.mp4','art/base-live.mp4','art/base-live-wide.mp4'):
    script=script.replace(film,'data:video/mp4;base64,'+base64.b64encode((root/film).read_bytes()).decode())
-  for img in ('art/base-empty.webp','art/base-empty-wide.webp','art/base-building.webp','art/base-building-wide.webp','art/base.webp','art/portrait.webp'):
+  for img in ('art/base-empty.webp','art/base-empty-wide.webp','art/base-building.webp','art/base-building-wide.webp','art/base-frames.webp','art/base-frames-wide.webp','art/base-almost.webp','art/base-almost-wide.webp','art/base.webp','art/portrait.webp'):
    script=script.replace(img,'data:image/webp;base64,'+base64.b64encode((root/img).read_bytes()).decode())
  if m.group(1)=='game.js':
   script=script.replace('art/pass.webp','data:image/webp;base64,'+base64.b64encode((root/'art/pass.webp').read_bytes()).decode())

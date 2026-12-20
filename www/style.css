@@ -768,3 +768,13 @@ dialog.siegeMenu,dialog.ordersPanel,dialog.rankings{width:min(94vw,39em);font-si
 .workBox{display:grid;gap:.6rem;justify-items:center;font-size:1.6rem}
 .workBar{width:100%;height:1.4rem;border-radius:1rem;background:#0a1830;overflow:hidden;border:.14rem solid #ffb628}
 .workBar i{display:block;height:100%;background:repeating-linear-gradient(45deg,#ffb628 0 1.2rem,#ff8a00 1.2rem 2.4rem);transition:width 1s linear}
+.worker{display:inline-block;animation:hammer .55s ease-in-out infinite alternate}
+@keyframes hammer{from{transform:rotate(-9deg) translateY(0)}to{transform:rotate(11deg) translateY(-.22rem)}}
+.evolution{display:flex;align-items:center;justify-content:center;gap:.35rem;margin:.6rem 0;font-size:2.2rem}
+.evolution span{display:grid;justify-items:center;padding:.35rem .55rem;border-radius:.8rem;background:#0a1830aa;opacity:.45;filter:grayscale(.8)}
+.evolution span small{font-size:1.1rem}
+.evolution span.done{opacity:.85;filter:none}
+.evolution span.now{opacity:1;filter:none;background:linear-gradient(#6b4d12,#2e2108);border:.16rem solid #ffd050;transform:scale(1.18)}
+.evolution i{color:#8fa8c4;font-style:normal}
+.scene.kenburns{animation:kenburns 18s ease-in-out infinite alternate}
+@keyframes kenburns{from{background-size:100% 100%,104% 104%}to{background-size:100% 100%,112% 112%}}

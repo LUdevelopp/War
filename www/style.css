@@ -182,3 +182,17 @@ input{background:#06172b;width:60%;padding:.4em;border-radius:.4em;user-select:t
 .pin small{position:absolute;top:96%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#10223be6;font-size:max(11px,.64em);padding:.14em .48em;border-radius:.32em}
 .pin.won{background:linear-gradient(#2aeaff,#1243d7)}
 .pin.open{background:linear-gradient(#ffca2a,#ea4705);box-shadow:0 0 .76em .17em #ffe451}
+fieldset{background:#10223b;border:1px solid #45698f;border-radius:.7em;margin:0 0 .65em;padding:.35em .4em .65em;display:flex;gap:.32em;min-width:0}
+legend{padding:0 .6em;color:#a6d9fc}
+fieldset button{flex:1;background:#284864;border-radius:.5em;min-height:44px;border:2px solid #517292}
+fieldset button[aria-pressed=true]{background:linear-gradient(#2caffc,#1065cc);border-color:#93ebff;box-shadow:inset 0 -3px #124f9c}
+.keys{margin:.8em 0;line-height:1.35}
+kbd{display:none}
+@media(pointer:fine){
+ kbd{display:inline-block;background:#10233b;color:#fff;font:1.3rem Lilita,sans-serif;text-align:center;border:.12rem solid #88b1d6;border-radius:.4rem;padding:.1rem .4rem;line-height:1.35;box-shadow:0 .2rem #051329}
+ .card kbd{position:absolute;top:.35rem;left:.35rem}
+ .road kbd{vertical-align:middle;margin-right:.45rem}
+}
+@media(max-aspect-ratio:4/5){
+ :lang(es) .card{font-size:1.33rem}
+}

@@ -2,9 +2,25 @@
 
 **[Jouer à Front d’Acier](https://ludevelopp.github.io/War/)**
 
-## Front d’Acier 1.0
+## Front d’Acier 1.1
 
-Jeu solo en français. Déployez vos unités sur trois routes et détruisez le QG rouge. À 90 secondes, le pourcentage de vie restant départage les camps. Une égalité revient au défenseur. L’infanterie inflige 50 % de dégâts supplémentaires aux hélicoptères, les hélicoptères aux chars et les chars à l’infanterie.
+**[Télécharger les versions PC](https://github.com/LUdevelopp/War/releases/tag/v1.1.0)**
+
+Sous Windows 10 ou 11 x64, extrayez le ZIP complet puis lancez `Front-Acier.exe` dans le dossier. Conservez les fichiers à côté de l’exécutable. Cette version portable fonctionne hors ligne. Elle est non signée.
+
+La roue dentée donne accès au choix de la langue (Français, English, Español). La langue et la progression sont enregistrées localement. Le navigateur et l’application Windows ont des sauvegardes séparées.
+
+| Touches | Action |
+| --- | --- |
+| Entrée | Ouvrir puis lancer la bataille |
+| 1, 2, 3 | Sélectionner l’infanterie, le blindé ou l’hélicoptère |
+| ↑, →, ↓ | Déployer en haut, au centre ou en bas |
+| Espace | Pause ou reprise |
+| F11 | Plein écran sous Windows |
+
+### Règles
+
+Campagne solo. Déployez vos unités sur trois routes et détruisez le QG rouge. À 90 secondes, le pourcentage de vie restant départage les camps. Une égalité revient au défenseur. L’infanterie inflige 50 % de dégâts supplémentaires aux hélicoptères, les hélicoptères aux chars et les chars à l’infanterie.
 
 ### Lancement
 
@@ -12,6 +28,10 @@ Jeu solo en français. Déployez vos unités sur trois routes et détruisez le Q
 - Sur le Web, servez le contenu de www à la racine d’un site HTTPS. Pour un essai local, utilisez `python3 -m http.server 3000 --directory www` et ouvrez http://localhost:3000.
 - Depuis le site HTTPS, utilisez Partager puis Sur l’écran d’accueil sur iPhone, ou Installer l’application dans Chrome sur Android. Une première visite en ligne permet la mise en cache. Modifiez la version dans sw.js à chaque nouvelle livraison.
 - La progression est locale à chaque navigateur et installation. Effacer les données du site ou désinstaller l’application peut supprimer la partie. Les batailles interrompues ne sont pas sauvegardées.
+
+### Assemblage Windows
+
+Téléchargez [Electron 45.8.2 pour Windows x64](https://github.com/electron/electron/releases/download/v45.8.2/electron-v45.8.2-win32-x64.zip) hors du dépôt. Exécutez `python3 desktop/package.py /chemin/electron-v45.8.2-win32-x64.zip` à la racine. Le script contrôle le SHA-256 du moteur et produit Front-Acier-Windows-x64.zip.
 
 ### Projets natifs
 

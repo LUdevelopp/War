@@ -4,6 +4,7 @@ root=Path('www')
 html=(root/'index.html').read_text()
 css=(root/'style.css').read_text()
 js=(root/'game.js').read_text()
+html=html.replace('<script src="languages.js"></script>','<script>'+(root/'languages.js').read_text()+'</script>')
 html=re.sub(r'<link rel="(manifest|apple-touch-icon|icon)".*?>','',html)
 def embed(m):
  f=root/m.group(1)

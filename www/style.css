@@ -873,3 +873,12 @@ dialog{border:.24rem solid #ffd05088;box-shadow:0 1.2rem 3.5rem #000d,inset 0 .1
 .regionPin.now .compass{animation:pinPulse 1.6s ease-in-out infinite}
 .worldMap{inset:34% 0 20%}
 .regionPin{background:#0a1c3873;border-radius:1rem;padding:.5rem .8rem}
+@media (orientation:landscape){
+ .offerBanner{display:none}
+ .mapTop{top:calc(var(--top) + 8.5rem);left:auto;right:var(--edge);width:34rem}
+ .mapCard{padding:.6rem .4rem;font-size:1.25rem}
+ .mapCard img{width:3.4rem;height:3.4rem}.mapCard .podium{font-size:2.4rem}
+ .worldMap{inset:24% 36% 22% 2%}
+ .mapScene .fronts{left:var(--edge);right:auto;width:52rem;bottom:calc(15rem + var(--safe))}
+ .versus{left:var(--edge);right:auto;width:52rem;bottom:calc(9.5rem + var(--safe))}
+}

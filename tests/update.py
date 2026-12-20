@@ -25,6 +25,9 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     page.set_default_timeout(12000)
     page.on('pageerror', lambda e: print(e))
     def publish(number):
+        if number==3:
+            journal=root/'www/journal.js'
+            journal.write_text(journal.read_text().replace("version:'", "version:'next-",1))
         with (root/'www/game.js').open('a') as js:
             js.write(f'\nwindow.releaseNumber={number}\n')
         subprocess.run([sys.executable,'bundle.py'],cwd=tmp,check=True)
@@ -33,6 +36,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     page.goto(f'http://localhost:{server.server_port}/www/')
     page.wait_for_function('navigator.serviceWorker.controller !== null')
     page.wait_for_selector('#intro',state='detached')
+    page.locator('.newsFoot button').click()
     page.evaluate("p.name='Test';p.intro=false; p.gold=14567;save()")
     page.locator('.fight').tap()
     page.locator('[data-do=start]').tap()
@@ -45,16 +49,19 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     page.locator('[data-do=quit]').tap()
     page.wait_for_function('window.releaseNumber===2')
     assert page.evaluate("p.name==='Test' && p.gold===14567")
+    assert not page.locator('.journal[open]').count()
     print('Update deferred until the end of battle, save preserved')
     publish(3)
     resume()
     page.wait_for_function('window.releaseNumber===3')
     assert page.evaluate("p.name==='Test' && p.gold===14567")
+    page.locator('.newsFoot button').tap()
     print('Automatic update on resume OK')
     context.set_offline(True)
     page.reload()
     page.wait_for_selector('.fight')
     assert page.evaluate("window.releaseNumber===3 && p.gold===14567")
+    assert not page.locator('.journal[open]').count()
     print('Offline restart OK')
     browser.close()
     server.shutdown()

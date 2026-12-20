@@ -96,6 +96,8 @@ function command(id){
  else document.documentElement.requestFullscreen()
  return
  case 'settings':options();return
+ case 'news':journal(false,true);return
+ case 'journal':journal(i===1,panel.querySelector('.title button').dataset.do==='settings');return
  case 'toggle':{
   const area=panel.querySelector('section'),top=area.scrollTop
   p[arg]=!p[arg];save();preferences();options();panel.querySelector('section').scrollTop=top;return

@@ -23,6 +23,7 @@ with sync_playwright() as pw:
         name:'Alpha',intro:false,cleared:2,lv:[3,2,2,1],gold:4550,sound:false
     }))""")
     page.reload()
+    page.locator('.newsFoot button').click()
     def click(action):
         page.locator(f'[data-do="{action}"]:visible').last.click()
     for lang, fight, setting in [('en','BATTLE','Settings'),('es','COMBATIR','Ajustes'),('fr','COMBATTRE','Réglages')]:

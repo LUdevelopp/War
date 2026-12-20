@@ -15,6 +15,7 @@ with sync_playwright() as pw:
  page.route('https://test.invalid/**',lambda r:r.fulfill(path=root/'www'/(urlparse(r.request.url).path.strip('/') or 'index.html')))
  page.add_init_script("""if(!localStorage.getItem('front-dacier-v1'))localStorage.setItem('front-dacier-v1',JSON.stringify({intro:false,sound:false}))""")
  page.goto('https://test.invalid/')
+ page.locator('.newsFoot button').click()
  page.set_default_timeout(3000)
  def tap(a):
   page.locator(f'[data-do="{a}"]:visible').last.tap()

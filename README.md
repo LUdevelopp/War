@@ -2,7 +2,11 @@
 
 **[Jouer à Front d’Acier](https://ludevelopp.github.io/War/)**
 
-## Front d’Acier 2.1
+## Front d’Acier 2.1.1
+
+### Journal du front
+
+Le journal s’ouvre après l’introduction au premier lancement de chaque version sur cet appareil. Retrouvez-le dans **Réglages → Nouveautés**. Touchez une carte pour ouvrir directement la fonctionnalité présentée, ou choisissez **Historique** pour revoir les notes des versions précédentes.
 
 ### Quartier général et cartes
 
@@ -18,7 +22,7 @@ Les prix en euros sont des propositions. Aucun paiement réel n’est activé da
 
 ### Publication
 
-Avant chaque publication sur GitHub Pages, lancez `python3 bundle.py`. Ce script calcule la version du cache et prépare le ZIP hors ligne. Publiez ensemble les fichiers du dossier www et Front-Acier-PC.zip.
+Pour une nouvelle version, ajoutez son entrée en tête de `releases` dans `www/journal.js`, adaptez les raccourcis dans les trois langues et synchronisez la version de `desktop/package.json`. Avant chaque publication sur GitHub Pages, lancez `python3 bundle.py`. Ce script calcule la version du cache et prépare le ZIP hors ligne. Publiez ensemble les fichiers du dossier www et Front-Acier-PC.zip.
 
 ### Multijoueur en ligne
 

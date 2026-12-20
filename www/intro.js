@@ -1,11 +1,11 @@
 // The canvas and the backdrop share a 1672 × 941 coordinate system.
 function intro(replay=false){
- if(!replay&&(!p.intro||p.reduce))return
+ if(!replay&&(!p.intro||p.reduce))return journalOnLaunch()
  panel.close()
  const stage=document.createElement('div')
  stage.id='intro'
  stage.innerHTML=`<div class="vista"><canvas width="1672" height="941"></canvas></div>
- <div class="crest">★ ★ ★<h1>FRONT <span>D’ACIER</span></h1><div>★　2.1　★</div></div>
+ <div class="crest">★ ★ ★<h1>FRONT <span>D’ACIER</span></h1><div>★　${gameVersion}　★</div></div>
  <footer><div class="load"><i></i></div><div class="percent"></div></footer>
  <button>${t('Passer')} »</button>`
  document.body.append(stage)
@@ -24,6 +24,7 @@ function intro(replay=false){
   ended=true;stage.remove();game.inert=false
   document.removeEventListener('keydown',skip,true)
   if(replay)command('settings')
+  else journalOnLaunch()
  }
  function skip(e){if(['Escape','Enter','Space'].includes(e.code)){e.preventDefault();e.stopPropagation();end()}}
  document.addEventListener('keydown',skip,true)

@@ -30,6 +30,7 @@ with sync_playwright() as pw:
   page.wait_for_timeout(670)
   page.screenshot(path=shots/f'intro{w}.jpg')
   page.locator('#intro button').click()
+  page.locator('.newsFoot button').click()
   page.screenshot(path=shots/f'base{w}.jpg')
   return page
  def click(page,id):

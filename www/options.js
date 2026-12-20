@@ -1,12 +1,13 @@
 function options(){
  const slider=(key,label)=>`<label class="volume">${t(label)}<input type="range" min="0" max="100" data-volume="${key}" value="${p[key]}"><output>${p[key]}%</output></label>`
  const toggle=(key,label)=>`<button class="toggle" role="switch" aria-checked="${p[key]}" data-do="toggle ${key}">${t(label)}<i></i></button>`
- show(t('Réglages'),languageMenu()+'<div class="options">'+
+ show(t('Réglages'),languageMenu()+
+ act(art(5)+'<span>'+newsTitle()+'</span><em>v'+gameVersion+'</em>　›','news','newsLink')+'<div class="options">'+
  toggle('sound','Effets sonores')+slider('volume','Volume')+slider('music','Musique')+
  toggle('intro','Cinématique au démarrage')+toggle('reduce','Réduire les animations')+
  toggle('contrast','Contraste élevé')+toggle('health','Points de vie des unités')+
  '</div><div class="extras">'+act(t('Revoir l’intro'),'replay')+act(t('Règles'),'help')+'</div>'+
- desktopMenu()+'<small>Front d’Acier · v2.1.0</small>')
+ desktopMenu()+'<small>Front d’Acier · v'+gameVersion+'</small>')
 }
 function preferences(){
  document.body.classList.toggle('still',p.reduce)

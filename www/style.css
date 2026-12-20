@@ -1033,27 +1033,8 @@ dialog.hub.passPanel{
 .frontRace .columnUnit small{color:inherit;font-weight:bold}
 .frontRace .blueTeam small{color:#7fdcff}.frontRace .hostile small{color:#ff8a8a}
 .frontRace .tug span{font-size:.85em}
-/* Living base: patrolling soldiers, tank, helicopter and workers. */
-.troops{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
-.trooper,.builder,.heliRun{position:absolute;display:block;line-height:0}
-.trooper{top:var(--y);left:var(--a);transform:translate(-50%,-100%) scale(var(--z));animation:patrol var(--d) linear var(--late) infinite}
-.trooper .art{--s:min(7.5dvh,11vw);filter:drop-shadow(0 .35rem .2rem #0007);animation:step .42s ease-in-out infinite alternate,face var(--d) steps(1) var(--late) infinite}
-.tankRun .art{--s:min(13dvh,19vw);animation:rumble .18s linear infinite alternate,face var(--d) steps(1) var(--late) infinite}
-@keyframes patrol{0%,100%{left:var(--a)}50%{left:var(--b)}}
-@keyframes face{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
-@keyframes step{from{translate:0 0;rotate:-3deg}to{translate:0 -10%;rotate:3deg}}
-@keyframes rumble{from{translate:0 0}to{translate:0 -2%}}
-.heliRun{top:13%;left:-20%;animation:fly var(--d) linear var(--late) infinite}
-.heliRun .art{--s:min(11dvh,16vw);filter:drop-shadow(0 2.5rem .5rem #0004);animation:hover 1.3s ease-in-out infinite alternate}
-@keyframes fly{0%{left:-20%;top:15%}50%{top:9%}100%{left:115%;top:14%}}
-@keyframes hover{from{translate:0 0;rotate:-4deg}to{translate:0 12%;rotate:-1deg}}
-.builder{left:var(--x);top:var(--y);transform:translate(-50%,-50%)}
-.builder .art{--s:min(5.5dvh,8vw);animation:hammerHit .5s ease-in-out var(--late) infinite}
-@keyframes hammerHit{0%,100%{transform:rotate(0)}40%{transform:rotate(-14deg) translateY(-12%)}60%{transform:rotate(8deg)}}
 .markBar{position:absolute;left:8%;right:8%;bottom:-.2rem;height:.4rem;border-radius:1rem;background:#061426;overflow:hidden}
 .markBar u{display:block;height:100%;background:linear-gradient(90deg,#ffd24a,#ffef9c);transition:width 1s linear}
-.marker.works{animation:worksGlow 1.6s ease-in-out infinite}
-@keyframes worksGlow{50%{box-shadow:0 0 1.2rem #ffcf4a}}
 /* Construction site in the building panel. */
 .diagram{position:relative}
 .constructing>.art{filter:grayscale(1) brightness(.75);-webkit-mask:linear-gradient(0deg,#000 calc(var(--done)*100%),#0007 calc(var(--done)*100%))}
@@ -1071,7 +1052,7 @@ dialog.hub.passPanel{
 .lvStat strong{color:#7dffb0}
 .confetti{position:absolute;top:-5%;left:calc(var(--n)*5.6%);width:.5em;height:.9em;background:hsl(calc(var(--n)*47deg) 90% 60%);animation:fall calc(1.6s + var(--n)*.07s) calc(var(--n)*-.13s) ease-in infinite}
 @keyframes fall{to{transform:translateY(26em) rotate(540deg)}}
-.still .troops,.still .confetti,.still .rays{display:none}
+.still .confetti,.still .rays{display:none}
 /* Sector war: map, sector battle, gifts and feed. */
 .warMap,.warFight{position:absolute;inset:0;display:flex;flex-direction:column;color:#fff;background:linear-gradient(#0a1a33,#122a4c 30%,#0a1a33);font-size:clamp(13px,2dvh,18px);padding-bottom:var(--safe,0);overflow:hidden}
 .wTop{display:flex;justify-content:space-between;align-items:center;gap:.3em;padding:max(.5em,env(safe-area-inset-top)) .6em .4em;background:linear-gradient(#22406b,#142a4a);border-bottom:2px solid #d9b04a;font-weight:bold}
@@ -1167,3 +1148,4 @@ dialog.hub.passPanel{
 @keyframes zap{from{transform:translateY(-60px);opacity:0}60%{opacity:1}to{transform:translateY(80px);opacity:0}}
 .still .wCard .inner,.still .zap{transition:none;animation:none}
 .giftPick:disabled{filter:none;opacity:.55}.giftPick.chosen:disabled{opacity:1}
+@keyframes hammerHit{0%,100%{transform:rotate(0)}40%{transform:rotate(-14deg) translateY(-12%)}60%{transform:rotate(8deg)}}

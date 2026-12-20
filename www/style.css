@@ -759,3 +759,8 @@ dialog.siegeMenu,dialog.ordersPanel,dialog.rankings{width:min(94vw,39em);font-si
 @media(max-width:410px){.passBtn{bottom:calc(12.6rem + var(--safe))}.passBtn img{width:4.3rem;height:4.3rem}}
 .passCard b{text-shadow:0 2px 2px #000a;font-family:system-ui,sans-serif;font-weight:800}
 .marker.unbuilt{border-style:dashed;border-color:#ffd050;background:linear-gradient(#6b4d12e8,#2e2108e8)}
+.perks{display:grid;gap:.35rem;margin:.7rem 0;text-align:left}
+.perks div{display:flex;gap:.8rem;align-items:center;padding:.45rem .8rem;border-radius:.7rem;background:#0a1830aa;color:#8fa8c4;font-size:1.35rem}
+.perks div span{flex:none;font-weight:700}
+.perks div.on{color:#b7f59a}
+.perks div.next{background:linear-gradient(90deg,#6b4d12,#2e2108);color:#ffd050;border:.12rem solid #ffd050}

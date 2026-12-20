@@ -1,4 +1,4 @@
-const build='93c05ee3f68bf6b50a16'
+const build='85e7d4c145dfb7aae3d5'
 const files=["aircraft.js", "app.webmanifest", "art/base-building-wide.mp4", "art/base-building-wide.webp", "art/base-building.mp4", "art/base-building.webp", "art/base-empty-wide.mp4", "art/base-empty-wide.webp", "art/base-empty.mp4", "art/base-empty.webp", "art/base-live-wide.mp4", "art/base-live.mp4", "art/base.webp", "art/city.webp", "art/dawn-live-wide.mp4", "art/dawn-live.mp4", "art/dawn-mobile.webp", "art/dawn.webp", "art/drone.webp", "art/front.webp", "art/game.woff2", "art/heroes.webp", "art/icon.png", "art/icons.webp", "art/invasion.webp", "art/journal.webp", "art/map.webp", "art/packs.webp", "art/pass.webp", "art/portrait.webp", "art/snow.webp", "art/valmont.mp4", "art/world.webp", "camp.js", "cinema.js", "feel.js", "game.js", "hub.js", "index.html", "intro.js", "journal.js", "languages.js", "online.js", "options.js", "orders.js", "pass.js", "shop.js", "strike.js", "style.css", "updates.js"]
 const version='acier-v2-'+build
 self.addEventListener('install',event=>event.waitUntil((async()=>{

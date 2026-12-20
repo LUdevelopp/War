@@ -25,13 +25,13 @@ const trainingLevels=()=>[tr('Recrue','Rookie','Recluta'),tr('Vétéran','Vetera
 function trainingMenu(){
  show(tr('Entraînement','Training','Entrenamiento'),
  '<p>'+tr('Affronte l’instructeur dans les mêmes règles qu’en ligne, sans classement. Parfait pour apprendre les cartes, les boucliers et le raid.','Face the instructor under the same rules as online, unranked. Perfect for learning cards, shields and the raid.','Enfréntate al instructor con las mismas reglas que en línea, sin clasificación. Ideal para aprender las cartas, los escudos y la incursión.')+'</p><p>'+strikeHelp()+'</p>'+
- trainingLevels().map((name,i)=>act(name+' · '+[2400,3600,4800][i]+' '+t('PV')+' · '+art(1)+'+'+[60,120,220][i],'train '+i)).join('')+
+ trainingLevels().map((name,i)=>trainingUnlocked(i)?act(name+' · '+[2400,3600,4800][i]+' '+t('PV')+' · '+art(1)+'+'+Math.round([60,120,220][i]*coinMul()),'train '+i):act('🔒 '+name+' · '+tr('Caserne niveau ','Barracks level ','Cuartel nivel ')+(i===1?2:4),'upgrade 1','action dark')).join('')+
  act(t('Règles'),'guide','link'))
 }
 function startStrike(mode='training',data){
  const online=mode==='online',level=online?1:(data||0)
- const b=battle={strike:true,online,level,phase:'ready',paused:false,auto:false,last:performance.now(),elapsed:0,turn:0,energy:50,mult:1,used:0,
-  blue:3600,red:online?3600:[2400,3600,4800][level],shields:0,luck:0,dry:0,loot:0,delay:0,retaliate:4,target:1,
+ const b=battle={strike:true,online,level,phase:'ready',paused:false,auto:false,last:performance.now(),elapsed:0,turn:0,energy:energyMax(),mult:1,used:0,
+  blue:3600,red:online?3600:[2400,3600,4800][level],shields:startShields(),luck:0,dry:0,loot:0,delay:0,retaliate:4,target:1,
   maxTime:90,foeTurn:0,enemyGuard:0,foeName:online?clean(data.opponent):'',countdown:data?.countdown||0}
  const team=(foe,i,name)=>`<button class="columnUnit ${foe?'hostile':'blueTeam'}" ${foe?'data-do="aim '+i+'"':'disabled'} style="--row:${i}">
  <span>${name}<small></small></span>${foe?aircraft(i):art([14,13,12][i])}<i class="dome">${shieldIcon}</i></button>`
@@ -78,7 +78,7 @@ function selectAir(b,i){
 function paintStrike(b){
  const time=Math.max(0,Math.ceil(b.maxTime-b.elapsed))
  game.querySelector('#opTime').textContent=Math.floor(time/60)+':'+String(time%60).padStart(2,'0')
- game.querySelector('.battery').textContent='⚡ '+Math.floor(b.energy)+'/50'
+ game.querySelector('.battery').textContent='⚡ '+Math.floor(b.energy)+'/'+energyMax()
  game.querySelectorAll('.tug strong').forEach((el,i)=>el.textContent=fmt(i?b.red:b.blue))
  game.querySelector('.tug span').textContent=b.online?tr('Défense','Defense','Defensa')+' ×'+b.enemyGuard:tr('Instructeur','Instructor','Instructor')+' · '+trainingLevels()[b.level]
  game.querySelector('.tug i').style.width=100*b.blue/(b.blue+b.red||1)+'%'
@@ -143,9 +143,9 @@ function resolveStrike(b){
  let damage=b.networkHit,bonus=b.networkBonus
  if(!b.online){
   b.shields=Math.min(3,b.shields+count(1))
-  b.energy=Math.min(50,b.energy+5*count(5))
+  b.energy=Math.min(energyMax(),b.energy+5*count(5))
   b.luck+=count(2);b.loot=Math.min(120,b.loot+extra)
-  damage=Math.round((34+hit*63+(hit===2?38:0))*(1+upgrades()*.018)*Math.sqrt(b.mult)*(b.target===b.turn%3?1.25:1))
+  damage=Math.round((34+hit*63+(hit===2?38:0))*dmgMul()*Math.sqrt(b.mult)*(b.target===b.turn%3?1.25:1))
   b.red=Math.max(0,b.red-damage)
   bonus=count(0)===3||b.luck>=6
   if(b.luck>=6)b.luck-=6
@@ -212,7 +212,7 @@ function droneAction(a,i){
  if(b.hits===15)droneReceipt(b)
 }
 function droneReceipt(b){
- b.phase='receipt';b.bonusDamage=b.hits*55;b.bonusCash=Math.min(120-b.loot,b.hits*4)
+ b.phase='receipt';b.bonusDamage=Math.round(b.hits*55*raidMul());b.bonusCash=Math.min(120-b.loot,b.hits*4)
  const scene=game.querySelector('.intercept')
  scene.querySelector('.raidStatus').textContent=tr('Butin sous réserve de victoire','Win to keep the loot','Gana para conservar el botín')
  scene.querySelector('.droneRig').classList.remove('protectedUnit')
@@ -248,7 +248,7 @@ function strikeFrame(b,now){
    if(!b.online){
     b.elapsed+=dt
     b.retaliate-=dt
-    b.energy=Math.min(50,b.energy+dt*1.6)
+    b.energy=Math.min(energyMax(),b.energy+dt*energyRegen())
    }
    if(b.hold>0){b.hold-=dt;if(b.hold<=0)b.beginAuto()}
    if(b.phase==='spin'){

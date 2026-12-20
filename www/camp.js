@@ -21,5 +21,19 @@ function campAction(action,i){
   if(!Number.isInteger(i)||p.lv[i]>=6||p.merit<meritPrice(i))return
   p.merit-=meritPrice(i);p.lv[i]++
  }
- save();home();upgradeView(i);tone(460,.5,.1,930)
+ save();home();upgradeView(i);tone(460,.5,.1,930);say('🔓 '+perks()[i][p.lv[i]-1])
 }
+const perks=()=>[
+ [tr('+10 % de pièces en combat','+10% battle coins','+10 % de monedas en combate'),tr('+20 % de pièces · caisse toutes les 6 h','+20% coins · crate every 6h','+20 % de monedas · caja cada 6 h'),tr('+30 % de pièces en combat','+30% battle coins','+30 % de monedas en combate'),tr('+40 % de pièces · caisse toutes les 4 h','+40% coins · crate every 4h','+40 % de monedas · caja cada 4 h'),tr('+50 % de pièces en combat','+50% battle coins','+50 % de monedas en combate'),tr('+60 % de pièces · caisse de 300 pièces','+60% coins · 300-coin crate','+60 % de monedas · caja de 300 monedas')],
+ [tr('+6 % de dégâts en entraînement','+6% training damage','+6 % de daño en entrenamiento'),tr('+12 % de dégâts · débloque Vétéran','+12% damage · unlocks Veteran','+12 % de daño · desbloquea Veterano'),tr('+18 % de dégâts en entraînement','+18% training damage','+18 % de daño en entrenamiento'),tr('+24 % de dégâts · débloque Élite','+24% damage · unlocks Elite','+24 % de daño · desbloquea Élite'),tr('+30 % de dégâts en entraînement','+30% training damage','+30 % de daño en entrenamiento'),tr('+40 % de dégâts en entraînement','+40% training damage','+40 % de daño en entrenamiento')],
+ [tr('Énergie max 55','Max energy 55','Energía máxima 55'),tr('Énergie max 60 · recharge +20 %','Max energy 60 · recharge +20%','Energía máxima 60 · recarga +20 %'),tr('Énergie max 65','Max energy 65','Energía máxima 65'),tr('Énergie max 70 · recharge +40 %','Max energy 70 · recharge +40%','Energía máxima 70 · recarga +40 %'),tr('Énergie max 75','Max energy 75','Energía máxima 75'),tr('Énergie max 85 · recharge doublée','Max energy 85 · double recharge','Energía máxima 85 · recarga doble')],
+ [tr('Raid +10 % de dégâts','Raid +10% damage','Incursión +10 % de daño'),tr('1 bouclier dès le départ','1 shield at battle start','1 escudo al empezar'),tr('Raid +25 % de dégâts','Raid +25% damage','Incursión +25 % de daño'),tr('2 boucliers dès le départ','2 shields at battle start','2 escudos al empezar'),tr('Raid +40 % de dégâts','Raid +40% damage','Incursión +40 % de daño'),tr('3 boucliers · raid +60 %','3 shields · raid +60%','3 escudos · incursión +60 %')]]
+const coinMul=()=>1+.1*p.lv[0]
+const crateDelay=()=>p.lv[0]>=4?14400000:p.lv[0]>=2?21600000:28800000
+const crateGold=()=>p.lv[0]>=6?300:150
+const dmgMul=()=>1+[0,.06,.12,.18,.24,.3,.4][p.lv[1]]
+const trainingUnlocked=i=>i===0||p.lv[1]>=(i===1?2:4)
+const energyMax=()=>50+[0,5,10,15,20,25,35][p.lv[2]]
+const energyRegen=()=>1.6*[1,1,1.2,1.2,1.4,1.4,2][p.lv[2]]
+const raidMul=()=>1+[0,.1,.1,.25,.25,.4,.6][p.lv[3]]
+const startShields=()=>[0,0,1,1,2,2,3][p.lv[3]]

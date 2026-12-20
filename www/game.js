@@ -132,7 +132,7 @@ function command(id){
  case 'buy':
  if(lv>=6)return
  if(p[currency]<price(i)){command('shop 1');return say(tr('Pas assez de pièces — gagne des combats pour en obtenir !','Not enough coins — win battles to earn more!','No hay monedas suficientes: ¡gana combates para conseguir más!'))}
- p[currency]-=price(i);p.lv[i]++;save();home();upgradeView(i);say(buildings[i]+' · '+t('Niveau')+' '+(lv+1));return
+ p[currency]-=price(i);p.lv[i]++;save();home();upgradeView(i);say('🔓 '+buildings[i]+' · '+t('Niveau')+' '+(lv+1)+' — '+perks()[i][lv]);return
  case 'shop':shop(i);return
  case 'daily':claimDaily();return
  case 'trade':trade(i);return
@@ -141,8 +141,8 @@ function command(id){
  case 'pay':pay(i);return
  case 'mail':show(t('Courrier'),p.mail?row(5,t('Bienvenue au front !'),t('Votre prime de départ · 5 gemmes'),act(t('Recevoir'),'read')):'<p>'+t('Aucun nouveau message.')+'</p>');return
  case 'read':if(!p.mail)return;p.gem+=5;p.mail=false;say(t('+5 gemmes'));break
- case 'crate':show(t('Ravitaillement'),row(6,t('Caisse gratuite'),t('150 pièces d’or et 150 billets'))+(p.crate<=Date.now()?act(t('Ouvrir'),'take'):'<p>'+t('Prochaine caisse dans')+' '+Math.ceil((p.crate-Date.now())/60000)+' min</p>'));return
- case 'take':if(p.crate>Date.now())return;p.crate=Date.now()+28800000;p.gold+=150;p.cash+=150;say(t('+150 or　+150 billets'));break
+ case 'crate':show(t('Ravitaillement'),row(6,t('Caisse gratuite'),crateGold()+' '+t('pièces')+' · 150 '+t('billets'))+(p.crate<=Date.now()?act(t('Ouvrir'),'take'):'<p>'+t('Prochaine caisse dans')+' '+Math.ceil((p.crate-Date.now())/60000)+' min</p>'));return
+ case 'take':if(p.crate>Date.now())return;p.crate=Date.now()+crateDelay();p.gold+=crateGold();p.cash+=150;say('+'+crateGold()+' '+t('pièces')+'　+150 '+t('billets'));break
  case 'missions':orders(i||0);return
  case 'collect':collectOrder(i);return
  case 'pass':passView();return
@@ -152,7 +152,7 @@ function command(id){
  case 'movieSettings':cinema('settings');return
  case 'trophies':show(t('Trophées'),row(7,p.onlineWins+' '+tr('victoires en ligne','online wins','victorias en línea'),p.trainingWins+' '+tr('victoires en entraînement','training wins','victorias en entrenamiento'))+row(12,p.deploy+' '+tr('assauts','strikes','asaltos'),upgrades()+' '+t('améliorations'))+'<div class="extras">'+act(orderTabs()[3],'missions 3')+act(t('Classement'),'refresh 0')+'</div>');return
  case 'training':trainingMenu();return
- case 'train':panel.close();startStrike('training',i);return
+ case 'train':if(!trainingUnlocked(i)){say(tr('Construis la Caserne au niveau ','Build the Barracks to level ','Construye el Cuartel al nivel ')+(i===1?2:4));return}panel.close();startStrike('training',i);return
  case 'aim':selectAir(battle,i);return
  case 'boost':if(battle?.strike&&battle.phase==='ready'){battle.mult=({1:2,2:5,5:10,10:50,50:1})[battle.mult];paintStrike(battle)}return
  case 'burst':case 'scope':case 'claimStrike':droneAction(a,i);return
@@ -206,7 +206,7 @@ document.addEventListener('keydown',e=>{
 })
 
 function settleTraining(b,won){
-   const reward=[60,120,220][b.level]
+   const reward=Math.round([60,120,220][b.level]*coinMul())
    recordMission(b,won)
    p.deploy+=b.used
    if(won){p.trainingWins++;p.cash+=reward;p.gold+=reward}

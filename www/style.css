@@ -884,3 +884,5 @@ dialog{border:.24rem solid #ffd05088;box-shadow:0 1.2rem 3.5rem #000d,inset 0 .1
 }
 .backMap{position:absolute;top:calc(var(--top) + 13rem);left:var(--edge);z-index:4;padding:1rem 1.6rem;border-radius:1rem;background:linear-gradient(#2f9fe0,#0a5aa8);color:#fff;font-size:1.7rem;font-weight:900;box-shadow:0 .5rem 1.2rem #000a,inset 0 .14rem #ffffff66}
 .backMap{top:auto;bottom:calc(12rem + var(--safe))}
+.backMap{left:50%;transform:translateX(-50%);bottom:calc(23rem + var(--safe))}
+@media (orientation:landscape){.backMap{left:auto;right:var(--edge);transform:none;bottom:calc(12rem + var(--safe))}}

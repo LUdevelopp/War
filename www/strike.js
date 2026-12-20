@@ -80,7 +80,7 @@ function selectAir(b,i){
 function paintStrike(b){
  const time=Math.max(0,Math.ceil(b.maxTime-b.elapsed))
  game.querySelector('#opTime').textContent=Math.floor(time/60)+':'+String(time%60).padStart(2,'0')
- game.querySelector('.battery').textContent='⚡ '+Math.floor(b.energy)+'/'+energyMax()
+ game.querySelector('.battery').textContent='⚡ '+Math.floor(b.energy)+'/'+energyMax()+(b.energy<energyMax()?' · +1 '+tr('dans','in','en')+' '+Math.ceil((Math.floor(b.energy)+1-b.energy)/energyRegen())+'s':'')
  game.querySelectorAll('.tug strong').forEach((el,i)=>el.textContent=fmt(i?b.red:b.blue))
  game.querySelector('.tug span').textContent=b.online?tr('Défense','Defense','Defensa')+' ×'+b.enemyGuard:tr('Instructeur','Instructor','Instructor')+' · '+trainingLevels()[b.level]
  game.querySelector('.tug i').style.width=100*b.blue/(b.blue+b.red||1)+'%'

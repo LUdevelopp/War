@@ -836,3 +836,26 @@ dialog.siegeMenu,dialog.ordersPanel,dialog.rankings{width:min(94vw,39em);font-si
 .cardCorner.tl{top:.35em;left:.45em}.cardCorner.tr{top:.35em;right:.45em}
 .cardCorner.bl{bottom:.35em;left:.45em}.cardCorner.br{bottom:.35em;right:.45em}
 .reel .cardBack{font-size:min(3dvh,1.35rem)}
+/* --- Refonte graphique 5.1 : carte, HUD, menus --- */
+.mapScene{background:linear-gradient(#04101f66,transparent 22%,transparent 78%,#04101fd9),url(art/worldmap.webp) center/cover}
+.mapScene:before{content:'';position:absolute;inset:-50% 0;background-image:radial-gradient(circle,#fff 1.6px,transparent 2.2px),radial-gradient(circle,#ffffffcc 1.1px,transparent 1.8px);background-size:130px 170px,90px 120px;animation:snowFall 9s linear infinite;pointer-events:none;opacity:.75}
+@keyframes snowFall{to{transform:translateY(50%)}}
+.mapScene header{z-index:3}
+.mapCard{background:linear-gradient(160deg,#3a6db8d9,#12263fe6);backdrop-filter:blur(6px);border:.2rem solid #ffd05099;box-shadow:0 .6rem 1.4rem #000a,inset 0 .14rem #ffffff55;border-radius:1.5rem;padding:1.2rem .5rem}
+.mapCard:active{transform:scale(.96)}
+.mapCard img{filter:drop-shadow(0 .4rem .5rem #000a)}
+.regionPin{background:linear-gradient(160deg,#1c3a66e6,#0a1c38e6);backdrop-filter:blur(4px);border:.22rem solid #7fb6e8;box-shadow:0 .5rem 1.2rem #000b,inset 0 .12rem #ffffff44;border-radius:1.4rem;padding:1rem 1.2rem;transition:transform .15s}
+.regionPin:active{transform:translate(-50%,-50%) scale(.94)}
+.regionPin.now{animation:pinPulse 1.6s ease-in-out infinite}
+@keyframes pinPulse{0%,100%{box-shadow:0 .5rem 1.2rem #000b,0 0 1.2rem #ffb62866}50%{box-shadow:0 .5rem 1.2rem #000b,0 0 3rem #ffb628cc}}
+.versus{background:linear-gradient(90deg,#123a6bf2,#0a1830f2 48%,#5a1220f2);border:.2rem solid #ffd05077;box-shadow:0 .6rem 1.6rem #000b;backdrop-filter:blur(6px)}
+.dock{background:linear-gradient(#16283fd9,#081426f2);backdrop-filter:blur(8px);border-top:.2rem solid #ffd05055}
+dialog{border:.24rem solid #ffd05088;box-shadow:0 1.2rem 3.5rem #000d,inset 0 .16rem #ffffff33}
+.dept{box-shadow:0 .5rem 1.2rem #0008,inset 0 .12rem #ffffff2e}
+.worldBtn{box-shadow:0 .5rem 1.2rem #000a,inset 0 .16rem #ffffff55,inset 0 -.35rem #00000055}
+.mapTop{top:calc(var(--top) + 13.5rem)}
+.mapScene .fronts{bottom:calc(24.5rem + var(--safe))}
+.mapScene .dock button{background:linear-gradient(#274b7a,#12263f);color:#fff;border:.16rem solid #7fb6e866}
+.mapScene .dock button.active{background:linear-gradient(#3a6db8,#1c3a66);border-color:#ffd050}
+.mapScene .dock .fight{background:linear-gradient(#ffd94d,#f59b0a);color:#3a2400;border-color:#fff3}
+.versus{bottom:calc(18rem + var(--safe))}

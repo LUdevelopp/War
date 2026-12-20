@@ -105,7 +105,7 @@ const regionScore=r=>p.map.owners[r].filter(o=>o===myTeamIndex()).length
 function mapHome(){
  mapInit();document.body.append(toast)
  const r=p.map.region,score=regionScore(r)
- const pins=[[24,30],[52,22],[76,34],[34,55],[62,58],[82,72]]
+ const pins=[[18,26],[50,30],[78,28],[24,58],[54,56],[82,68]]
  const money=(i,n,t)=>act(art(i)+fmt(n)+'<span class="plus">+</span>','shop '+t,'money')
  game.innerHTML=`<div class="mapScene">
  <header>${act(`<div class="avatar">${art(0)}<span class="level">${level()}</span></div><div class="name">${escapeName()}<span class="xp"><i style="width:${xp()%100}%"></i></span></div>`,'profile','player')}

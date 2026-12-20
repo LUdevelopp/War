@@ -35,7 +35,7 @@ const crateGold=()=>p.lv[0]>=6?300:150
 const dmgMul=()=>1+[0,.06,.12,.18,.24,.3,.4][p.lv[1]]
 const trainingUnlocked=i=>i===0||p.lv[1]>=(i===1?2:4)
 const energyMax=()=>50+[0,5,10,15,20,25,35][p.lv[2]]
-const energyRegen=()=>1.6*[1,1,1.2,1.2,1.4,1.4,2][p.lv[2]]
+const energyRegen=()=>(1/60)*[1,1,1.2,1.2,1.4,1.4,2][p.lv[2]] // +1 énergie par minute
 const raidMul=()=>1+[0,.1,.1,.25,.25,.4,.6][p.lv[3]]
 const startShields=()=>[0,0,1,1,2,2,3][p.lv[3]]
 const workTime=lv=>[30,120,300,900,2700,7200][lv]*1000

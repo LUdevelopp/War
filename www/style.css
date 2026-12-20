@@ -1021,3 +1021,15 @@ dialog.hub.passPanel{
  .seasonBanner small{font-size:.76em}
  .passChoice,.sweepPass{font-size:12px}
 }
+/* Front race: matching cards merge and a banner shows the gain. */
+.console{position:relative}
+.gain{position:absolute;z-index:3;left:50%;top:10%;transform:translateX(-50%);display:flex;gap:.7em;padding:.25em 1em;border-radius:.45em;background:#14243df2;border:1px solid #4d6f96;box-shadow:0 3px 8px #0009;font-size:1.25em;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}
+.gain.show{opacity:1}
+.gain b{display:flex;align-items:center;gap:.25em;color:#fff}
+.gain svg,.gain .art{width:1.2em;height:1.2em}
+.frontRace .reel[class*=symbol] svg,.frontRace .reel[class*=symbol] .art{width:min(78%,16dvh);max-height:70%}
+.frontRace .reel.merged{box-shadow:0 0 14px #ffe36acc;border-color:#ffe36a}
+.frontRace .hostile{cursor:default}
+.frontRace .columnUnit small{color:inherit;font-weight:bold}
+.frontRace .blueTeam small{color:#7fdcff}.frontRace .hostile small{color:#ff8a8a}
+.frontRace .tug span{font-size:.85em}

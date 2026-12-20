@@ -9,10 +9,10 @@ const months=[
  ['Tempête','Storm','Tormenta','Impacts en attaque bonus','Bonus hits','Impactos extra',90],
  ['Sentinelle','Sentinel','Centinela','Victoires sur les fronts ou en défense','Front or defense wins','Victorias de frente o defensa',3],
  ['Éclipse','Eclipse','Eclipse','Duels terminés','Duels completed','Duelos terminados',6],
- ['Soleil noir','Black sun','Sol negro','Dégâts des cartes','Card damage','Daño de cartas',30000],
+ ['Soleil noir','Black sun','Sol negro','Points de front ≫','Front points ≫','Puntos de frente ≫',1500],
  ['Sirocco','Sirocco','Siroco','Cartes d’énergie','Energy cards','Cartas de energía',36],
  ['Phénix','Phoenix','Fénix','Raids victorieux','Successful raids','Incursiones ganadas',4],
- ['Spectre','Specter','Espectro','Assauts sur la cible +25 %','Strikes on +25% targets','Ataques al objetivo +25 %',75],
+ ['Spectre','Specter','Espectro','Triples de cartes identiques','Triple matching cards','Triples de cartas iguales',20],
  ['Aube rouge','Red dawn','Amanecer rojo','Assauts au multiplicateur ×2 ou plus','Strikes at ×2 or higher','Ataques a ×2 o más',120],
  ['Étoile polaire','North star','Estrella polar','Victoires tous modes','Wins in any mode','Victorias en cualquier modo',15]]
 const palette=['89ddff','fa447c','51efa5','b097ff','d2ec37','62ffec','ffc62c','ffac75','ff6432','d990ff','ff334d','46ceff','ffda63','c5a5ff','69ffff','ff7f46']
@@ -66,8 +66,8 @@ function eventProgress(b,won){
 }
 function countCards(b,damage){
  for(const [key,n] of [['guards',1],['clovers',2],['bolts',5]])b[key]=(b[key]||0)+b.cards.filter(v=>v===n).length
- b.dealt=(b.dealt||0)+damage
- b.weakHits=(b.weakHits||0)+Number(b.target===b.turn%3)
+ b.dealt=(b.dealt||0)+(b.online?Math.round(damage/25):damage)
+ b.weakHits=(b.weakHits||0)+Number(new Set(b.cards).size===1)
  b.boosted=(b.boosted||0)+Number(b.mult>=2)
 }
 function prizes(){

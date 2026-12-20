@@ -11,7 +11,7 @@ function rivalsHub(){
  const raidReady=(p.raidAt||0)<=Date.now(),defendReady=p.defendAt&&p.defendAt<=Date.now()
  show(tr('Fronts de guerre','War Fronts','Frentes de guerra'),
  '<p>'+tr('Défends tes fronts, puis lance l’offensive pour conquérir les territoires rivaux.','Hold your fronts, then launch the offensive to conquer rival territories.','Defiende tus frentes y luego lanza la ofensiva para conquistar territorios rivales.')+'</p>'+
- '<p>🎖️ '+rank()+' · '+(p.medals||0)+' '+tr('médailles','medals','medallas')+'</p>'+
+ '<p>🎖️ '+rank()+' · '+(p.medals||0)+' '+tr('médailles','medals','medallas')+' · 👑 '+(p.domination||0)+' '+tr('domination','domination','dominación')+'</p>'+
  [0,1,2,3,4].map(i=>act((front>i?'✓ ':front===i?'🛡️ ':'🔒 ')+frontNames()[i]+' · '+(2000+i*500)+' '+t('PV'),'front '+i,front===i?'action':'action dark')).join('')+
  (offensive?[0,1,2,3,4].map(i=>act((front>5+i?'✓ ':front===5+i?'⚔️ ':'🔒 ')+tr('Offensive','Offensive','Ofensiva')+' '+frontNames()[i]+' · '+(4500+i*600)+' '+t('PV'),'front '+(5+i),front===5+i?'action':'action dark')).join(''):'<p>🔒 '+tr('Gagne les 5 fronts défensifs pour débloquer les offensives.','Win the 5 defensive fronts to unlock offensives.','Gana los 5 frentes defensivos para desbloquear las ofensivas.')+'</p>')+
  act('🏴‍☠️ '+tr('Raid sur un rival','Raid a rival','Incursión a un rival')+(raidReady?'':' · '+Math.ceil((p.raidAt-Date.now())/60000)+' min'),'raid',raidReady?'action':'action dark')+
@@ -24,7 +24,7 @@ function settleRival(b,won){
  p.deploy+=b.used
  let reward=0
  if(won){
-  p.medals=(p.medals||0)+1;p.merit++;passPoints(10)
+  p.medals=(p.medals||0)+1;p.domination=(p.domination||0)+25;p.merit++;passPoints(10)
   if(kind==='front'){reward=Math.round((100+b.level*60)*coinMul());if(b.level===(p.front||0))p.front=b.level+1}
   if(kind==='raid'){reward=Math.round((220+Math.random()*180)*coinMul());p.raidAt=Date.now()+14400000}
   if(kind==='defend'){reward=Math.round(180*coinMul());p.defendAt=Date.now()+(6+Math.random()*12)*3600000}
@@ -77,4 +77,16 @@ function giftAlly(){
  const today=localDay()
  if(p.giftDay===today){say(tr('Cadeau déjà envoyé aujourd’hui','Gift already sent today','Regalo ya enviado hoy'));return}
  p.giftDay=today;p.merit++;p.gold+=40;save();chatView();say('🎁 +40 '+tr('pièces','coins','monedas')+' · ★ +1')
+}
+function crateOpen(){
+ if(p.crate>Date.now())return
+ const gold=crateGold(),cash=150
+ p.crate=Date.now()+crateDelay();p.gold+=gold;p.cash+=cash;save()
+ panel.close();home();buzz([50,50,120])
+ const stage=document.createElement('div');stage.id='crateStage'
+ const coins=Array.from({length:26},(_,i)=>'<i class="flyCoin" style="--x:'+(Math.random()*70-35)+'vw;--y:'+(-18-Math.random()*38)+'vh;--d:'+(Math.random()*.5)+'s">'+(i%3?'🪙':'💵')+'</i>').join('')
+ stage.innerHTML='<div class="crateGlow"></div><div class="crateBox"><div class="crateLid"></div><div class="crateBody">★</div>'+coins+'</div><div class="crateLoot"><div>'+art(1)+' +'+gold+' '+tr('pièces','coins','monedas')+'</div><div>'+art(2)+' +'+cash+' '+tr('billets','cash','billetes')+'</div></div><button class="action" id="crateCollect">'+tr('Récupérer','Collect','Recoger')+'</button>'
+ document.body.append(stage)
+ tone(300,.5,.09,900);setTimeout(()=>tone(620,.6,.09,1240),650)
+ stage.querySelector('#crateCollect').onclick=()=>{stage.remove();buzz(40)}
 }

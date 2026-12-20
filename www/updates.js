@@ -6,7 +6,7 @@ if(!window.Capacitor && 'serviceWorker' in navigator &&
  let pending=false, reloading=false, checking=false
 
  function applyUpdate(){
-  if(!pending || reloading || document.hidden || battle || room || panel.open || game.inert)return
+  if(!pending || reloading || document.hidden || battle || warScreen || room || panel.open || game.inert)return
   reloading=true
   location.reload()
  }

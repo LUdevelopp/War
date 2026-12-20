@@ -62,7 +62,7 @@ function startWorks(i){
 function finishWorks(){
  if(!p.works)return
  const i=p.works.i;p.works=null;p.lv[i]++;save()
- if(!battle){home();setTimeout(()=>celebrate(i),60)}
+ if(!battle&&!warScreen){home();setTimeout(()=>celebrate(i),60)}
  tone(520,.6,.1,1040);buzz([60,50,60,50,140])
  if(document.hidden&&typeof notify==='function')notify('✅ '+buildings[i]+' · '+t('Niveau')+' '+p.lv[i],perks()[i][p.lv[i]-1])
  say('✅ '+buildings[i]+' · '+t('Niveau')+' '+p.lv[i]+' — 🔓 '+perks()[i][p.lv[i]-1])
@@ -97,7 +97,7 @@ setInterval(()=>{
 
 // Level-up ceremony: the building, its new level and the bonus it unlocks.
 function celebrate(i){
- if(battle)return
+ if(battle||warScreen)return
  const lv=p.lv[i],icon=[8,12,13,14][i]
  const metric=[l=>'+'+Math.round(100*(coinMul(l)-1))+' %',l=>'+'+Math.round(100*(dmgMul(l)-1))+' %',l=>energyMax(l),l=>'+'+Math.round(100*(raidMul(l)-1))+' %'][i]
  show(tr('Construction terminée !','Construction complete!','¡Construcción terminada!'),

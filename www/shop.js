@@ -33,7 +33,7 @@ setInterval(()=>{
   if(time&&p.dailyAt<=Date.now())row.innerHTML=dailyContent()
   else if(time)time.textContent=remaining(p.dailyAt)
  }
- if(!battle&&p.dailyAt<=Date.now()&&!game.querySelector('.dailyDot'))home()
+ if(!battle&&!warScreen&&p.dailyAt<=Date.now()&&!game.querySelector('.dailyDot'))home()
 },1000)
 function packArt(tab,j){
  return `<i class="packArt" style="background-position:${50*j}% ${tab===3?0:tab*50}%"></i>`

@@ -39,6 +39,7 @@ function tone(hz=420,d=.09,v=.045,end=hz*1.35){
 }
 const badge=n=>n?`<b class="badge">${n}</b>`:''
 function home(){
+ warScreen=false;wf=null
  document.body.append(toast)
  let ready=p.crate<=Date.now(),count=pendingOrders()
  const hud=(kind,name,id,n=0)=>'<button aria-label="'+name+'" data-do="'+id+'" class="tile hudButton '+kind+'"><i></i><span>'+name+'</span>'+badge(n)+'</button>'
@@ -121,6 +122,7 @@ function command(id){
  const [a,arg]=id.split(' '),i=Number(arg),lv=p.lv[i],currency='gold'
  switch(a){
  case 'close':panel.close();return
+ case 'war':return warCommand(arg)
  case 'clans':case 'clanForm':case 'crest':case 'findClan':case 'found':case 'joinClan':case 'copyClan':case 'leaveClan':case 'depart':return clanAction(a,arg)
  case 'events':return events()
  case 'eventClaim':return eventClaim(i)

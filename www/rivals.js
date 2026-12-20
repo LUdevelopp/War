@@ -11,6 +11,7 @@ function rivalsHub(){
  const raidReady=(p.raidAt||0)<=Date.now(),defendReady=p.defendAt&&p.defendAt<=Date.now()
  show(tr('Fronts de guerre','War Fronts','Frentes de guerra'),
  '<p>'+tr('Défends tes fronts, puis lance l’offensive pour conquérir les territoires rivaux.','Hold your fronts, then launch the offensive to conquer rival territories.','Defiende tus frentes y luego lanza la ofensiva para conquistar territorios rivales.')+'</p>'+
+ act('⚔️ '+tr('Guerre des secteurs','Sector war','Guerra de sectores')+(p.war&&!p.war.done?' · '+tr('Jour','Day','Día')+' '+warDay(p.war)+'/7':''),'war open')+
  '<p>🎖️ '+rank()+' · '+(p.medals||0)+' '+tr('médailles','medals','medallas')+' · 👑 '+(p.domination||0)+' '+tr('domination','domination','dominación')+'</p>'+
  [0,1,2,3,4].map(i=>act((front>i?'✓ ':front===i?'🛡️ ':'🔒 ')+frontNames()[i]+' · ≫ '+sectorGoal('front',i),'front '+i,front===i?'action':'action dark')).join('')+
  (offensive?[0,1,2,3,4].map(i=>act((front>5+i?'✓ ':front===5+i?'⚔️ ':'🔒 ')+tr('Offensive','Offensive','Ofensiva')+' '+frontNames()[i]+' · ≫ '+sectorGoal('front',5+i),'front '+(5+i),front===5+i?'action':'action dark')).join(''):'<p>🔒 '+tr('Gagne les 5 fronts défensifs pour débloquer les offensives.','Win the 5 defensive fronts to unlock offensives.','Gana los 5 frentes defensivos para desbloquear las ofensivas.')+'</p>')+

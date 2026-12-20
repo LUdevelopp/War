@@ -1,5 +1,8 @@
 // Newest release first. Its version is also the one shown in settings and at startup.
 const releases=[
+ {version:'3.0.0',icon:13,
+  title:['Siège de Valmont','Siege of Valmont','Asedio de Valmont'],
+  note:['Les blindés ont franchi le pont. Choisis ton héros et défends Valmont !','Tanks crossed the bridge. Pick your hero and defend Valmont!','¡Los tanques han cruzado el puente! Elige a tu héroe y defiende Valmont.']},
  {version:'2.1.1',icon:5,
   title:['Journal du front','Frontline news','Diario del frente'],
   note:['Le journal des mises à jour est désormais accessible dans les réglages.','You can now read the update history in Settings.','Ya puedes consultar el historial de actualizaciones en Ajustes.']},
@@ -35,9 +38,9 @@ function journalOnLaunch(){
 function journal(history=false,fromSettings=false){
  const latest=releases[0]
  const highlights=[
-  [10,['Cartes interactives','Interactive maps','Mapas interactivos'],['Zoome sur un secteur pour voir ses défenses et son butin.','Zoom in on a sector to see its defenses and loot.','Amplía un sector para ver sus defensas y su botín.'],'map'],
-  [13,['Atelier militaire','Military workshop','Taller militar'],['Compare les gains de vie et de dégâts avant de dépenser ton or ou tes billets.','Compare health and damage gains before spending gold or banknotes.','Compara las mejoras de vida y daño antes de gastar oro o billetes.'],'army'],
-  [3,['20 gemmes offertes','20 free gems','20 gemas gratis'],['Récupère ta récompense dans la boutique toutes les 24 h.','Collect your reward in the shop every 24 hours.','Recoge tu recompensa en la tienda cada 24 horas.'],'shop']
+  [13,['Défendre Valmont','Defend Valmont','Defiende Valmont'],['Trois héros, une tourelle et 75 s pour arrêter Titan.','Three heroes, one turret and 75s to stop Titan.','Tres héroes, una torreta y 75 s para detener a Titán.'],'city'],
+  [4,['Ordres de mission','Mission orders','Órdenes de misión'],['Défis du jour, médailles et pass gratuit. Les ressources se font rares.','Daily challenges, medals and a free pass. Supplies are scarce.','Retos diarios, medallas y pase gratis. Escasean los recursos.'],'missions'],
+  [7,['Classement en ligne','Online rankings','Clasificación online'],['Compare les victoires et les territoires des alliances.','Compare wins and alliance territories.','Compara victorias y territorios de las alianzas.'],'refresh 0']
  ]
  const back=fromSettings?'settings':'close'
  const tabs=[newsTitle(),localText(['Historique','History','Historial'])].map((label,i)=>

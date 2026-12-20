@@ -29,7 +29,7 @@ with sync_playwright() as pw:
   page.goto('https://test.invalid/')
   page.wait_for_timeout(670)
   page.screenshot(path=shots/f'intro{w}.jpg')
-  page.locator('#intro button').click()
+  page.locator('#intro button:first-of-type').click()
   page.locator('.newsFoot button').click()
   page.screenshot(path=shots/f'base{w}.jpg')
   return page
@@ -79,6 +79,13 @@ with sync_playwright() as pw:
  print(a.evaluate('[world.zones,world.wins,world.leaders]'))
  assert a.evaluate('world.zones[8]===0 && world.wins===1')
 
+ click(a,'ranking')
+ assert 'QA26Ax17' in a.inner_text('.place1')
+ click(a,'ranking 1')
+ assert 'AZUR' in a.inner_text('.place1')
+ click(a,'refresh 1')
+ a.wait_for_selector('.place1')
+ click(a,'atlas')
  click(d,'world')
  d.wait_for_selector('.atlas')
  for page in [d,a]:

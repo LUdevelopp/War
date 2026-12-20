@@ -6,7 +6,7 @@ function options(){
  toggle('sound','Effets sonores')+slider('volume','Volume')+slider('music','Musique')+
  toggle('intro','Cinématique au démarrage')+toggle('reduce','Réduire les animations')+
  toggle('contrast','Contraste élevé')+toggle('health','Points de vie des unités')+
- '</div><div class="extras">'+act(t('Revoir l’intro'),'replay')+act(t('Règles'),'help')+'</div>'+
+ '</div><div class="extras">'+act('▶ Valmont','movieSettings')+act(t('Revoir l’intro'),'replay')+act(t('Règles'),'help')+'</div>'+
  desktopMenu()+'<small>Front d’Acier · v'+gameVersion+'</small>')
 }
 function preferences(){

@@ -1,4 +1,4 @@
-const dailyReward=20
+const dailyReward=3
 const gemPacks=[100,550,1200]
 const euroPrices=[99,499,999]
 const trades=[[20,2000],[50,5500],[100,12000]]

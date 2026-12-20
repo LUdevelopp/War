@@ -6,7 +6,7 @@ if(!window.Capacitor && 'serviceWorker' in navigator &&
  let pending=false, reloading=false, checking=false
 
  function applyUpdate(){
-  if(!pending || reloading || document.hidden || battle || room || panel.open)return
+  if(!pending || reloading || document.hidden || battle || room || panel.open || game.inert)return
   reloading=true
   location.reload()
  }
@@ -20,6 +20,7 @@ if(!window.Capacitor && 'serviceWorker' in navigator &&
  })
  workers.addEventListener('controllerchange',compare)
  panel.addEventListener('close',applyUpdate)
+ document.addEventListener('introEnd',applyUpdate)
  // A match, a lobby or a result dialog may have been open during installation.
  new MutationObserver(applyUpdate).observe(game,{childList:true})
  async function check(){

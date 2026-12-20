@@ -17,7 +17,7 @@ with sync_playwright() as pw:
         page.set_default_timeout(4000)
         page.add_init_script("""if(!localStorage.getItem('front-dacier-v1'))localStorage.setItem('front-dacier-v1',JSON.stringify({name:'Anna',gold:14682,lang:'%s',intro:%s}))"""%(lang,'true' if w==390 else 'false'))
         page.goto('https://test.invalid/')
-        if w==390: page.locator('#intro button').tap()
+        if w==390: page.locator('#intro button:first-of-type').tap()
         page.wait_for_selector('.journal[open]')
         for tab in range(2):
             if tab: page.locator('[data-do="journal 1"]').tap()
@@ -37,9 +37,9 @@ with sync_playwright() as pw:
         page.keyboard.press('Escape')
         page.evaluate("localStorage.setItem(journalKey,'2.1.0')")
         page.reload()
-        page.locator('.dispatch[data-do=map]').tap()
-        assert page.locator('.terrain').is_visible()
-        for action,target in [('army','.workshop'),('shop','.daily')]:
+        page.locator('.dispatch[data-do=city]').tap()
+        assert page.locator('.loadout').is_visible()
+        for action,target in [('missions','.tasks')]:
             page.locator('.title button').tap()
             page.locator('.gear').tap()
             page.locator('[data-do=news]').tap()

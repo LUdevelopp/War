@@ -1,5 +1,5 @@
-const build='d404b30ba8afabb289b5'
-const files=["app.webmanifest", "art/base.webp", "art/dawn-mobile.webp", "art/dawn.webp", "art/front.webp", "art/game.woff2", "art/icon.png", "art/icons.webp", "art/journal.webp", "art/map.webp", "art/packs.webp", "art/portrait.webp", "art/world.webp", "game.js", "hub.js", "index.html", "intro.js", "journal.js", "languages.js", "online.js", "options.js", "shop.js", "style.css", "updates.js"]
+const build='7a49074781c769526f56'
+const files=["app.webmanifest", "art/base.webp", "art/city.webp", "art/dawn-mobile.webp", "art/dawn.webp", "art/front.webp", "art/game.woff2", "art/heroes.webp", "art/icon.png", "art/icons.webp", "art/invasion.webp", "art/journal.webp", "art/map.webp", "art/packs.webp", "art/portrait.webp", "art/world.webp", "cinema.js", "game.js", "hub.js", "index.html", "intro.js", "journal.js", "languages.js", "online.js", "options.js", "orders.js", "shop.js", "siege.js", "style.css", "updates.js"]
 const version='acier-v2-'+build
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version)

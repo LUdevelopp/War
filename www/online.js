@@ -53,11 +53,6 @@ function mapView(){
  const viewport=panel.querySelector('.viewport')
  viewport.scrollLeft=(viewport.scrollWidth-viewport.clientWidth)/2
 }
-function ranking(){
- show(t('Classement'),row(7,banner(world.faction)+' · '+world.members+' '+t('Membres'),clean(world.name)+' · '+world.wins+' '+t('Victoires')+' · '+world.losses+' '+t('Défaites'))+
- (world.leaders.map(([nick,wins,f],i)=>row(0,(i+1)+' · '+clean(nick),banner(f),wins+' ★')).join('')||'<p>'+t('Aucune victoire enregistrée.')+'</p>')+
- '<div class="extras">'+act(t('Retour'),'world')+'</div>')
-}
 function selectZone(i){
  show(t(regions[i]),row(10,t('Territoire')+' '+(i+1),banner(world.zones[i]))+
  '<p>'+t('Le vainqueur prend ce territoire pour son alliance.')+'</p><p>'+t('Adversaires à niveau égal. La bataille continue si tu ouvres le menu.')+'</p>'+
@@ -73,7 +68,7 @@ function networkError(){
  disconnect()
  show(t('Multijoueur'),'<p>'+t('Aucune connexion. Réessaie dans un instant.')+'</p>'+act(t('Réessayer'),'world'))
 }
-async function lobby(op,args={}){
+async function lobby(op,args={},table=null){
  const id=++viewId
  show(t('Multijoueur'),'<p>'+t('Connexion…')+'</p>','cancelNet')
  let data
@@ -90,7 +85,8 @@ async function lobby(op,args={}){
  if(code){
   room={code,failures:0,pending:[],tick:-1}
   await sync(room)
- }else mapView()
+ }else if(table!==null)ranking(table)
+ else mapView()
 }
 function waitRoom(state){
  if(panel.querySelector('.invite'))return
@@ -109,7 +105,8 @@ function netAction(a,arg){
   const faction=Number(panel.querySelector('.factions [aria-pressed=true]').dataset.do.split(' ')[1])
   lobby('enlist',{name,faction});break
  }
- case 'ranking':ranking();break
+ case 'ranking':ranking(arg==='1');break
+ case 'refresh':lobby('world',{},arg==='1');break
  case 'friends':show(t('Jouer avec un ami'),'<p>'+t('Touchez un territoire pour le disputer.')+'</p><div class="locations">'+regions.map((r,j)=>act((j+1)+' · '+t(r),'zone '+j,'link')).join('')+'</div>'+act(t('Rejoindre'),'code'));break
  case 'code':show(t('Rejoindre'),'<label>'+t('Code du duel')+' <input id="joinCode" autocomplete="off" maxlength="8" autocapitalize="characters"></label>'+act(t('Rejoindre'),'join'));break
  case 'zone':selectZone(+arg);break

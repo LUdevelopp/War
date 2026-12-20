@@ -35,7 +35,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
     page.goto(f'http://localhost:{server.server_port}/www/')
     page.wait_for_function('navigator.serviceWorker.controller !== null')
-    page.wait_for_selector('#intro',state='detached')
+    page.locator('#intro button:first-of-type').tap()
     page.locator('.newsFoot button').click()
     page.evaluate("p.name='Test';p.intro=false; p.gold=14567;save()")
     page.locator('.fight').tap()

@@ -41,6 +41,18 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     page.wait_for_function('navigator.serviceWorker.controller !== null')
     page.locator('#intro button:first-of-type').tap()
     page.locator('.newsFoot button').click()
+    # A looping video may be inserted before the three construction buttons.
+    page.wait_for_selector('.baseLive')
+    for w,h in [(812,375),(320,568),(390,844)]:
+        page.set_viewport_size(dict(width=w,height=h))
+        page.wait_for_timeout(175)
+        assert page.evaluate('''Array.from(game.querySelectorAll('button')).every(el=>{
+          const b=el.getBoundingClientRect()
+          return document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)?.closest('button')===el
+        })'''), (w,h)
+    page.locator('.side [data-do=events]').tap()
+    page.wait_for_selector('.seasonPanel[open]')
+    page.locator('.title button').tap()
     page.evaluate("p.name='Test';p.intro=false; p.gold=14567;save()")
     page.locator('.worldBtn.cityBtn').tap()
     page.locator('[data-do="train 0"]').tap()

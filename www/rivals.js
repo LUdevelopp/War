@@ -123,8 +123,7 @@ function mapHome(){
  baseVideo?.pause()
 }
 function regionView(r){
- mapInit()
- if(r>p.map.region){say('🔒 '+tr('Conquiers d’abord la région actuelle','Conquer the current region first','Conquista primero la región actual'));return}
+ mapInit();p.map.pendingRegion=r;save()
  const today=localDay(),canAttack=p.map.attackDay!==today
  show('🗺️ '+mapRegions()[r],
  '<p>'+tr('Chaque département appartient à une équipe. Tu peux attaquer un département par jour. Conquiers les 4 pour passer à la région suivante !','Each department belongs to a team. You can attack one department per day. Conquer all 4 to move to the next region!','Cada departamento pertenece a un equipo. Puedes atacar uno por día. ¡Conquista los 4 para pasar a la siguiente región!')+'</p>'+
@@ -138,7 +137,7 @@ function regionView(r){
 function deptBattle(d){
  mapInit()
  if(p.map.attackDay===localDay()){say(tr('Attaque du jour déjà utilisée','Daily attack already used','Ataque diario ya usado'));return}
- p.map.attackDay=localDay();p.map.pendingDept=d;save();panel.close()
+ p.map.attackDay=localDay();p.map.pendingDept=d;p.map.region=p.map.pendingRegion??p.map.region;save();panel.close()
  startStrike('dept',d)
 }
 function revengeBattle(){

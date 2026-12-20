@@ -12,7 +12,7 @@ function upgradeView(i){
  }
  const tabs=names.map((n,j)=>`<button data-do="upgrade ${j}" aria-pressed="${i===j}">${art(icons[j])}<span>${n}<small>${t('Niv.')} ${p.lv[j]} / 6</small></span></button>`).join('')
  const preview=i?meter('Points de vie',l=>stat(life[i-1],l+baseBonus()),stat(life[i-1],6+baseBonus()))+meter('Dégâts',l=>stat(power[i-1],l+baseBonus()),stat(power[i-1],6+baseBonus())):meter('Points de vie',hq,hq(6))
- const caption=i?t(['Fort contre les hélicoptères','Fort contre l’infanterie','Fort contre les blindés'][i-1])+' · ⚡ '+costs[i-1]:t('Résiste aux attaques ennemies')
+ const caption=i?tr('Chaque niveau augmente les dégâts des cartes en solo.','Every level increases solo card damage.','Cada nivel aumenta el daño de cartas en solitario.'):t('Résiste aux attaques ennemies')
  const upgrade=lv===6?'<strong>'+t('Niveau maximum atteint')+'</strong>':act((canPay?t('Améliorer'):t('Boutique'))+' '+art(currency)+' '+fmt(price(i)),canPay?'buy '+i:'shop '+currency)
  hub(t('Améliorations'),wallet()+baseOverview()+`<div class="workshop">
  <div class="roster">${tabs}</div>

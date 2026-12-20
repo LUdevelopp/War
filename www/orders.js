@@ -4,7 +4,7 @@ function dayOrders(){
  if(p.orders?.day!==day)p.orders={day,units:0,wins:0,city:0,claimed:[]}
  const d=p.orders,n=12+(day%3)*3
  return [
-  [tr('Mobilisation','Mobilization','Movilización')+' · '+tr('unités déployées','units deployed','unidades desplegadas'),d.units,n,12,1,180],
+  [tr('Mobilisation','Mobilization','Movilización')+' · '+tr('assauts','strikes','asaltos'),d.units,n,12,1,180],
   [tr('Victoires en solo','Solo victories','Victorias en solitario'),d.wins,2+day%2,15,2,220],
   [cityName(),d.city,1,8,3,3]
  ]

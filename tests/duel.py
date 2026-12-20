@@ -58,18 +58,21 @@ with sync_playwright() as pw:
  d.fill('#joinCode',code)
  click(d,'join')
  for page in [a,d]:
-  page.wait_for_selector('.field')
+  page.wait_for_selector('.operation')
   page.wait_for_function('room.countdown===0')
- click(a,'pick 1')
- click(a,'lane 0')
- click(d,'lane 0')
- click(d,'lane 2')
  for page in [a,d]:
-  page.wait_for_function('battle.army.length>=3')
-  print(page.evaluate('battle.army.map(u=>[u.team,u.type,u.lane])'))
- a.wait_for_timeout(6300)
- print(a.evaluate('battle.army.map(u=>[u.team,u.hp,u.x])'))
+  click(page,'aim 0')
+  assert page.locator('.trigger').is_disabled()
+  click(page,'aim 1')
+  page.locator('.trigger').click()
+  page.wait_for_function("battle.turn===1 && battle.phase!=='spin'")
+ for page in [a,d]:
+  page.wait_for_function("battle.foeTurn===1")
  a.screenshot(path=str(shots)+'/duel.jpg')
+ assert a.evaluate('[battle.blue,battle.red]')==d.evaluate('[battle.red,battle.blue]')
+ if d.locator('.intercept').count():
+  d.wait_for_selector('[data-do=claimStrike]')
+  click(d,'claimStrike')
  click(d,'pause')
  click(d,'leave')
  a.wait_for_selector('dialog[open]')
@@ -93,14 +96,29 @@ with sync_playwright() as pw:
   click(page,'find')
   if page==d: page.wait_for_selector('.invite')
  for page in [d,a]:
-  page.wait_for_selector('.field')
+  page.wait_for_selector('.operation')
   page.wait_for_function('room.countdown===0')
  assert a.evaluate('room.code')==d.evaluate('room.code')
  print('Matched both players',shots)
- click(a,'pick 1')
- click(a,'lane 1')
- click(a,'lane 2')
- d.wait_for_selector('dialog[open]',timeout=47000)
+ for i in range(48):
+  if a.locator('dialog[open]').count():break
+  a.wait_for_function("!battle||['ready','bonus','receipt'].includes(battle.phase)")
+  if a.locator('dialog[open]').count():break
+  if a.evaluate('battle.phase==="ready"'):
+   a.locator('.trigger').click()
+  elif a.evaluate('battle.phase==="bonus"'):
+   a.screenshot(path=str(shots)+'/bonus.jpg')
+   for j in range(3):
+    click(a,'scope '+str(j))
+    a.wait_for_timeout(120)
+   for j in range(12):
+    if a.evaluate('battle.phase!=="bonus"'):break
+    click(a,'burst')
+    a.wait_for_timeout(110)
+   a.wait_for_selector('[data-do=claimStrike]')
+   click(a,'claimStrike')
+  else:click(a,'claimStrike')
+ d.wait_for_selector('dialog[open]',timeout=12000)
  assert d.evaluate('battle===null')
  print(d.inner_text('dialog'))
  assert 'Défaite' in d.inner_text('dialog')

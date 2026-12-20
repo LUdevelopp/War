@@ -72,7 +72,7 @@ async function lobby(op,args={},table=null){
  const id=++viewId
  show(t('Multijoueur'),'<p>'+t('Connexion…')+'</p>','cancelNet')
  let data
- try{data=await rpc(op,args)}catch{if(id===viewId)networkError();return}
+ try{data=await rpc(op,{...args,rules:'air'})}catch{if(id===viewId)networkError();return}
  if(id!==viewId)return
  if(data.error){
   if(data.error==='name')enlist()
@@ -110,7 +110,7 @@ function netAction(a,arg){
  case 'friends':show(t('Jouer avec un ami'),'<p>'+t('Touchez un territoire pour le disputer.')+'</p><div class="locations">'+regions.map((r,j)=>act((j+1)+' · '+t(r),'zone '+j,'link')).join('')+'</div>'+act(t('Rejoindre'),'code'));break
  case 'code':show(t('Rejoindre'),'<label>'+t('Code du duel')+' <input id="joinCode" autocomplete="off" maxlength="8" autocapitalize="characters"></label>'+act(t('Rejoindre'),'join'));break
  case 'zone':selectZone(+arg);break
- case 'quick':show(t('Duel rapide'),'<p>'+t('Premier salon disponible, tous territoires.')+'</p><p>'+t('Adversaires à niveau égal. La bataille continue si tu ouvres le menu.')+'</p>'+act(t('Jouer en ligne'),'find'));break
+ case 'quick':show(t('Duel rapide'),'<p>'+t('Premier salon disponible, tous territoires.')+'</p><p>'+t('Adversaires à niveau égal. La bataille continue si tu ouvres le menu.')+'</p><p>'+strikeHelp()+'</p>'+act(t('Jouer en ligne'),'find'));break
  case 'find':lobby('quick',{zone:Math.floor(Math.random()*9)});break
  case 'create':lobby('create',{zone:+arg});break
  case 'join':{
@@ -127,13 +127,14 @@ function netAction(a,arg){
  case 'leave':
   if(!room)return
   room.leaving=true;room.pending=[];sync(room);break
- case 'matchMenu':show(t('Abandonner ce duel ?'),'<p>'+t('Adversaires à niveau égal. La bataille continue si tu ouvres le menu.')+'</p>'+act(t('Retour'),'close')+act(t('Abandonner'),'leave','action dark'));break
+ case 'matchMenu':battle.auto=false;battle.hold=0;paintStrike(battle);show(t('Abandonner ce duel ?'),'<p>'+t('Adversaires à niveau égal. La bataille continue si tu ouvres le menu.')+'</p>'+act(t('Retour'),'close')+act(t('Abandonner'),'leave','action dark'));break
  }
 }
-function onlineMove(lane){
- if(!room||room.leaving||room.countdown||room.pending.length>=3)return
- if(battle.energy<costs[battle.pick])return say(t('Énergie insuffisante'))
- room.pending.push({lane,kind:battle.pick})
+function sendAir(b,move){
+ if(!room||room.leaving||room.countdown||room.pending.length||b.phase==='waiting')return
+ b.phase='waiting';b.hold=0
+ room.pending.push(move)
+ paintStrike(b)
  sync(room)
 }
 async function sync(r){
@@ -155,48 +156,51 @@ async function sync(r){
   if(data.waiting){waitRoom(data);delay=1700}
   else if(data.result!==null){
    const outcome=data.result===0?'Égalité':data.result===data.side?'Victoire !':'Défaite'
+   const cash=data.result===data.side&&data.pilot?data.pilot.loot:0
+   if(cash){p.cash+=cash;save()}
    disconnect()
-   show(t(outcome),row(10,t(regions[data.zone]),t('Adversaire')+' · '+clean(data.opponent))+'<div class="extras">'+act(t('Guerre mondiale'),'world')+act(t('Base'),'close','action dark')+'</div>')
+   show(t(outcome),(cash?'<p class="balance">+'+cash+art(2)+'</p>':'')+row(10,t(regions[data.zone]),t('Adversaire')+' · '+clean(data.opponent))+'<div class="extras">'+act(t('Guerre mondiale'),'world')+act(t('Base'),'close','action dark')+'</div>')
    return
-  }else renderDuel(data)
+  }else renderDuel(data,move)
  }catch(e){
   if(r!==room)return
+  if(move&&!r.leaving)r.pending.unshift(move)
   if(++r.failures>=3)return networkError()
   say(t('Reconnexion…'));delay=900
  }finally{
   r.busy=false
-  if(r===room)r.timer=setTimeout(()=>sync(r),r.leaving||r.pending.length?0:delay)
+  if(r===room)r.timer=setTimeout(()=>sync(r),r.leaving||r.pending.length&&!r.failures?0:delay)
  }
 }
-function renderDuel(data){
- if(!battle){
-  panel.close();start(true)
-  game.querySelector('.pause').firstChild.textContent='☰ '
-  game.querySelector('.red.division>div').firstChild.textContent=clean(data.opponent)+' '
+function renderDuel(data,move){
+ // Rooms opened by an older installation can expire or be left explicitly.
+ if(!data.pilot){
+  if(!panel.querySelector('[data-do="leave"]')||panel.querySelector('.invite'))show(t('Multijoueur'),'<p>'+tr('Ancien duel en cours','Legacy match active','Duelo de la versión anterior')+'</p>'+act(t('Abandonner'),'leave'),'cancelNet')
+  return
  }
- const b=battle,flip=data.side===2
- b.hp=flip?[...data.hp].reverse():data.hp
- b.elapsed=data.tick;b.energy=data.energy
  room.countdown=data.countdown
- const hint=game.querySelector('#hint')
- hint.hidden=!data.countdown&&data.tick>=3
- hint.textContent=data.countdown||t('Touchez une route pour déployer votre unité')
- if(data.msg)say(t(data.msg==='busy'?'Déploiement en cours':'Énergie insuffisante'))
- const byId=new Map(b.army.map(u=>[u.id,u]))
- for(const [id,side,lane,type,x,hp,max,target] of data.units){
-  let u=byId.get(id)
-  if(!u){
-   spawn(Number(side!==data.side),lane,type)
-   u=b.army.at(-1);u.id=id;u.el.classList.add('march')
-  }
-  Object.assign(u,{x:flip?100-x:x,hp,max,target})
-  byId.delete(id)
+ const first=!battle
+ if(first){panel.close();startStrike('online',data)}
+ const b=battle,a=data.pilot,d=data.enemy
+ if(b.countdown!==data.countdown){b.countdown=data.countdown;readyLog(b)}
+ b.blue=data.hp[data.side-1];b.red=data.hp[2-data.side];b.elapsed=data.tick
+ if(a.bonus!=null)b.collectIn=Math.min(88-data.tick,16-(data.age-a.bonus)/1000)
+ b.energy=data.energy;b.enemyGuard=d.guard;b.shields=a.guard;b.luck=a.luck
+ if(d.turn>b.foeTurn&&!first)retaliation(b,d.hit,d.target)
+ if(d.bonusHit&&b.foeBonus!==d.bonusHit&&!first)retaliation(b,d.bonusHit,d.target)
+ b.foeTurn=d.turn;b.foeBonus=d.bonusHit
+ if(move?.action==='collect'){
+  b.bonusCash=a.loot-b.loot;b.bonusDamage=a.bonusHit||0
+  b.loot=a.loot;finishRaid(b)
+ }else if(a.turn>b.turn&&(!first||a.bonus!=null&&data.age-a.bonus<9000)){
+  Object.assign(b,{beforeLoot:b.loot,turn:a.turn,target:a.target,cards:a.cards,mult:a.mult,loot:a.loot,
+   networkHit:a.hit,networkBonus:a.bonus!=null})
+  spinCards(b)
+ }else if(first){
+  b.turn=a.turn;b.loot=a.loot;b.target=(a.turn+1)%3
+ }else if(move){
+  b.phase='ready';b.auto=false
+  strikeLog(tr('Patiente puis réessaie','Wait and try again','Espera y reintenta'))
  }
- for(const u of byId.values())u.el.remove()
- b.army=b.army.filter(u=>!byId.has(u.id))
- if(room.tick!==data.tick)for(const u of b.army){
-  if(u.target>=0)shot(u,b.army.find(other=>other.id===u.target))
- }
- room.tick=data.tick
- draw()
+ paintStrike(b)
 }

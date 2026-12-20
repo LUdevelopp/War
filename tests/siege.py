@@ -22,22 +22,19 @@ with sync_playwright() as pw:
   page.screenshot(path=shots/(name+'.jpg'))
   if page.locator('dialog[open]').count():
    assert page.locator('dialog section').evaluate('el=>el.scrollWidth<=el.clientWidth+1'),name
- page.wait_for_selector('.subtitles')
- page.wait_for_timeout(2200)
- shot('prologue')
- page.wait_for_function("document.querySelector('.subtitles em')?.innerText.includes('TITAN')",timeout=12000)
- shot('titan')
- page.wait_for_selector('.journal[open]',timeout=18000)
+ page.wait_for_selector('.film')
+ page.locator('#intro button:first-of-type').tap()
+ page.wait_for_selector('.journal[open]')
  shot('news')
- assert page.evaluate('p.prologue && p.gold===650 && p.gem===5')
+ assert page.evaluate('p.gold===650 && p.gem===5')
  tap('city')
  shot('brief')
  tap('hero 1');tap('fort 2')
  tap('defend')
  shot('battle')
- page.evaluate('battle.hp[0]-=140')
+ page.evaluate('battle.blue-=320')
  tap('power')
- assert page.evaluate('battle.hp[0]===battle.max[0]-40 && battle.powerAt>20')
+ assert page.evaluate('battle.blue===battle.capacity-40 && battle.powerAt>20')
  tap('pause');tap('quit')
  shot('home')
  tap('missions');shot('orders')
@@ -52,38 +49,26 @@ with sync_playwright() as pw:
   tap('settings');tap('lang '+lang);tap('close')
   shot('base'+str(w))
   tap('city');shot('city'+str(w));tap('hero 0');tap('fort 1');tap('defend')
-  page.evaluate('battle.paused=true;for(let i=0;i<915;i++){if(i%130===0){battle.pick=1;spawn(0,(i/130)%3,1)}update(.04)}draw()')
+  page.evaluate('battle.red=0;siegeTick(battle);battle.red=0;siegeTick(battle)')
+  assert page.evaluate('battle.wave===3')
+  tap('power')
+  assert page.evaluate('battle.red===1745')
+  page.locator('.trigger').tap()
+  page.wait_for_function('battle.phase!=="spin"')
   shot('battle'+str(w))
-  page.evaluate('battle.hp[0]=470;battle.paused=false')
   tap('pause');tap('quit')
   tap('missions');shot('missions'+str(w));tap('close')
  page.evaluate("""world={faction:0,name:'Anna',wins:22,losses:4,zones:[1,1,1,0,0,2,2,2,null],leaders:[['Anna',22,0],['Hector',11,1],['Max',11,2],['Leo',3,2]]};ranking()""")
  shot('ranking')
  assert page.locator('.place2').count()==2
  tap('close')
- # Play the same simulation the UI uses, accelerating only the clock.
- result=page.evaluate("""()=>{
- const games=[]
- for(let weather=0;weather<3;weather++)for(let hero=0;hero<3;hero++)for(let active of [false,true]){
-  p.hero=hero;start(false,true)
-  const b=battle;b.weather=weather
-  for(let i=0;i<1875&&b.hp[0]>0&&b.kills<assault.length;i++){
-   if(active&&i%10===0){
-    const target=b.army.filter(u=>u.team).sort((a,b)=>a.x-b.x).find(u=>!b.army.some(v=>!v.team&&v.lane===u.lane&&v.x<45))
-    if(target){b.pick=(target.type+1)%3;deploy(target.lane)}
-    if(b.elapsed>b.powerAt&&b.army.some(u=>u.team))usePower()
-   }
-   update(.04)
-  }
-  games.push([weather,hero,active,b.hp[0],b.kills])
-  battle=null;home()
- }
- return games
- }""")
- print(result)
- assert all(hp<=0 or n<14 for _,_,active,hp,n in result if not active)
- assert any(hp>0 and n==14 for _,_,active,hp,n in result if active)
- page.evaluate("""p.hero=0;start(false,true);battle.used=18;battle.kills=14;battle.bossDown=true;endSiege(battle,true)""")
+ page.evaluate("p.hero=0;startStrike('city');battle.blue=0")
+ page.wait_for_selector('dialog[open]')
+ assert page.evaluate('!p.cityWins && p.gold===650')
+ tap('close')
+ page.evaluate("startStrike('city');battle.used=18;battle.wave=3;battle.red=0;battle.loot=35")
+ page.wait_for_selector('dialog[open]')
+ assert page.evaluate('p.cash===1485')
  assert page.evaluate('p.gold===1600&&p.valor===25&&cityPrize()===180&&p.titans===1')
  tap('missions');tap('collect 2')
  assert page.evaluate('p.gem===8')

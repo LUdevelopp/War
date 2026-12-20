@@ -640,3 +640,82 @@ dialog.siegeMenu,dialog.ordersPanel,dialog.rankings{width:min(94vw,39em);font-si
 .opsTop .pause:before{content:'';width:.34em;height:1em;border-inline:.31em solid white}
 .hostile.weak span:after{content:'+25%';background:#ffd358;color:#351700;border-radius:.28em;padding:0 .25em}
 .trigger small{pointer-events:none}
+
+/* Skyfire */
+.airLegend{display:grid;grid-template-columns:1fr 1fr;gap:.45em;font-size:.93em;text-align:left}
+.airLegend>div{background:#102943;display:flex;align-items:center;padding:.5em;gap:.5em;border-radius:.5em}
+.airLegend svg,.airLegend .art{width:2em;height:2em;flex:none}
+.airLegend small{color:#91dfff;display:block;margin:0}
+.columnUnit span{max-width:127%;align-items:center;gap:.25em}
+.columnUnit span small:empty{display:none}
+.columnUnit .craft{position:absolute;left:50%;top:65%;transform:translate(-50%,-50%);width:calc(var(--s)*1.84);height:var(--s);filter:drop-shadow(0 .4em .15em #01182d6e)}
+.columnUnit .uav.craft{width:calc(var(--s)*1.22)}
+.craft{pointer-events:none;animation:airFloat 2.8s ease-in-out infinite alternate;animation-delay:calc(-1s * var(--row,0))}
+@keyframes airFloat{from{translate:0 -4%}to{translate:0 6%}}
+.navLight{animation:blinkLamp .9s infinite alternate}
+@keyframes blinkLamp{from{opacity:.15}to{opacity:1;filter:drop-shadow(0 0 5px white)}}
+.rotor{transform-origin:0 -44px;animation:blades .14s linear infinite}
+@keyframes blades{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+.dome{position:absolute;display:none;pointer-events:none;inset:30% 11% 1%;border-radius:55%;border:2px solid #cbfbff;box-shadow:0 0 8px #2cf,inset 0 0 12px #9ff;background:radial-gradient(ellipse,#0cbeff29 35%,#09c6ffad 100%),repeating-linear-gradient(45deg,#3b86e930 0 2px,transparent 2px 6px);animation:guardPulse .85s infinite alternate}
+@keyframes guardPulse{to{box-shadow:0 0 14px #14adff,inset 0 0 28px #6ff}}
+.protectedUnit .dome{display:block}
+.dome svg{position:absolute;width:30%;top:50%;left:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 4px #062d70)}
+.protectedUnit span{background:#064d83;border-color:#95faff}
+.hostile.weak span:after{text-shadow:none}
+.locked:not(.protectedUnit) span{border-color:#ffbf5d}
+.hostile.locked:before{width:65%;animation:lockOn .85s ease-in-out infinite alternate}
+@keyframes lockOn{to{scale:1.06;opacity:.63}}
+.reel{background:radial-gradient(ellipse at 50% 45%,#42b5f2,#0561a7 73%);isolation:isolate}
+.reel:after,.reel:before{height:9%;inset:auto 0 0}
+.reel:before{inset:0 0 auto}
+.reel.symbol1{background:radial-gradient(#738eb0,#243666)}
+.reel.symbol2{background:radial-gradient(#37cdad,#08575e);border-color:#6bfcbc}
+.reel.symbol3{background:radial-gradient(#5abca3,#0e4b59)}
+.reel.symbol4{background:radial-gradient(#ffc25b,#a5490b)}
+.reel.symbol5{background:radial-gradient(#cc86fd,#5620a4);border-color:#c597ff}
+.reel.symbol6{background:radial-gradient(#297ad7,#182957)}
+.reel small,.reel b{position:absolute;top:10%;font-size:clamp(11px,1.9dvh,21px);margin:0;color:#fff}
+.reel b{top:auto;bottom:10%;font-size:1.14em;background:#071e42b5;padding:0 .55em;border-radius:.7em}
+.reel[class*=symbol] svg,.reel[class*=symbol] .art{width:min(72%,10.5dvh);max-height:49%;object-fit:contain}
+.reel[class*=symbol]{animation:cardLight .56s ease-out}
+@keyframes cardLight{0%{filter:brightness(1.7);box-shadow:0 0 24px #aafaff}100%{filter:brightness(1)}}
+.dispatchLog{font-size:.87em;line-height:1.04}
+.airFx{display:block;position:fixed;z-index:6;pointer-events:none;font-style:normal}
+.tracer{width:24px;height:3px;margin:-1px -12px;background:linear-gradient(90deg,transparent,#ffac0d,#fff);box-shadow:0 0 7px #ff8e19;border-radius:99px}
+.impact{width:55px;aspect-ratio:1;margin:-27px;border-radius:50%;background:radial-gradient(#fff 10%,#ffea70 28%,#ff6200a3 47%,transparent 71%)}
+.spark{width:4px;height:4px;background:#fffbd9;box-shadow:0 0 6px 2px #ff8400;border-radius:50%}
+.airText{font-size:clamp(17px,2.7dvh,32px);font-weight:bold;translate:-50% -50%;color:#ffe66f;text-shadow:0 2px 2px #511b00,0 0 5px black}
+.repel{filter:hue-rotate(165deg)}
+.droneRig{background:none;top:49%}
+.droneRig .craft{width:100%;height:100%;display:block}
+.droneRig .uav{background:url(art/drone.webp) center/contain no-repeat}
+.droneRig .dome{inset:-5% 1%;z-index:2}
+.droneRig button{z-index:1}
+.droneRig button[hidden]{display:none}
+.droneRig button:not(:first-child) svg{animation:sightIn 1s infinite alternate}
+@keyframes sightIn{to{scale:.86;filter:drop-shadow(0 0 5px #fff)}}
+.intercept:has(.protectedUnit) p{color:#94f8ff}
+.intercept strong{pointer-events:none}
+.cityOp .snowfield{background:linear-gradient(#04122bf2,#08183544 42%,#07122033,#091727),var(--city) center/cover}
+.cityOp.titanWave .snowfield{background:linear-gradient(#3d0b1bde,#44150155 42%,#091727),var(--invasion) center/cover}
+.opsTop .art{--s:1.6em;margin-right:.3em}
+.cityOp .sides{inset-inline:0}
+.airPower{position:absolute;left:50%;top:72%;transform:translateX(-50%);width:18%;font-size:.86em;z-index:2}
+.airPower .heroFace{width:min(11vw,6.6dvh);border-radius:50%;margin:auto;border:2px solid gold}
+.airPower small{margin:0;color:#ffe295;white-space:nowrap}
+.turretMark:after{content:'✦';position:absolute;left:7%;top:39%;color:gold}
+@media(min-aspect-ratio:6/5){
+ .reel[class*=symbol] svg,.reel[class*=symbol] .art{width:min(72%,18dvh)}
+ .reel small{font-size:.94em}
+ .airPower .heroFace{width:10dvh}
+ .sides{top:max(27%,7em)}
+ .droneRig{width:min(96vw,79dvh);top:50%}
+}
+@media(max-height:650px) and (max-aspect-ratio:6/5){
+ .sides{top:34%}
+ .reel b{font-size:.95em}
+ .reel[class*=symbol] svg,.reel[class*=symbol] .art{width:12vw;max-height:40%}
+ .columnUnit span{font-size:.92em}
+}
+.raidStatus{position:absolute;bottom:17%;width:100%;left:0;font-size:1em;color:#e3f6ff}
+@media(min-aspect-ratio:6/5){.raidStatus{bottom:14%;font-size:.88em}.receipt{bottom:1%;font-size:.83em}}

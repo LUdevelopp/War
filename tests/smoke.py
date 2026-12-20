@@ -50,7 +50,7 @@ with sync_playwright() as pw:
         page.wait_for_selector('.operation')
         for k in ['2','1','3','Space']:
             page.keyboard.press(k)
-        assert page.evaluate('battle.paused && battle.used===3 && battle.target===2')
+        assert page.evaluate('battle.paused && battle.used===0 && battle.target===2')
         page.keyboard.press('Space')
         assert page.evaluate('!battle.paused')
         page.keyboard.press('Space')

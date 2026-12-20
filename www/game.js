@@ -24,7 +24,7 @@ const fmt=n=>n.toLocaleString(p.lang)
 const level=()=>1+Math.floor(xp()/100)
 const xp=()=>40+(p.wins+p.cityWins)*40+upgrades()*20
 const upgrades=()=>20*p.baseIndex+baseSteps()
-const missions=()=>[[t('Récupérez votre première caisse'),+!!p.crate,1],[t('Améliorez un bâtiment'),upgrades(),1],[t('Déployez 10 unités'),p.deploy,10],[t('Remportez 3 batailles'),p.wins,3],[t('Libérez les 6 secteurs'),p.cleared,6]]
+const missions=()=>[[t('Récupérez votre première caisse'),+!!p.crate,1],[t('Améliorez un bâtiment'),upgrades(),1],[tr('Lance 10 assauts','Launch 10 strikes','Lanza 10 asaltos'),p.deploy,10],[t('Remportez 3 batailles'),p.wins,3],[t('Libérez les 6 secteurs'),p.cleared,6]]
 function save(){try{localStorage.setItem(key,JSON.stringify(p))}catch{say(t('Sauvegarde locale indisponible'))}}
 function say(s){clearTimeout(timer);(panel.open?panel:document.body).append(toast);toast.textContent=s;toast.classList.add('show');timer=setTimeout(()=>toast.classList.remove('show'),2100)}
 function tone(hz=420,d=.09,v=.045,end=hz*1.35){
@@ -74,7 +74,7 @@ function languageMenu(){
 function desktopMenu(){
  if(!matchMedia('(pointer:fine)').matches)return ''
  const full=document.fullscreenEnabled?act(t(document.fullscreenElement?'Quitter le plein écran':'Plein écran'),'fullscreen'):''
- return '<div class="keys">'+t('Clavier')+'<small>'+[t('Entrée · Combattre'),t('1 / 2 / 3 · Choisir une unité'),t('↑ / → / ↓ · Déployer en haut, au centre ou en bas'),t('Espace · Pause ou reprise')].join('<br>')+'</small></div>'+full
+ return '<div class="keys">'+t('Clavier')+'<small>'+[t('Entrée · Combattre'),tr('1 / 2 / 3 · Cible ou viseur','1 / 2 / 3 · Target or sight','1 / 2 / 3 · Objetivo o mira'),tr('Q · Pouvoir à Valmont','Q · Valmont power','Q · Poder en Valmont'),t('Espace · Pause ou reprise')].join('<br>')+'</small></div>'+full
 }
 document.addEventListener('fullscreenchange',()=>{
  if(panel.open&&panel.querySelector('fieldset'))command('settings')
@@ -105,7 +105,7 @@ function command(id){
   p[arg]=!p[arg];save();preferences();home();options();panel.querySelector('section').scrollTop=top;return
  }
  case 'replay':intro(true);return
- case 'help':show(t('Comment jouer'),'<p>'+strikeHelp()+'</p><p>'+tr('À Valmont et en duel, choisis une unité puis une route.','In Valmont and duels, choose a unit and a lane.','En Valmont y en duelos, elige una unidad y una ruta.')+'</p>'+act(t('Compris'),'close'));return
+ case 'help':case 'guide':show(t('Comment jouer'),strikeGuide()+act(t('Compris'),a==='guide'?'brief '+selected:'close'),a==='guide'?'brief '+selected:'close');return
  case 'army':upgradeView(1);return
  case 'upgrade':upgradeView(i);return
  case 'buy':
@@ -133,20 +133,18 @@ function command(id){
   if(p.gold<price)return say(t('Ressources insuffisantes'))
   p.gold-=price;p.armor++;save();home();defenseMenu(true);return
  }
- case 'defend':panel.close();start(false,true);return
+ case 'defend':panel.close();startStrike('city');return
  case 'power':usePower();return
  case 'movie':cinema('city');return
  case 'movieSettings':cinema('settings');return
- case 'trophies':show(t('Trophées'),row(7,(p.wins+p.cityWins)+' '+t('victoires'),p.cleared+' / 6 '+t('secteurs sous contrôle'))+row(12,p.deploy+' '+t('unités déployées'),upgrades()+' '+t('améliorations'))+'<div class="extras">'+act(orderTabs()[3],'missions 3')+act(t('Classement'),'refresh 0')+'</div>');return
+ case 'trophies':show(t('Trophées'),row(7,(p.wins+p.cityWins)+' '+t('victoires'),p.cleared+' / 6 '+t('secteurs sous contrôle'))+row(12,p.deploy+' '+tr('assauts','strikes','asaltos'),upgrades()+' '+t('améliorations'))+'<div class="extras">'+act(orderTabs()[3],'missions 3')+act(t('Classement'),'refresh 0')+'</div>');return
  case 'map':campaign();return
  case 'brief':if(i>p.cleared)return;selected=i;strikeBrief();return
  case 'start':panel.close();startStrike();return
- case 'aim':if(battle?.strike){battle.target=i;paintStrike(battle)}return
+ case 'aim':selectAir(battle,i);return
  case 'boost':if(battle?.strike&&battle.phase==='ready'){battle.mult=({1:2,2:5,5:10,10:50,50:1})[battle.mult];paintStrike(battle)}return
  case 'burst':case 'scope':case 'claimStrike':droneAction(a,i);return
- case 'pick':battle.pick=i;cards();return
- case 'lane':deploy(i);return
- case 'pause':if(battle.online)return netAction('matchMenu');battle.paused=true;show(t('Pause'),'<p>'+(battle.city?cityName():sectors[selected])+'</p>'+act(t('Reprendre'),'resume')+act(t('Abandonner'),'quit','action dark'),'resume');return
+ case 'pause':if(battle.online)return netAction('matchMenu');battle.paused=true;battle.hold=0;show(t('Pause'),'<p>'+(battle.city?cityName():sectors[selected])+'</p>'+act(t('Reprendre'),'resume')+act(t('Abandonner'),'quit','action dark'),'resume');return
  case 'resume':panel.close();battle.paused=false;battle.last=performance.now();return
  case 'quit':battle=null;break
  default:return netAction(a,arg)
@@ -164,125 +162,6 @@ setInterval(()=>{if(!battle&&p.crate<=Date.now()&&game.querySelector('.chest:not
 
 preferences();home();intro()
 
-function start(online=false,city=false){
- const max=online?[450,450]:city?[hq(p.lv[0])+120,assault.length]:[hq(p.lv[0]),300+selected*90]
- battle={online,city,max,hp:[...max],pick:0,energy:8,army:[],elapsed:0,next:1,wave:0,paused:false,last:performance.now(),used:0}
- game.innerHTML=`<div class="field"></div>
- <div class="battleHud"><div class="division">${art(8)}<div>${t('Votre QG')} <span id="blue"></span><div class="bar"><i></i></div></div></div>
- ${act('Ⅱ <span id="clock">1:30</span>','pause','pause')}
- <div class="division red">${art(8)}<div>${t('QG ennemi')} <span id="red"></span><div class="bar"><i></i></div></div></div></div>
- <div id="hint">${t('Touchez une route pour déployer votre unité')}</div>
- ${[0,1,2].map(j=>`<button data-do="lane ${j}" aria-label="${t('Route')} ${j+1}" class="road" style="top:${39+j*16.5}%"><span><kbd>${['↑','→','↓'][j]}</kbd>❯❯</span><em>❮❮</em></button>`).join('')}
- <div id="forces"></div><div class="cards"><div class="energy"><span>⚡</span><div id="energy"></div></div>
- ${units.map((u,j)=>act('<kbd>'+(j+1)+'</kbd>'+art(12+j)+'<span>'+u+'</span><b>⚡ '+costs[j]+'</b>','pick '+j,'card')).join('')}</div>`
- if(city)configureSiege()
- cards();draw();if(!online)requestAnimationFrame(frame)
-}
-function cards(){
- game.querySelectorAll('.card').forEach((el,j)=>{el.classList.toggle('picked',battle.pick===j);el.classList.toggle('low',battle.energy<costs[j])})
-}
-function deploy(lane){
- const b=battle
- if(!b||b.paused)return
- if(b.online)return onlineMove(lane)
- if(b.army.some(u=>!u.team&&u.lane===lane&&u.x<9))return say(t('Déploiement en cours'))
- if(b.energy<costs[b.pick])return say(t('Énergie insuffisante'))
- b.energy-=costs[b.pick];b.used++;spawn(0,lane,b.pick);cards()
- document.querySelector('#hint').hidden=true
-}
-function spawn(team,lane,type){
- const lv=team?battle.city?1.35:1+selected*.62:p.lv[type+1]+baseBonus(),hp=stat(life[type],lv)
- const el=document.createElement('div')
- el.className='unit '+(team?'red ':'')+'kind'+type
- el.style.top=(39+lane*16.5)+'%'
- el.innerHTML='<div class="bar"><i></i></div>'+art(12+type)
- document.querySelector('#forces').append(el)
- battle.army.push({team,lane,type,el,hp,max:hp,damage:stat(power[type],lv),x:team?95:5,cool:0})
-}
-function shot(u,target){
- const end=target?target.x:u.team?4:96
- const flash=document.createElement('i')
- flash.className='shot'
- flash.style.cssText='top:'+(37+16.5*u.lane)+'%;left:'+Math.min(end,u.x)+'%;width:'+Math.abs(u.x-end)+'%'
- game.append(flash);setTimeout(()=>flash.remove(),105)
- tone(u.type===1?145:245,.14,.035,32)
-}
-function fire(u,target){
- shot(u,target)
- if(target){
-  target.hp-=Math.round(u.damage*(target.type===(u.type+2)%3?1.5:1))
-  if(!p.reduce)target.el.animate([{filter:'brightness(2)'},{filter:'none'}],{duration:195})
- }else battle.hp[1-u.team]-=u.damage
- u.cool=[.72,1.35,.76][u.type]
-}
-function update(dt){
- const b=battle
- b.elapsed+=dt
- b.energy=Math.min(10,b.energy+dt*.88)
- if(b.city)siegeTick(b)
- for(const u of b.army){
-  if(u.hp<=0)continue
-  if(b.city&&u.team){
-   const frozen=b.frozen>b.elapsed
-   if(frozen!==u.frozen){u.frozen=frozen;u.el.classList.toggle('frozen',frozen)}
-   if(frozen)continue
-  }
-  const dir=u.team?-1:1,range=[10,14,20][u.type]*(b.weather===1?.85:1)
-  let distance=u.team?u.x-4:96-u.x,target=null
-  for(const enemy of b.army){
-   if(enemy.hp<=0||enemy.lane!==u.lane||enemy.team===u.team)continue
-   const gap=(enemy.x-u.x)*dir
-   if(gap<distance){target=enemy;distance=gap}
-  }
-  u.cool-=dt
-  if(b.city&&!u.team&&!target&&u.x>=74)continue
-  if(distance<=range){if(u.cool<=0)fire(u,target)}
-  else{
-   let step=dt*[8.5,6.3,10][u.type]*(b.weather===2?.8:1)*(u.boss?.72:1)
-   for(const ally of b.army){
-    if(ally===u||ally.team!==u.team||ally.lane!==u.lane)continue
-    const gap=(ally.x-u.x)*dir
-    if(gap>0&&gap<5)step=Math.min(step,Math.max(0,gap-4))
-   }
-   u.x+=dir*step
-  }
- }
- b.army=b.army.filter(u=>{
-  if(u.hp>0)return true
-  if(b.city&&u.team){b.kills++;if(u.boss)b.bossDown=true}
-  u.el.classList.add('dead');setTimeout(()=>u.el.remove(),250);return false
- })
-}
-function draw(){
- const b=battle
- for(const u of b.army){
-  u.el.style.left=u.x+'%'
-  if(p.health)u.el.dataset.hp=u.hp
-  u.el.querySelector('.bar i').style.width=100*u.hp/u.max+'%'
- }
- for(const [j,id] of ['blue','red'].entries()){
-  const el=document.getElementById(id)
-  el.textContent=Math.max(0,b.hp[j])
-  el.nextElementSibling.firstChild.style.width=Math.max(0,100*b.hp[j]/b.max[j])+'%'
- }
- if(b.city)siegeHud(b)
- const seconds=Math.max(0,Math.ceil((b.city?75:90)-b.elapsed))
- document.querySelector('#clock').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
- document.querySelector('#energy').textContent=Math.floor(b.energy)+' / 10'
- cards()
-}
-function frame(now){
- const b=battle
- if(!b||b.online)return
- if(!b.paused){
-  let dt=Math.min(.25,(now-b.last)/1000)
-  while(dt>0){update(Math.min(.04,dt));dt-=.04}
-  draw()
-  if(b.city&&(b.hp[0]<=0||b.kills===assault.length||b.elapsed>=75))return endSiege(b,b.hp[0]>0&&b.kills===assault.length)
-
- }
- b.last=now;requestAnimationFrame(frame)
-}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&battle&&!battle.online&&!battle.paused)command('pause')})
 
 document.addEventListener('keydown',e=>{
@@ -294,7 +173,8 @@ document.addEventListener('keydown',e=>{
  }else if(!battle){
   if(e.code==='Enter'&&!e.target.matches('button'))action='brief '+Math.min(5,p.cleared)
  }else{
-  if(battle.strike){
+  if(e.code==='KeyQ'&&battle.city)action='power'
+  else {
    if(['Space','Escape'].includes(e.code))action='pause'
    else if(e.code==='Enter'&&!e.target.matches('button')){
     e.preventDefault()
@@ -303,9 +183,6 @@ document.addEventListener('keydown',e=>{
     else strikeTap(battle)
     return
    }else if(/^Digit[123]$/.test(e.code))action=(battle.phase==='bonus'?'scope ':'aim ')+(Number(e.code.at(-1))-1)
-  }else{
-  const keys={KeyQ:'power',Digit1:'pick 0',Digit2:'pick 1',Digit3:'pick 2',Numpad1:'pick 0',Numpad2:'pick 1',Numpad3:'pick 2',ArrowUp:'lane 0',ArrowRight:'lane 1',ArrowDown:'lane 2',Space:'pause',Escape:'pause'}
-  action=keys[e.code]
   }
  }
  if(action){e.preventDefault();tone();command(action)}

@@ -1,5 +1,7 @@
 // Newest release first. Its version is also the one shown in settings and at startup.
 const releases=[
+ {version:'3.5.0',icon:14,title:['Ciel de feu','Skyfire','Cielo de fuego'],
+  note:['Trois cartes en campagne, à Valmont et en duel. Vise le +25 % et évite les boucliers bleus.','Three cards in campaign, Valmont and duels. Aim for +25% and avoid blue shields.','Tres cartas en campaña, Valmont y duelos. Apunta al +25 % y evita los escudos azules.']},
  {version:'3.4.0',icon:13,title:['Valmont en vertical','Valmont in vertical','Valmont en vertical'],
   note:['Nouvelle cinématique verticale de 24 secondes : les troupes entrent dans Valmont, dialogues, explosions et tirs. Touchez le haut-parleur pour le son.','New 24-second vertical cinematic: troops enter Valmont, with dialogue, explosions and gunfire. Tap the speaker for sound.','Nueva cinemática vertical de 24 segundos: las tropas entran en Valmont, con diálogos, explosiones y disparos. Toca el altavoz para el sonido.']},
  {version:'3.3.0',icon:15,title:['Front polaire','Polar front','Frente polar'],
@@ -47,7 +49,7 @@ function journalOnLaunch(){
 function journal(history=false,fromSettings=false){
  const latest=releases[0]
  const highlights=[
-  [15,['Attaque bonus','Bonus attack','Ataque extra'],['Vise le drone pour augmenter ton butin.','Target the drone to increase your loot.','Apunta al dron para ganar más botín.'],'brief '+Math.min(5,p.cleared)],
+  [15,['Attaque bonus','Bonus attack','Ataque extra'],['Drone, hélico ou vaisseau. Attends que le bouclier tombe avant de tirer.','Wait for the shield to drop before firing at any aircraft.','Espera a que caiga el escudo antes de disparar.'],'brief '+Math.min(5,p.cleared)],
   [8,['Agrandir la base','Expand the base','Amplía la base'],['Monte les quatre bâtiments au niveau 6. Les bonus te suivent dans le prochain camp.','Reach level 6 in all four buildings and keep your bonuses in the next camp.','Sube los cuatro edificios al nivel 6 y conserva las mejoras en la próxima base.'],'base'],
   [13,['Défendre Valmont','Defend Valmont','Defiende Valmont'],['Trois héros, une tourelle et 75 s pour arrêter Titan.','Three heroes, one turret and 75s to stop Titan.','Tres héroes, una torreta y 75 s para detener a Titán.'],'city'],
   [10,['Campagne · +1 ★','Campaign · +1 ★','Campaña · +1 ★'],['Chaque victoire solo donne une étoile à dépenser dans la base.','Earn one upgrade star per solo victory.','Gana una estrella de mejora por victoria individual.'],'map'],

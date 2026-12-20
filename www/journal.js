@@ -1,5 +1,7 @@
 // Newest release first. Its version is also the one shown in settings and at startup.
 const releases=[
+ {version:'5.5.0',icon:15,title:['Nouvelles cartes et icône','New cards and icon','Nuevas cartas e icono'],
+  note:['Ton nouveau dos de carte SHADOW WAR (bouclier doré, étoile, épées croisées) est utilisé partout : combat et cartes de ravitaillement. Ta nouvelle icône du Commandant remplace l’icône du jeu sur l’écran d’accueil.','Your new SHADOW WAR card back (golden shield, star, crossed swords) is used everywhere: combat and supply cards. Your new Commander icon replaces the home-screen game icon.','Tu nuevo dorso SHADOW WAR se usa en todas partes y tu nuevo icono del Comandante reemplaza el del juego.']},
  {version:'5.4.0',icon:15,title:['HUD du Commandant','Commander HUD','HUD del Comandante'],
   note:['Tes HUD sont dans le jeu : boutons BASE, GROUPE, NOUVELLES et TCHAT illustrés dans le dock, plaque du Commandant et ressources en métal bleu et or, bannière Offre spéciale dorée et cartes à bordure dorée.','Your HUD is in the game: illustrated BASE, GROUP, NEWS and CHAT dock buttons, blue-and-gold metal Commander plate and resources, golden special offer banner and gold-trimmed cards.','Tu HUD está en el juego: botones ilustrados BASE, GRUPO, NOTICIAS y CHAT, placa del Comandante azul y dorada y banner dorado.']},
  {version:'5.3.0',icon:10,title:['Retour à la carte, régions libres','Back to map, free regions','Volver al mapa, regiones libres'],

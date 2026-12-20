@@ -11,7 +11,7 @@ const shieldIcon='<svg viewBox="0 0 100 100"><path d="M50 6L90 19Q94 69 50 95Q6 
 const cloverIcon='<svg viewBox="0 0 100 100" fill="#9affe4" stroke="#13674e" stroke-width="2"><path d="M48 50Q65 67 34 95" stroke-width="7" fill="none"/>'+[0,90,180,270].map(n=>'<path transform="rotate('+n+' 50 50)" d="M50 50C-8 9 44 -2 50 13C59 -4 108 11 50 50Z"/>').join('')+'</svg>'
 const bolt='<svg viewBox="0 0 100 100"><path d="M56 3L12 59H42L34 97L88 36H58L73 3Z" fill="#ffe457" stroke="#fff9cd" stroke-width="4"/></svg>'
 const advanceIcon='<svg viewBox="0 0 100 100"><path fill="#40edff" stroke="#e0fcff" stroke-width="4" d="M3 16H27L52 50L27 84H3L27 50Z M45 16H69L94 50L69 84H45L69 50Z"/></svg>'
-const cardBack='<div class="cardBack"><span class="cardCorner tl">★</span><span class="cardCorner tr">★</span><span class="cardStar">★</span><span class="cardName">SHADOW</span><span class="cardWar">WAR</span><span class="cardCorner bl">★</span><span class="cardCorner br">★</span></div>'
+const cardBack='<img class="cardBackImg" src="art/card-back.webp" alt="SHADOW WAR">'
 const symbolArt=i=>[radar,shieldIcon,cloverIcon,art(2),art(6),bolt,advanceIcon][i]
 const cardNames=()=>[tr('Tir','Hit','Tiro'),tr('Bouclier','Shield','Escudo'),tr('Trèfle','Clover','Trébol'),tr('Billets','Cash','Dinero'),tr('Caisse','Crate','Caja'),tr('Énergie','Energy','Energía'),tr('Percée','Push','Avance')]
 const bonusHelp=()=>tr('3 viseurs ou 6 trèfles déclenchent un raid. Vise les trois cercles, puis mitraille entre les boucliers.','3 sights or 6 clovers start a raid. Hit the three circles, then fire between shields.','3 miras o 6 tréboles activan una incursión. Toca los tres círculos y dispara entre escudos.')

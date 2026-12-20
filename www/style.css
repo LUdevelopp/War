@@ -778,3 +778,11 @@ dialog.siegeMenu,dialog.ordersPanel,dialog.rankings{width:min(94vw,39em);font-si
 .evolution i{color:#8fa8c4;font-style:normal}
 .scene.kenburns{animation:kenburns 18s ease-in-out infinite alternate}
 @keyframes kenburns{from{background-size:100% 100%,104% 104%}to{background-size:100% 100%,112% 112%}}
+.fronts .frontsBtn{background:linear-gradient(#7a3fd1,#4a1e8f);box-shadow:inset 0 2px #d9b8ff,inset 0 -4px #2c1159,0 3px #081628}
+.flipGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin:1rem 0}
+.flipCard{display:grid;place-items:center;min-height:9rem;font-size:3.4rem;border-radius:1rem;background:linear-gradient(#274b7a,#12263f);border:.16rem solid #7fb6e8;color:#fff}
+.flipCard.on{background:linear-gradient(#6b4d12,#2e2108);border-color:#ffd050}
+.flipCard small{font-size:1.5rem}
+.chatBox{display:grid;gap:.6rem;max-height:38vh;overflow:auto;text-align:left;margin:1rem 0}
+.chatBox div{background:#12263f;border-radius:1rem;padding:.7rem 1rem;font-size:1.5rem}
+.chatBox div.me{background:#1d4d2b;justify-self:end}

@@ -30,12 +30,12 @@ function trainingMenu(){
 }
 function startStrike(mode='training',data){
  const online=mode==='online',level=online?1:(data||0)
- const b=battle={strike:true,online,level,phase:'ready',paused:false,auto:false,last:performance.now(),elapsed:0,turn:0,energy:energyMax(),mult:1,used:0,
-  blue:3600,red:online?3600:[2400,3600,4800][level],shields:startShields(),luck:0,dry:0,loot:0,delay:0,retaliate:4,target:1,
+ const b=battle={strike:true,online,mode,level,phase:'ready',paused:false,auto:false,last:performance.now(),elapsed:0,turn:0,energy:energyMax(),mult:1,used:0,
+  blue:3600,red:online?3600:mode==='front'?(level<5?2000+level*500:4500+(level-5)*600):mode==='raid'?3200:mode==='defend'?2800:[2400,3600,4800][level],foeDmg:mode==='training'?[120,180,260][level]:mode==='front'?100+level*25:170,foeRate:mode==='training'?[4,3.5,3][level]:Math.max(2.6,4-level*.15),shields:startShields(),luck:0,dry:0,loot:0,delay:0,retaliate:4,target:1,
   maxTime:90,foeTurn:0,enemyGuard:0,foeName:online?clean(data.opponent):'',countdown:data?.countdown||0}
  const team=(foe,i,name)=>`<button class="columnUnit ${foe?'hostile':'blueTeam'}" ${foe?'data-do="aim '+i+'"':'disabled'} style="--row:${i}">
  <span>${name}<small></small></span>${foe?aircraft(i):art([14,13,12][i])}<i class="dome">${shieldIcon}</i></button>`
- const heading=online?b.foeName:tr('Entraînement','Training','Entrenamiento')+' · '+trainingLevels()[level]
+ const heading=b.heading=online?b.foeName:mode==='front'?(level<5?'🛡️ ':'⚔️ ')+frontNames()[level%5]:mode==='raid'?'🏴‍☠️ '+tr('Raid','Raid','Incursión')+' · '+rivalNames[level%rivalNames.length]:mode==='defend'?'🚨 '+tr('Défense de la base','Base defense','Defensa de la base'):tr('Entraînement','Training','Entrenamiento')+' · '+trainingLevels()[level]
  game.innerHTML=`<div class="operation"><div class="snowfield">
  <div class="opsTop"><button class="pause" data-do="pause" aria-label="${online?t('Multijoueur'):t('Pause')}"></button><div>${heading}<small id="opTime"></small></div><div class="battery"></div></div>
  <div class="tug"><div><strong></strong><span></span><strong></strong></div><div><i></i></div></div>
@@ -261,8 +261,8 @@ function strikeFrame(b,now){
    }else if(b.phase==='arming'&&b.delay<=0)droneStage(b)
    else if(b.phase==='ready'&&b.auto&&b.delay<=0&&b.energy>=b.mult)strikeTap(b,true)
    if(!b.online&&b.retaliate<=0&&b.red>0&&b.phase!=='bonus'){
-    b.retaliate=[4,3.5,3][b.level]
-    const damage=b.shields?0:[120,180,260][b.level]
+    b.retaliate=b.foeRate
+    const damage=b.shields?0:b.foeDmg
     if(b.shields)b.shields--
     b.blue=Math.max(0,b.blue-damage)
     retaliation(b,damage,(b.turn+2)%3)
@@ -272,7 +272,7 @@ function strikeFrame(b,now){
    if(!b.online&&(!b.red||!b.blue||b.elapsed>=b.maxTime)){
     const won=b.red===0&&b.blue>0
     if(won)p.cash+=b.loot
-    settleTraining(b,won)
+    b.mode==='training'?settleTraining(b,won):settleRival(b,won)
     return
    }
   }

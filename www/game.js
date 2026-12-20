@@ -1,6 +1,6 @@
 const game=document.querySelector('#game'), panel=document.querySelector('#panel'), toast=document.querySelector('#toast')
 const key='front-dacier-v1'
-const initial={baseIndex:0,merit:0,dailyAt:0,lang:'fr',name:'',gold:150,cash:100,gem:5,hero:0,fort:1,armor:0,cityWins:0,titans:0,heroesWon:0,valor:0,pass:[],seasonPass:null,prologue:false,lv:[0,0,0,0],works:null,wins:0,onlineWins:0,onlineLosses:0,trainingWins:0,cleared:0,deploy:0,claimed:[],mail:true,crate:0,sound:true,volume:65,music:0,vibrate:true,ambience:true,notify:false,intro:true,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false,health:false}
+const initial={baseIndex:0,merit:0,dailyAt:0,lang:'fr',name:'',gold:150,cash:100,gem:5,hero:0,fort:1,armor:0,cityWins:0,titans:0,heroesWon:0,valor:0,pass:[],seasonPass:null,prologue:false,lv:[0,0,0,0],works:null,front:0,medals:0,raidAt:0,defendAt:0,flipDay:0,flips:3,flipped:[],chat:null,giftDay:0,wins:0,onlineWins:0,onlineLosses:0,trainingWins:0,cleared:0,deploy:0,claimed:[],mail:true,crate:0,sound:true,volume:65,music:0,vibrate:true,ambience:true,notify:false,intro:true,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,contrast:false,health:false}
 let p={...initial},battle=null,ctx,timer,selected=0,baseVideo
 try{
  const saved=JSON.parse(localStorage.getItem(key))
@@ -49,7 +49,7 @@ function home(){
  <aside class="side">${tile(4,t('Missions'),'missions',count)}${tile(5,t('Courrier'),'mail',p.mail?1:0)}</aside>
  <aside class="side right">${tile(6,ready?t('Gratuit'):t('Caisse'),'crate','','chest '+(ready?'free':''))}${tile(7,t('Trophées'),'trophies')}</aside>
  ${act('<img src="art/pass.webp" alt=""><span>'+tr('Passe','Pass','Pase')+'</span>'+badge(passClaimable()),'pass','passBtn')}
- <div class="fronts">${act('<i></i>'+tr('Entraînement','Training','Entrenamiento'),'training','worldBtn cityBtn')}${act('<i></i>'+t('Multijoueur'),'world','worldBtn')}</div>
+ <div class="fronts">${act('<i></i>'+tr('Entraînement','Training','Entrenamiento'),'training','worldBtn cityBtn')}${act('<i></i>'+tr('Fronts','Fronts','Frentes')+(p.defendAt&&p.defendAt<=Date.now()?' 🚨':''),'rivals','worldBtn frontsBtn')}${act('<i></i>'+t('Multijoueur'),'world','worldBtn')}</div>
  <nav class="dock">${[t('Base'),t('Armée'),t('Carte'),t('Boutique')].map((t,i)=>act(art(i+8)+'<span>'+t+'</span>'+(i===3&&p.dailyAt<=Date.now()?'<b class="dailyDot"></b>':''),['base','army','world','shop'][i],i?'':'active')).join('')}${act(art(15)+'<span>'+t('COMBATTRE')+'</span>','world','fight')}</nav>`
  game.querySelector('.scene').dataset.camp=p.baseIndex
  livingBase()
@@ -109,7 +109,7 @@ function command(id){
  case 'base':upgradeView(0);return
  case 'site':focusSite(i);return
  case 'zoom':panel.querySelector('.viewport').zoom(i);return
- case 'profile':show(t('Profil'),row(0,escapeName(),t('Niveau')+' '+level()+' · '+xp()%100+' / 100 XP')+
+ case 'profile':show(t('Profil'),row(0,escapeName(),'🎖️ '+rank()+' · '+t('Niveau')+' '+level()+' · '+xp()%100+' / 100 XP · '+(p.medals||0)+' '+tr('médailles','medals','medallas'))+
  '<p>'+t('+40 XP par victoire et +20 XP par amélioration.')+'</p><label>'+t('Indicatif')+' <input id="name" maxlength="12" placeholder="'+t('Commandant')+'" value="'+(p.name?escapeName():'').replaceAll('"','&quot;')+'"></label>'+act(t('Enregistrer'),'rename'));return
  case 'rename':p.name=panel.querySelector('input').value.trim();break
  case 'lang':
@@ -136,6 +136,15 @@ function command(id){
  if(p[currency]<price(i)){command('shop 1');return say(tr('Pas assez de pièces — gagne des combats pour en obtenir !','Not enough coins — win battles to earn more!','No hay monedas suficientes: ¡gana combates para conseguir más!'))}
  if(p.works){say(tr('Travaux déjà en cours sur ','Works already running on ','Ya hay obras en ')+buildings[p.works.i]);return}p[currency]-=price(i);startWorks(i);return
  case 'speed':speedWorks();return
+ case 'rivals':rivalsHub();return
+ case 'front':if(i!==(p.front||0)){say('🔒');return}panel.close();startStrike('front',i);return
+ case 'raid':if((p.raidAt||0)>Date.now()){say('⏱ '+Math.ceil((p.raidAt-Date.now())/60000)+' min');return}panel.close();startStrike('raid',Math.floor(Math.random()*rivalNames.length));return
+ case 'defend':panel.close();startStrike('defend',0);return
+ case 'flip':flipView();return
+ case 'flipcard':flipCard(i);return
+ case 'chat':chatView();return
+ case 'chatsend':chatSend();return
+ case 'gift':giftAlly();return
  case 'shop':shop(i);return
  case 'daily':claimDaily();return
  case 'trade':trade(i);return

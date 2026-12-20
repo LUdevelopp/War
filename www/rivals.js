@@ -119,7 +119,7 @@ function mapHome(){
  <div class="worldMap">${mapRegions().map((name,i)=>`<button data-do="region ${i}" class="regionPin ${i===r?'now':i<r?'done':''}" style="left:${pins[i][0]}%;top:${pins[i][1]}%"><span class="compass">${i<r?'✓':'✦'}</span><small>${name}</small><b>${regionScore(i)}/4</b></button>`).join('')}</div>
  <div class="versus"><div>${p.team.icon}<b>${clean(p.team.name)}</b></div><strong>${score} - ${4-score}</strong><div>${teamList()[(myTeamIndex()+1)%5].icon}<b>${teamList()[(myTeamIndex()+1)%5].name}</b></div></div>
  <div class="fronts">${act('<i></i>'+tr('Entraînement','Training','Entrenamiento'),'training','worldBtn cityBtn')}${act('<i></i>'+tr('Fronts','Fronts','Frentes'),'rivals','worldBtn frontsBtn')}${act('<i></i>'+t('Multijoueur'),'world','worldBtn')}</div>
- <nav class="dock">${act(art(8)+'<span>BASE</span>','basehome','active')}${act('<span class="dockIcon">'+p.team.icon+'</span><span>'+tr('GROUPE','GROUP','GRUPO')+'</span>','team')}${act('<span class="dockIcon">📻</span><span>'+tr('NOUVELLES','NEWS','NOTICIAS')+'</span>'+badge(pendingOrders()),'missions')}${act('<span class="dockIcon">💬</span><span>'+tr('TCHAT','CHAT','CHAT')+'</span>','chat')}${act(art(15)+'<span>'+t('COMBATTRE')+'</span>','region '+r,'fight')}</nav></div>`
+ <nav class="dock hudDock">${act('<img src="art/hud-base.webp" alt="BASE">','basehome')}${act('<img src="art/hud-groupe.webp" alt="GROUPE">','team')}${act('<img src="art/hud-nouvelles.webp" alt="NOUVELLES">'+badge(pendingOrders()),'missions')}${act('<img src="art/hud-tchat.webp" alt="TCHAT">','chat')}</nav></div>`
  baseVideo?.pause()
 }
 function regionView(r){

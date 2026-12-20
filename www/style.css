@@ -886,3 +886,14 @@ dialog{border:.24rem solid #ffd05088;box-shadow:0 1.2rem 3.5rem #000d,inset 0 .1
 .backMap{top:auto;bottom:calc(12rem + var(--safe))}
 .backMap{left:50%;transform:translateX(-50%);bottom:calc(23rem + var(--safe))}
 @media (orientation:landscape){.backMap{left:auto;right:var(--edge);transform:none;bottom:calc(12rem + var(--safe))}}
+/* HUD bleu/or du Commandant */
+.hudDock{background:linear-gradient(#1a2c46,#0a1626);border-top:.28rem solid #c9962e;padding:.6rem var(--edge) calc(.6rem + var(--safe));gap:1rem}
+.hudDock button{background:none;border:0;padding:0;position:relative}
+.hudDock img{width:100%;height:auto;display:block;filter:drop-shadow(0 .4rem .6rem #000a)}
+.hudDock button:active img{transform:scale(.95)}
+.mapScene .player{background:linear-gradient(160deg,#274b7a,#101f36);border:.22rem solid #c9962e;border-radius:1.1rem;box-shadow:0 .5rem 1.2rem #000a,inset 0 .14rem #ffffff44}
+.mapScene .money{background:linear-gradient(#1c3355,#0d1c31);border:.2rem solid #c9962e;color:#ffd94d;font-weight:900;border-radius:1rem;box-shadow:inset 0 .12rem #ffffff33}
+.mapScene .gear{background:linear-gradient(160deg,#274b7a,#101f36);border:.22rem solid #c9962e;color:#ffd94d;border-radius:1rem}
+.offerBanner{background:linear-gradient(90deg,#16263f,#4a3408 72%,#a8760e);border:.26rem solid #e8b23e;color:#ffd94d;text-shadow:0 .14rem .2rem #000}
+.mapCard{border:.26rem solid #e8b23e;background:linear-gradient(160deg,#2a4d7e,#12263f)}
+.versus{border:.26rem solid #e8b23e}
